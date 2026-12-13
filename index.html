@@ -11,11 +11,6 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden;min-height:100vh}
-#noise{position:fixed;inset:0;pointer-events:none;z-index:99;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
-#grid{position:fixed;inset:-50%;background-image:linear-gradient(rgba(61,217,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(61,217,255,.07) 1px,transparent 1px);background-size:64px 64px;transform:perspective(600px) rotateX(62deg);animation:scan 14s linear infinite;z-index:-1;mask-image:radial-gradient(circle at 50% 40%,#000 0%,transparent 65%)}
-@keyframes scan{to{background-position:0 64px}}
-#glow{position:fixed;width:60vw;height:60vw;left:-10vw;top:-20vw;background:radial-gradient(circle,rgba(139,92,255,.22),transparent 60%);filter:blur(40px);animation:float 20s ease-in-out infinite alternate;z-index:-1}
-@keyframes float{to{transform:translate(30vw,20vh)}}
 header{min-height:100vh;display:grid;place-items:center;text-align:center;padding:120px 6vw 60px;position:relative;overflow:hidden}
 .sys{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;letter-spacing:.3em;color:var(--cy);opacity:.8}
 h1{font-size:clamp(4rem,14vw,11rem);font-weight:900;letter-spacing:-.05em;line-height:.88;margin-top:22px;position:relative}
@@ -64,20 +59,8 @@ footer{padding:40px 6vw;text-align:center;color:var(--muted);font-family:ui-mono
 </style>
 </head>
 <body>
-<div id="glow"></div>
-<div id="grid"></div>
-<div id="noise"></div>
 
-<header>
-  <div>
-    <div class="sys">[ ROBLOX · 3D MODELING · RENDERS ]</div>
-    <h1><span class="glitch" data-t="SABRXEE">SABRXEE</span></h1>
-    <div class="sub" id="sub">Models / Renders / Builds</div>
-  </div>
-</header>
-
-<section id="models">
-  <div class="label">// 01 — Archive</div>
+<section id="models" style="padding-top:110px">
   <h2>Models</h2>
   <div class="models" id="models-grid"></div>
 </section>
@@ -118,7 +101,6 @@ wrap.classList.add("glitch");
 });
 
 gsap.to("h1 .ch", { opacity: 1, y: 0, skewY: 0, filter: "blur(0px)", duration: 1.2, stagger: .07, ease: "expo.out", delay: .2 });
-gsap.to("#sub", { opacity: 1, duration: 1.4, delay: 1.2 });
 
 // Models grid
 const mg = document.getElementById("models-grid");
