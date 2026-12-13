@@ -89,18 +89,7 @@ const MODELS = [
 // =====================
 
 // Build the title letters for the intro
-const wrap = document.querySelector("h1");
-const txt = "SABRXEE";
-wrap.innerHTML = "";
-wrap.setAttribute("data-t", txt);
-wrap.classList.add("glitch");
-[...txt].forEach(c => {
-  const s = document.createElement("span");
-  s.className = "ch"; s.textContent = c;
-  wrap.appendChild(s);
-});
 
-gsap.to("h1 .ch", { opacity: 1, y: 0, skewY: 0, filter: "blur(0px)", duration: 1.2, stagger: .07, ease: "expo.out", delay: .2 });
 
 // Models grid
 const mg = document.getElementById("models-grid");
