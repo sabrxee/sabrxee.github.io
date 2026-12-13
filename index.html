@@ -19,7 +19,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;ba
 .kicker{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.7rem;letter-spacing:.28em;text-transform:uppercase;color:var(--cy);margin-bottom:14px}
 .count{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.75rem;color:var(--muted);letter-spacing:.2em;text-transform:uppercase}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:26px;padding:48px 0 90px}
-.card{position:relative;border-radius:14px;overflow:hidden;background:var(--panel);border:1px solid var(--line);cursor:zoom-in;transform-style:preserve-3d;transition:border-color .4s,box-shadow .5s;opacity:0;transform:translateY(24px)}
+.card{position:relative;border-radius:14px;overflow:hidden;background:var(--panel);border:1px solid var(--line);cursor:zoom-in;transform-style:preserve-3d;transition:border-color .4s,box-shadow .5s}
 .card:hover{border-color:rgba(73,224,255,.45);box-shadow:0 30px 70px -25px rgba(73,224,255,.25)}
 .frame{aspect-ratio:4/3;overflow:hidden;background:#07080d}
 .frame img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
@@ -71,6 +71,8 @@ footer{border-top:1px solid var(--line);padding:30px 0;text-align:center;color:v
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script>
+// Fallback so the page works if the animation library does not load
+function fx(){ return window.gsap; }
 // ===== YOUR WORK =====
 // Add a render: { src: "file.png", title: "Name", tag: "3D RENDER" }
 const MODELS = [
@@ -91,7 +93,7 @@ function openLB(m) {
   lbimg.src = m.src; lbimg.alt = m.title;
   lbcap.textContent = m.title + " · " + m.tag;
   lb.classList.add("open");
-  gsap.fromTo(lbimg, { opacity: 0, scale: .96 }, { opacity: 1, scale: 1, duration: .5, ease: "power3.out" });
+  if (fx()) gsap.fromTo(lbimg, { opacity: 0, scale: .96 }, { opacity: 1, scale: 1, duration: .5, ease: "power3.out" });
 }
 function closeLB() { lb.classList.remove("open"); }
 lb.addEventListener("click", closeLB);
@@ -103,15 +105,17 @@ MODELS.forEach(m => {
   card.className = "card";
   card.innerHTML = `<div class="frame"><img src="${m.src}" alt="${m.title}" loading="lazy"></div>
     <div class="meta"><h3>${m.title}</h3><span class="badge">${m.tag}</span></div>`;
-  card.addEventListener("mousemove", e => {
+  if (fx()) card.addEventListener("mousemove", e => {
     const r = card.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-    gsap.to(card, { rotateY: x * 6, rotateX: -y * 6, duration: .4, ease: "power2.out", transformPerspective: 1000 });
+    if (fx()) gsap.to(card, { rotateY: x * 6, rotateX: -y * 6, duration: .4, ease: "power2.out", transformPerspective: 1000 });
   });
-  card.addEventListener("mouseleave", () => gsap.to(card, { rotateX: 0, rotateY: 0, duration: .7 }));
+  if (fx()) card.addEventListener("mouseleave", () => gsap.to(card, { rotateX: 0, rotateY: 0, duration: .7 }));
   card.addEventListener("click", () => openLB(m));
   grid.appendChild(card);
 });
 
-gsap.to(".card", { opacity: 1, y: 0, duration: 1, stagger: .12, ease: "power3.out", delay: .2 });
-gsap.from(".top", { opacity: 0, y: -10, duration: 1, ease: "power3.out" });
+if (window.gsap) {
+  gsap.from(".card", { opacity: 0, y: 24, duration: 1, stagger: .12, ease: "power3.out", delay: .2 });
+  gsap.from(".top", { opacity: 0, y: -10, duration: 1, ease: "power3.out" });
+}
