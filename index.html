@@ -84,7 +84,9 @@ footer{padding:40px 6vw;text-align:center;color:var(--muted);font-family:ui-mono
 // ===== YOUR WORK =====
 // Each entry: { src, title, tag }. Add more renders here to show them in the grid.
 const MODELS = [
-  { src: "render.jpg", title: "Party Set", tag: "3D RENDER" }
+  { src: "render.jpg", title: "Party Set", tag: "3D RENDER" },
+  { src: "camera.png", title: "Vintage Camera", tag: "3D RENDER" },
+  { src: "lamp.png", title: "Desk Lamp", tag: "3D RENDER" }
 ];
 // =====================
 
@@ -127,7 +129,7 @@ function renderModels() {
     mg.appendChild(card);
   });
   // Placeholder slots so the archive looks like a live collection
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < 0; i++) {
     const e = document.createElement("div");
     e.className = "empty";
     e.innerHTML = `<div>[ NEXT RENDER <span>_</span> ]</div>`;
