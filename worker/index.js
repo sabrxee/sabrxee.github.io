@@ -10,6 +10,8 @@ const makePhrase = () => [pick(W1), pick(W2), pick(W3), pick(W4), pick(W5)].join
 const normTxt = t => String(t || '').toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ');
 const OWNER = 'sabrxee';
 /* Grandfathered account: created before this cutoff and linked to this Roblox name. New sign-ups can never match. */
+/* short display-name code derived from the phrase */
+function vdnOf(c) { let h = 7; for (const ch of String(c)) h = (h * 31 + ch.charCodeAt(0)) % 90000; return 'lumi' + (h + 10000); }
 const TRUSTED_RBX = ['k1ng_er25', 'totallikesme'], TRUSTED_BEFORE = 1797219914000;
 const isTrusted = u => !!u && u.created < TRUSTED_BEFORE && TRUSTED_RBX.includes(String(u.roblox || '').toLowerCase());
 const isOwner = u => !!u && String(u.username || '').toLowerCase() === OWNER;
@@ -107,7 +109,7 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
       delete o.consent; delete o.robloxId; delete o.vcode;
       o.owner = isOwner(u); o.badge = !!u.badge || o.owner; if ((o.owner || isTrusted(o)) && o.roblox) o.verified = true;
       if (!uid) delete o.handles;
-      if (self) o.vcode = u.vcode || '';
+      if (self) { o.vcode = u.vcode || ''; o.vdn = u.vcode ? vdnOf(u.vcode) : ''; }
       return o;
     });
     return {
@@ -151,6 +153,12 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
       async () => (await this.rbxFetch(`https://users.roproxy.com/v1/users/${id}?nc=${nc}`, { headers: H, cf: { cacheTtl: 0 } })).description,
     ];
     for (const f of tries) { try { const d = await f(); if (typeof d === 'string') return d; } catch { } }
+    return null;
+  }
+  /* Public display name (always exposed by Roblox's open API). Returns string or null. */
+  async rbxDisplay(id) {
+    const H = { 'cache-control': 'no-cache', 'user-agent': 'Mozilla/5.0 (compatible; LumiCrate/1.0)' };
+    for (const host of ['users.roblox.com', 'users.roproxy.com']) { try { const j = await this.rbxFetch(`https://${host}/v1/users/${id}?nc=${Date.now()}`, { headers: H, cf: { cacheTtl: 0 } }); if (typeof j.displayName === 'string') return j.displayName; } catch { } }
     return null;
   }
   applyRbx(u, r, name) {
@@ -241,8 +249,11 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
       if (nm && !/^[A-Za-z0-9_]{3,20}$/.test(nm)) throw new Err('Enter your Roblox username (not display name): letters, numbers and underscores only.');
       if (nm && nm.toLowerCase() !== String(u.roblox || '').toLowerCase()) { const r = await this.rbxLookup(nm); if (!r.ok) throw new Err('Roblox could not be reached right now. Try again soon.', 502); if (!r.found) throw new Err('No Roblox user named "' + nm + '". Use your username (the @name), not your display name.'); this.applyRbx(u, r, nm); this.saveUser(u); }
       if (!u.robloxId) { const r = await this.rbxLookup(u.roblox); if (!r.ok) throw new Err('Roblox could not be reached right now. Try again soon.', 502); if (!r.found) throw new Err('Roblox user not found.'); this.applyRbx(u, r, u.roblox); }
-      const desc = await this.rbxDesc(u.robloxId); if (desc === null) throw new Err('Roblox could not be reached right now. Try again in a minute.', 502); const d = { description: desc, name: u.roblox };
-      if (!normTxt(desc).includes(normTxt(u.vcode))) throw new Err('We checked @' + d.name + ' and did not find the phrase in its description. Make sure that is your account, paste the phrase exactly, save, wait a few seconds and press Done again.');
+      const desc = await this.rbxDesc(u.robloxId); const dn = await this.rbxDisplay(u.robloxId);
+      if (desc === null && dn === null) throw new Err('Roblox could not be reached right now. Try again in a minute.', 502);
+      const okDesc = desc !== null && normTxt(desc).includes(normTxt(u.vcode));
+      const okName = dn !== null && dn.toLowerCase().replace(/\s/g, '') === vdnOf(u.vcode).toLowerCase();
+      if (!okDesc && !okName) throw new Err('We checked @' + u.roblox + ' and did not find the code. Set your Roblox DISPLAY NAME to ' + vdnOf(u.vcode) + ' (Roblox Settings, Account Info), then press Done again. You can change it back afterwards.');
       const taken = this.q('SELECT data FROM users').some(r => { const o = JSON.parse(r.data); return o.id !== u.id && (o.verified || isOwner(o) || isTrusted(o)) && ((o.robloxId && o.robloxId === u.robloxId) || ((isOwner(o) || isTrusted(o)) && o.roblox && o.roblox.toLowerCase() === String(u.roblox).toLowerCase())); });
       if (taken) throw new Err('That Roblox account is already verified on another Lumi Crate account.', 409);
       u.verified = true; u.vcode = ''; this.saveUser(u); return {};
