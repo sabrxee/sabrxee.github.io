@@ -7,7 +7,7 @@ def get(u):
         try: return json.load(urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=25))
         except Exception: time.sleep(1.5)
     return {}
-def find_games(n=20,max_ccu=19,days=30):
+def find_games(n=20,max_ccu=100,days=30):
     sid=str(uuid.uuid4());seen={}
     for kw,trend in KW.items():
         for q in (kw,kw+" new",kw+" [beta]"):
