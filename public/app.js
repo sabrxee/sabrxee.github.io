@@ -43,6 +43,8 @@ const who = u => u ? `<a class="who" href="#/u/${esc(u.id)}">${av(u)}${esc(u.dis
 function ratingOf(id) { const r = db.reviews.filter(x => x.to === id); return { n: r.length, avg: r.length ? r.reduce((a, b) => a + b.stars, 0) / r.length : 0 }; }
 function rating(id) {
   const { n, avg } = ratingOf(id);
+  const vu = user(id);
+  if (vu && vu.badge) return `<span class="rating vr">${VCHECK} Verified <span class="tip" tabindex="0" aria-label="About verified users">${ic('star')}<span class="tb">This developer is verified. We confirm they are legit and not a scammer, so no reviews are needed to trust them.${n ? ' Rating: ' + avg.toFixed(1) + ' (' + n + ').' : ''}</span></span></span>`;
   if (!n) return `<span class="rating un">0 Unrated <span class="tip" tabindex="0" aria-label="About unrated users">${ic('warn')}<span class="tb">This user has no reviews yet. 0 means unrated, not bad. Be careful: agree on scope in writing, use milestone payments and never pay large amounts up front.</span></span></span>`;
   return `<span class="rating">${ic('star')} ${avg.toFixed(1)} <span class="mu">(${n})</span></span>`;
 }
