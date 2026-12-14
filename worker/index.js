@@ -45,18 +45,11 @@ CREATE TABLE IF NOT EXISTS sessions(th TEXT PRIMARY KEY, uid TEXT NOT NULL, exp 
 CREATE TABLE IF NOT EXISTS docs(kind TEXT NOT NULL, id TEXT NOT NULL, a TEXT, b TEXT, t INTEGER, data TEXT NOT NULL, PRIMARY KEY(kind,id));
 CREATE INDEX IF NOT EXISTS docs_a ON docs(kind,a); CREATE INDEX IF NOT EXISTS docs_b ON docs(kind,b);
 CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER NOT NULL);`);
-    if (!this.q('SELECT 1 FROM users LIMIT 1').length) this.seed();
+    /* Launch clean-up: remove every demo account and listing, never reseed. */
+    this.sql.exec("DELETE FROM docs WHERE kind IN ('jobs','assets') AND (a LIKE 'sample%' OR data LIKE '%\"sample\":true%')");
+    this.sql.exec("DELETE FROM users WHERE id LIKE 'sample%'");
   }
   q(s, ...b) { return [...this.sql.exec(s, ...b)]; }
-  seed() {
-    const now = Date.now();
-    const mk = (id, display, bio, skills) => this.putUser({ id, username: id, display, bio, skills, pay: ['Robux', 'PayPal'], handles: {}, roblox: '', links: [], accent: '#8b5cf6', pat: 'Crate', created: now, sample: true });
-    mk('sample_nova', 'Nova (sample)', 'Sample profile showing what a Lumi Crate developer page looks like.', ['Scripting (Luau)', 'Game Design']);
-    mk('sample_pixel', 'Pixel (sample)', 'Sample profile. Create an account to post your own.', ['3D Modeling', 'Thumbnails and GFX']);
-    this.putDoc('jobs', { id: 'j1', by: 'sample_nova', title: 'Sample: Luau scripter for obby checkpoint system', desc: 'Sample listing. Looking for a scripter to build saving checkpoints, stage timers and a leaderboard for an obby game.', skills: ['Scripting (Luau)'], amt: 15000, cur: 'Robux', kind: 'Fixed', pay: ['Robux'], t: now - 36e5, open: true, sample: true }, 'sample_nova');
-    this.putDoc('jobs', { id: 'j2', by: 'sample_pixel', title: 'Sample: Game icon and thumbnail set', desc: 'Sample listing. Need 3 thumbnails and one icon for a simulator game. Style: bright and stylized.', skills: ['Thumbnails and GFX'], amt: 40, cur: 'USD', kind: 'Fixed', pay: ['PayPal', 'Cash App'], t: now - 72e5, open: true, sample: true }, 'sample_pixel');
-    this.putDoc('assets', { id: 'a1', by: 'sample_pixel', title: 'Sample: Low poly tree pack', desc: 'Sample listing. 12 low poly trees, optimized for mobile.', cat: '3D Modeling', amt: 500, cur: 'Robux', url: 'https://create.roblox.com/store', t: now - 9e6, sample: true }, 'sample_pixel');
-  }
   putUser(u, salt = null, hash = null) { this.sql.exec('INSERT INTO users(id,uname,data,salt,hash) VALUES(?,?,?,?,?)', u.id, u.username.toLowerCase(), JSON.stringify(u), salt, hash); }
   saveUser(u) { this.sql.exec('UPDATE users SET data=? WHERE id=?', JSON.stringify(u), u.id); }
   getUser(id) { const r = this.q('SELECT data FROM users WHERE id=?', id)[0]; return r ? JSON.parse(r.data) : null; }
@@ -158,7 +151,8 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
     const display = str(b.display, 30) || u.username, bio = str(b.bio, 500);
     for (const t of [display, bio, ...Object.values(handles), ...links.flatMap(l => [l.label, l.value])]) { const w = checkText(t); if (w) throw new Err(w); }
     const accent = /^#[0-9a-fA-F]{6}$/.test(b.accent) ? b.accent.toLowerCase() : '#f59e0b';
-    return { skills, pay, handles, links, display, bio, accent, pat: PATS.includes(b.pat) ? b.pat : 'Crate' };
+    const avbg = b.avbg === 'none' ? 'none' : /^#[0-9a-fA-F]{6}$/.test(b.avbg) ? b.avbg.toLowerCase() : '';
+    return { skills, pay, handles, links, display, bio, accent, avbg, pat: PATS.includes(b.pat) ? b.pat : 'Crate' };
   }
   need(uid) { if (!uid) throw new Err('Log in first.', 401); const u = this.getUser(uid); if (!u) throw new Err('Log in first.', 401); return u; }
 
