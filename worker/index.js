@@ -219,12 +219,15 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
       const u = this.need(uid); if (u.verified) return {}; this.limit('vc:' + uid, 20, 36e5);
       u.vcode = this.newPhrase(); this.saveUser(u); return { code: u.vcode };
     },
-    async vverify({ uid }) {
-      const u = this.need(uid); this.limit('vv:' + uid, 12, 36e5);
+    async vverify({ uid, body: b }) {
+      const u = this.need(uid); this.limit('vv:' + uid, 30, 36e5);
       if (!u.vcode) throw new Err('Get a code first.');
+      const nm = str(b && b.roblox, 20).replace(/^@/, '');
+      if (nm && !/^[A-Za-z0-9_]{3,20}$/.test(nm)) throw new Err('Enter your Roblox username (not display name): letters, numbers and underscores only.');
+      if (nm && nm.toLowerCase() !== String(u.roblox || '').toLowerCase()) { const r = await this.rbxLookup(nm); if (!r.ok) throw new Err('Roblox could not be reached right now. Try again soon.', 502); if (!r.found) throw new Err('No Roblox user named "' + nm + '". Use your username (the @name), not your display name.'); this.applyRbx(u, r, nm); this.saveUser(u); }
       if (!u.robloxId) { const r = await this.rbxLookup(u.roblox); if (!r.ok) throw new Err('Roblox could not be reached right now. Try again soon.', 502); if (!r.found) throw new Err('Roblox user not found.'); this.applyRbx(u, r, u.roblox); }
-      let d; try { d = await this.rbxFetch(`https://users.roblox.com/v1/users/${u.robloxId}`); } catch { throw new Err('Roblox could not be reached right now. Try again soon.', 502); }
-      if (!normTxt(d.description).includes(normTxt(u.vcode))) throw new Err('We did not find the phrase in your Roblox description yet. Save it there, wait a few seconds and press Done again.');
+      let d; try { d = await this.rbxFetch(`https://users.roblox.com/v1/users/${u.robloxId}?nc=${Date.now()}`, { cf: { cacheTtl: 0 }, headers: { 'cache-control': 'no-cache' } }); } catch { throw new Err('Roblox could not be reached right now. Try again soon.', 502); }
+      if (!normTxt(d.description).includes(normTxt(u.vcode))) throw new Err('We checked @' + d.name + ' and did not find the phrase in its description. Make sure that is your account, paste the phrase exactly, save, wait a few seconds and press Done again.');
       const taken = this.q('SELECT data FROM users').some(r => { const o = JSON.parse(r.data); return o.id !== u.id && (o.verified || isOwner(o) || isTrusted(o)) && ((o.robloxId && o.robloxId === u.robloxId) || ((isOwner(o) || isTrusted(o)) && o.roblox && o.roblox.toLowerCase() === String(u.roblox).toLowerCase())); });
       if (taken) throw new Err('That Roblox account is already verified on another Lumi Crate account.', 409);
       u.verified = true; u.vcode = ''; this.saveUser(u); return {};
