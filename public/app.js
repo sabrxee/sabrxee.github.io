@@ -1,13 +1,9 @@
 'use strict';
-/* Lumi Crate - static preview build. All data is stored in this browser (localStorage). */
-const LS = 'lumicrate_v1', SS = 'lumicrate_session';
-const SKILLS = ['Scripting (Luau)', '3D Modeling', 'Building', 'UI/UX Design', 'Animation', 'VFX', 'Music and SFX', 'Game Design', 'Terrain', 'Clothing and UGC', 'Thumbnails and GFX', 'Rigging', 'QA Testing', 'Community Management', 'Marketing'];
-const PAY = ['Robux', 'PayPal', 'Cash App', 'Venmo', 'Other'];
+/* Lumi Crate client. All data lives on the server; this file only renders it. */
+import { SKILLS, PAY, PATS, LINK_OK, safeUrl, checkText } from './filter.js';
 const USD_PER_ROBUX = 0.0035;
-const LINK_OK = ['roblox.com', 'github.com', 'gumroad.com', 'itch.io', 'ko-fi.com', 'patreon.com', 'payhip.com', 'discord.com', 'discord.gg', 'drive.google.com', 'dropbox.com', 'youtube.com', 'youtu.be', 'imgur.com', 'sketchfab.com', 'paypal.me', 'cash.app', 'x.com', 'twitter.com', 'artstation.com', 'behance.net', 'devforum.roblox.com'];
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
 const IC = {
   home: 'M3 11l9-8 9 8M5 10v10h14V10', jobs: 'M3 7h18v13H3zM8 7V4h8v3', box: 'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8', users: 'M16 20v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 10a4 4 0 100-8 4 4 0 000 8M22 20v-2a4 4 0 00-3-3.9M16 2.1a4 4 0 010 7.8',
   chat: 'M21 12a8 8 0 01-11.5 7.2L3 21l1.8-6A8 8 0 1121 12z', user: 'M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8', plus: 'M12 5v14M5 12h14', warn: 'M12 3L2 21h20zM12 10v5M12 18h.01', star: 'M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z',
@@ -15,20 +11,18 @@ const IC = {
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
 
-/* ---------- storage ---------- */
-let db = load();
-function load() { try { const d = JSON.parse(localStorage.getItem(LS)); if (d && d.users) return d; } catch (e) { } return seed(); }
-function save() { try { localStorage.setItem(LS, JSON.stringify(db)); } catch (e) { toast('Storage is full or blocked in this browser.'); } }
-function seed() {
-  const now = Date.now(), mk = (id, name, bio, skills) => ({ id, username: id, display: name, bio, skills, pay: ['Robux', 'PayPal'], handles: {}, roblox: '', links: [], accent: 270, sample: true, created: now });
-  const d = { users: [mk('sample_nova', 'Nova (sample)', 'Sample profile showing what a Lumi Crate developer page looks like.', ['Scripting (Luau)', 'Game Design']), mk('sample_pixel', 'Pixel (sample)', 'Sample profile. Create an account to post your own.', ['3D Modeling', 'Thumbnails and GFX'])], jobs: [], assets: [], reviews: [], msgs: [], blocks: [], reports: [] };
-  d.jobs.push({ id: 'j1', by: 'sample_nova', title: 'Sample: Luau scripter for obby checkpoint system', desc: 'Sample listing. Looking for a scripter to build saving checkpoints, stage timers and a leaderboard for a obby game.', skills: ['Scripting (Luau)'], amt: 15000, cur: 'Robux', kind: 'Fixed', pay: ['Robux'], t: now - 36e5, open: true, sample: true });
-  d.jobs.push({ id: 'j2', by: 'sample_pixel', title: 'Sample: Game icon and thumbnail set', desc: 'Sample listing. Need 3 thumbnails and one icon for a simulator game. Style: bright and stylized.', skills: ['Thumbnails and GFX'], amt: 40, cur: 'USD', kind: 'Fixed', pay: ['PayPal', 'Cash App'], t: now - 72e5, open: true, sample: true });
-  d.assets.push({ id: 'a1', by: 'sample_pixel', title: 'Sample: Low poly tree pack', desc: 'Sample listing. 12 low poly trees, optimized for mobile.', cat: '3D Modeling', amt: 500, cur: 'Robux', url: 'https://create.roblox.com/store', t: now - 9e6, sample: true });
-  return d;
+/* ---------- server state ---------- */
+let db = { meId: null, users: [], jobs: [], assets: [], reviews: [], msgs: [], blocks: [] };
+async function api(action, body = {}) {
+  let r;
+  try { r = await fetch('/api/' + action, { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(body) }); }
+  catch (e) { const x = new Error('Cannot reach the server. Check your connection.'); x.error = x.message; throw x; }
+  let j = {}; try { j = await r.json(); } catch (e) { }
+  if (!r.ok || j.error) { const x = new Error(j.error || 'Something went wrong.'); x.error = x.message; throw x; }
+  return j;
 }
-const sess = () => localStorage.getItem(SS);
-const me = () => db.users.find(u => u.id === sess() && !u.sample) || null;
+async function sync() { try { const r = await fetch('/api/state', { credentials: 'same-origin' }); if (r.ok) db = await r.json(); } catch (e) { } }
+const me = () => db.users.find(u => u.id === db.meId) || null;
 const user = id => db.users.find(u => u.id === id);
 
 /* ---------- helpers ---------- */
@@ -37,10 +31,10 @@ const money = (a, c) => c === 'Robux' ? 'R$ ' + Number(a).toLocaleString() : '$'
 const usd = (a, c) => c === 'Robux' ? a * USD_PER_ROBUX : a;
 const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3200); }
-function safeUrl(u, strict = true) {
-  try { const x = new URL(String(u).trim()); if (x.protocol !== 'https:' || x.username || x.password) return null; const h = x.hostname.toLowerCase(); if (strict && !LINK_OK.some(d => h === d || h.endsWith('.' + d))) return null; return x.href; } catch (e) { return null; }
-}
-const av = (u, cls = '') => `<span class="av ${cls}" style="background:linear-gradient(135deg,hsl(${u.accent ?? hue(u.id)} 70% 55%),hsl(${((u.accent ?? hue(u.id)) + 60) % 360} 70% 40%))">${esc((u.display || u.username || '?').trim().charAt(0).toUpperCase())}</span>`;
+const hex2hsl = h => { const r = parseInt(h.slice(1, 3), 16) / 255, g = parseInt(h.slice(3, 5), 16) / 255, b = parseInt(h.slice(5, 7), 16) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; let hh = 0; if (d) { hh = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; hh *= 60; if (hh < 0) hh += 360; } const s = d ? d / (1 - Math.abs(2 * l - 1)) : 0; return [Math.round(hh), Math.round(s * 100), Math.round(l * 100)]; };
+const hsl2hex = (h, s, l) => { s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n - 3), k(9 - n), 1)); return '#' + [f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join(''); };
+const pair = u => { const a = u.accent; if (typeof a === 'string' && /^#[0-9a-f]{6}$/i.test(a)) { const [h, s, l] = hex2hsl(a); return [`hsl(${h} ${Math.max(s, 40)}% ${Math.min(Math.max(l, 42), 62)}%)`, `hsl(${(h + 45) % 360} ${Math.max(s, 40)}% ${Math.min(Math.max(l, 42), 62) - 22}%)`]; } const h = typeof a === 'number' ? a : hue(u.id); return [`hsl(${h} 70% 55%)`, `hsl(${(h + 50) % 360} 70% 36%)`]; };
+const av = (u, cls = '') => { const [c1, c2] = pair(u); return `<span class="av ${cls}" style="background:linear-gradient(135deg,${c1},${c2})">${u.avatar && /^https:\/\/[a-z0-9.-]+\.rbxcdn\.com\//.test(u.avatar) ? `<img src="${esc(u.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : esc((u.display || u.username || '?').trim().charAt(0).toUpperCase())}</span>`; };
 const who = u => u ? `<a class="who" href="#/u/${esc(u.id)}">${av(u)}${esc(u.display)}</a>` : '<span class="mu">Deleted user</span>';
 function ratingOf(id) { const r = db.reviews.filter(x => x.to === id); return { n: r.length, avg: r.length ? r.reduce((a, b) => a + b.stars, 0) / r.length : 0 }; }
 function rating(id) {
@@ -54,44 +48,6 @@ function thumb(seed, label) {
   return `<svg class="thumb" viewBox="0 0 160 100" role="img" aria-label="${esc(label)}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h} 75% 55%)"/><stop offset="1" stop-color="hsl(${(h + 70) % 360} 75% 35%)"/></linearGradient></defs><rect width="160" height="100" fill="url(#${id})"/><path d="M80 22l30 17v32L80 88 50 71V39z" fill="#fff" opacity=".25"/><path d="M80 22l30 17-30 17-30-17z" fill="#fff" opacity=".5"/><circle cx="80" cy="54" r="7" fill="#fff"/></svg>`;
 }
 const chips = (a, cls = '') => (a || []).map(x => `<span class="chip ${cls}">${esc(x)}</span>`).join(' ');
-async function hash(pw, saltHex) {
-  const salt = saltHex ? Uint8Array.from(saltHex.match(/../g).map(h => parseInt(h, 16))) : crypto.getRandomValues(new Uint8Array(16));
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
-  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, key, 256));
-  const hx = a => [...a].map(b => b.toString(16).padStart(2, '0')).join('');
-  return { salt: hx(salt), hash: hx(bits) };
-}
-
-/* ---------- chat / content filter ---------- */
-const r13 = s => s.replace(/[a-z]/g, c => String.fromCharCode((c.charCodeAt(0) - 97 + 13) % 26 + 97));
-const SEVERE = ['avttre', 'avttn', 'snttbg', 'genaal', 'ergneq'].map(r13);
-const SLUR_TOK = ['xvxr', 'fcvp', 'puvax', 'snt'].map(r13);
-const PROF_SUB = ['fuck', 'bitch'];
-const PROF_TOK = ['shit', 'cunt', 'dick', 'pussy', 'whore', 'slut', 'bastard', 'cock', 'asshole', 'porn', 'sex', 'nude', 'nudes', 'horny', 'kys'];
-const collapse = s => s.replace(/(.)\1+/g, '$1');
-const leet = s => s.toLowerCase().replace(/[@4]/g, 'a').replace(/3/g, 'e').replace(/[1!|]/g, 'i').replace(/0/g, 'o').replace(/[5$]/g, 's').replace(/7/g, 't');
-const SCAM = [/free\s*robux/i, /robux\s*(generator|hack|giveaway)/i, /roblosecurity/i, /\bcookie\b.*(send|give|paste)/i, /(send|give|tell|share).{0,25}(password|passcode|2fa|login code|verification code)/i, /(send|give).{0,20}(robux|money).{0,20}first/i, /gift\s*card/i, /\bbitcoin\b|\bcrypto\b|\bwallet address\b/i, /(guaranteed|100%)\s*(profit|returns?)/i];
-const UNSAFE = [/how old are you/i, /\bsend\s*(me\s*)?(a\s*)?(pic|pics|photo|photos|selfie)/i, /\bsnap(chat)?\b/i, /\b(home|street)\s*address\b/i, /kill\s*(your\s*self|yourself)/i, /\bi('| a)?ll\s*(find|kill|hurt)\s*you/i, /don'?t\s*tell\s*(your\s*)?(parents|mom|dad)/i];
-function checkText(raw, opt = {}) {
-  const text = String(raw || '');
-  const n = leet(text), toks = n.split(/[^a-z]+/).filter(Boolean), flat = n.replace(/[^a-z]/g, '');
-  if (SEVERE.some(w => flat.includes(w)) || PROF_SUB.some(w => flat.includes(w))) return 'Hateful or profane language is not allowed.';
-  if (toks.some(t => { const c = collapse(t); return PROF_TOK.some(w => collapse(w) === c) || SLUR_TOK.some(w => collapse(w) === c); })) return 'Profane or inappropriate language is not allowed.';
-  if (SCAM.some(r => r.test(text))) return 'That looks like a scam pattern (free Robux, account details, gift cards or crypto). Blocked for safety.';
-  if (UNSAFE.some(r => r.test(text))) return 'That message includes content we block to protect users, including minors.';
-  if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(text)) return 'Do not share email addresses. Use Lumi Crate messages.';
-  if (/(?:\+?\d[\s().-]?){9,}/.test(text)) return 'Do not share phone numbers, card numbers or other long number strings.';
-  const urls = text.match(/(?:https?:\/\/|www\.)[^\s]+/gi) || [];
-  for (const u of urls) if (!safeUrl(u.startsWith('www.') ? 'https://' + u : u)) return 'Only links to trusted sites (Roblox, GitHub, Discord, YouTube, PayPal.me, Cash App and similar) are allowed. Link blocked.';
-  if (/\b[a-z0-9-]+\.(ly|gg\/|tk|ml|ga|cf|xyz|top|click|link)\b/i.test(text) && !/discord\.gg/i.test(text)) return 'Shortened or suspicious links are blocked.';
-  if (opt.chat) {
-    if (text.length > 1000) return 'Message too long.';
-    if (text.length > 15 && text.replace(/[^A-Z]/g, '').length / text.replace(/[^A-Za-z]/g, '').length > .8) return 'Please do not shout (all caps).';
-    if (/(.)\1{9,}/.test(text)) return 'Message looks like spam.';
-  }
-  return null;
-}
-/* returns true if text ok, otherwise shows error */
 function guard(el, ...texts) { for (const t of texts) { const r = checkText(t); if (r) { showErr(el, r); return false; } } return true; }
 function showErr(form, msg) { let e = form.querySelector('.err'); if (!e) { e = document.createElement('div'); e.className = 'err'; e.setAttribute('role', 'alert'); form.prepend(e); } e.textContent = msg; e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 
@@ -103,7 +59,6 @@ function chrome() {
   const tabs = [['#/', 'Home', 'home'], ['#/jobs', 'Jobs', 'jobs'], ['#/market', 'Assets', 'box'], ['#/inbox', 'Chat', 'chat'], m ? ['#/u/' + m.id, 'Me', 'user'] : ['#/login', 'Log in', 'user']];
   $('#tabbar').innerHTML = tabs.map(t => `<a href="${t[0]}" class="${cur === t[0] ? 'on' : ''}">${ic(t[2])}${t[1]}</a>`).join('');
   $('#foot').innerHTML = `<div class="wrap"><div><b>Lumi Crate</b><br>Not affiliated with, endorsed or sponsored by Roblox Corporation. Roblox is a trademark of Roblox Corporation.</div><div class="row"><a href="#/terms">Terms</a><a href="#/privacy">Privacy</a><a href="#/safety">Safety</a></div></div>`;
-  if (!localStorage.getItem('lc_notice')) $('#notice').innerHTML = `<div class="wrap"><div class="nb"><span>Preview build: accounts, posts and messages are saved only in this browser for now. Shared accounts across devices come with the live backend.</span><button data-act="hidenotice" aria-label="Dismiss">&times;</button></div></div>`; else $('#notice').innerHTML = '';
 }
 const unread = () => { const m = me(); return m ? db.msgs.filter(x => x.to === m.id && !x.read && !blocked(m.id, x.from)).length : 0; };
 const blocked = (a, b) => db.blocks.some(x => (x.by === a && x.who === b) || (x.by === b && x.who === a));
@@ -114,9 +69,9 @@ function home() {
   const s = [db.jobs.filter(j => j.open).length, db.assets.length, db.users.filter(u => !u.sample).length];
   return `<div class="wrap"><div class="hero"><div><span class="chip">Built for Roblox developers</span><h1 style="margin-top:14px">Find the work. <span>Hire the talent.</span> Ship the game.</h1><p class="lead">We got tired of how hard it is for Roblox developers to find commissions and post jobs. So we are building one place that does it all: post jobs, get hired, sell assets and build a reputation people can trust.</p><div class="row"><a class="btn" href="#/jobs">Browse jobs</a><a class="btn alt" href="#/post-job">${ic('plus')} Post a job</a><a class="btn alt" href="#/market">Asset market</a></div></div><img src="assets/hero.svg" alt="Glowing Lumi Crate cube"></div>
 <section class="grid g3">
-${[['jobs', 'Post and find jobs', 'Set a price, pick the payment methods you accept, and sort listings by price, skill or payment type.'], ['star', 'Ratings you can trust', 'Every developer has a public rating. New accounts show 0 Unrated so you always know who has a track record.'], ['box', 'Sell your assets', 'List models, scripts, UI kits and more with a link to where buyers can get them.'], ['chat', 'Direct messages', 'Talk to anyone directly. Built in chat filters block scams, private info leaks and abuse.'], ['coin', 'Robux, PayPal, Cash App', 'Say how you want to be paid. Payments happen directly between users.'], ['shield', 'Safety first', 'Report and block tools, link filtering and clear rules for a safer community.']].map(f => `<div class="card feat"><div class="ic">${ic(f[0])}</div><h3>${f[1]}</h3><p class="mu">${f[2]}</p></div>`).join('')}
+${[['jobs', 'Post and find jobs', 'Set a price, pick the payment methods you accept, and sort listings by price, skill or payment type.'], ['star', 'Ratings you can trust', 'Every developer has a public rating. New accounts show 0 Unrated so you always know who has a track record.'], ['box', 'Sell your assets', 'List models, scripts, UI kits and more with a link to where buyers can get them.'], ['chat', 'Direct messages', 'Talk to anyone directly. Built in chat filters block scams, private info leaks and abuse.'], ['coin', 'Robux, PayPal, Cash App', 'Say how you want to be paid. Payments happen directly between users.'], ['shield', 'Safety first', 'Report and block tools, link filtering and clear rules for a safer community.']].map((f, i) => `<div class="card feat" data-n="0${i+1}"><div class="ic">${ic(f[0])}</div><h3>${f[1]}</h3><p class="mu">${f[2]}</p></div>`).join('')}
 </section>
-<section class="card row" style="justify-content:space-around"><div class="stat"><b>${s[0]}</b><span class="mu">open jobs</span></div><div class="stat"><b>${s[1]}</b><span class="mu">assets</span></div><div class="stat"><b>${s[2]}</b><span class="mu">members here</span></div><div class="stat"><b>15</b><span class="mu">skill categories</span></div></section></div>`;
+<section class="card row" style="justify-content:space-around"><div class="stat"><b>${s[0]}</b><span class="mu">open jobs</span></div><div class="stat"><b>${s[1]}</b><span class="mu">assets</span></div><div class="stat"><b>${s[2]}</b><span class="mu">members here</span></div><div class="stat"><b>15</b><span class="mu">skill categories</span></div></section><div class="tape"></div></div>`;
 }
 const F = { jobs: { q: '', skill: '', pay: '', min: '', max: '', sort: 'new' }, market: { q: '', skill: '', min: '', max: '', sort: 'new' }, devs: { q: '', skill: '', sort: 'rating' } };
 const opt = (arr, v, all) => `<option value="">${all}</option>` + arr.map(x => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('');
@@ -166,7 +121,7 @@ function profile(id, tab = 'reviews') {
   const u = user(id); if (!u) return nf();
   const m = me(), own = m && m.id === u.id, rv = db.reviews.filter(r => r.to === u.id).sort((a, b) => b.t - a.t);
   const jobs = db.jobs.filter(j => j.by === u.id && j.open), assets = db.assets.filter(a => a.by === u.id);
-  const rb = u.roblox ? `<a href="https://www.roblox.com/search/users?keyword=${encodeURIComponent(u.roblox)}" target="_blank" rel="noopener noreferrer nofollow">Roblox: ${esc(u.roblox)}</a> <span class="chip sample">Not yet verified</span>` : '<span class="mu">No Roblox account linked</span>';
+  const rb = u.roblox ? `<a href="https://www.roblox.com/search/users?keyword=${encodeURIComponent(u.roblox)}" target="_blank" rel="noopener noreferrer nofollow">Roblox: ${esc(u.roblox)}</a> ${u.verified ? '<span class="chip ok">Verified</span>' : '<span class="chip sample">Not verified</span>'}` : '<span class="mu">No Roblox account linked</span>';
   const links = (u.links || []).map(l => { const s = safeUrl(l.value, false); return `<div>${esc(l.label)}: ${s ? `<a href="${esc(s)}" target="_blank" rel="noopener noreferrer nofollow ugc">${esc(s.replace('https://', ''))}</a>` : esc(l.value)}</div>`; }).join('');
   const handles = m ? u.pay.map(p => u.handles?.[p] ? `<div>${esc(p)}: ${esc(u.handles[p])}</div>` : '').join('') : '';
   let body = '';
@@ -175,26 +130,36 @@ function profile(id, tab = 'reviews') {
       (rv.length ? rv.map(r => { const a = user(r.by); return `<div class="card" style="margin-bottom:10px"><div class="row">${who(a)} ${stars(r.stars)}<span class="mu sm right">${ago(r.t)}</span></div><p style="margin:8px 0 0;white-space:pre-wrap">${esc(r.text)}</p></div>`; }).join('') : '<div class="card empty">No reviews yet.</div>');
   } else if (tab === 'jobs') body = jobs.length ? jobs.map(j => `<a class="card item" href="#/job/${j.id}" style="display:flex;color:inherit"><div class="body"><h3>${esc(j.title)}</h3>${chips(j.pay, 'pay')}</div><div class="price">${money(j.amt, j.cur)}</div></a>`).join('') : '<div class="card empty">No open jobs.</div>';
   else body = assets.length ? '<div class="grid g3">' + assets.map(x => `<div class="card">${thumb(x.id + x.title, x.title)}<h3>${esc(x.title)}</h3><span class="price">${x.amt ? money(x.amt, x.cur) : 'Free'}</span></div>`).join('') + '</div>' : '<div class="card empty">No assets listed.</div>';
-  return `<div class="wrap"><section><div class="card" style="padding:0"><div class="banner" style="background:linear-gradient(135deg,hsl(${u.accent ?? 270} 70% 45%),hsl(${((u.accent ?? 270) + 80) % 360} 70% 30%))"></div><div class="prof" style="padding-bottom:18px"><div class="row" style="align-items:flex-end">${av(u, 'lg')}<div style="flex:1;min-width:200px"><h1 style="font-size:1.7rem;margin:8px 0 2px">${esc(u.display)} ${u.sample ? '<span class="chip sample">Sample</span>' : ''}</h1><span class="mu">@${esc(u.username)}</span> ${rating(u.id)}</div><div class="row">${own ? `<a class="btn alt" href="#/settings">Edit profile</a>` : (!u.sample ? `<a class="btn" href="#/inbox/${u.id}">${ic('chat')} Message</a><button class="btn alt sm" data-act="block" data-id="${u.id}">Block</button>` : '') + `<button class="btn alt sm" data-act="report" data-type="user" data-id="${u.id}">${ic('flag')} Report</button>`}</div></div>
+  return `<div class="wrap"><section><div class="card" style="padding:0"><div class="banner p-${esc((u.pat || 'Crate').toLowerCase())}" style="${bannerCss(u)}"></div><div class="prof" style="padding-bottom:18px"><div class="row" style="align-items:flex-end">${av(u, 'lg')}<div style="flex:1;min-width:200px"><h1 style="font-size:1.7rem;margin:8px 0 2px">${esc(u.display)} ${u.sample ? '<span class="chip sample">Sample</span>' : ''}</h1><span class="mu">@${esc(u.username)}</span> ${rating(u.id)}</div><div class="row">${own ? `<a class="btn alt" href="#/settings">Edit profile</a>` : (!u.sample ? `<a class="btn" href="#/inbox/${u.id}">${ic('chat')} Message</a><button class="btn alt sm" data-act="block" data-id="${u.id}">Block</button>` : '') + `<button class="btn alt sm" data-act="report" data-type="user" data-id="${u.id}">${ic('flag')} Report</button>`}</div></div>
 <p style="margin-top:14px;white-space:pre-wrap">${esc(u.bio || 'No bio yet.')}</p><div class="row">${chips(u.skills)}</div><div class="grid g2" style="margin-top:16px"><div><p class="sm mu">Roblox</p>${rb}</div><div><p class="sm mu">Preferred payment</p><div class="row">${chips(u.pay, 'pay')}</div>${handles}</div></div>${links ? `<p class="sm mu" style="margin-top:14px">Connections</p>${links}` : ''}</div></div>
 <div class="tabs">${[['reviews', 'Reviews (' + rv.length + ')'], ['jobs', 'Jobs'], ['assets', 'Assets']].map(t => `<a href="#/u/${u.id}/${t[0]}" class="${tab === t[0] ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${body}</section></div>`;
 }
 const skillPick = (sel = []) => `<div class="pick" role="group" aria-label="Skills">${SKILLS.map(s => `<label><input type="checkbox" name="skills" value="${esc(s)}" ${sel.includes(s) ? 'checked' : ''}><span>${esc(s)}</span></label>`).join('')}</div>`;
 const payPick = (sel = [], name = 'pay') => `<div class="pick">${PAY.map(s => `<label><input type="checkbox" name="${name}" value="${s}" ${sel.includes(s) ? 'checked' : ''}><span>${s}</span></label>`).join('')}</div>`;
+const patPick = (v = 'Crate') => `<div class="pick" role="radiogroup" aria-label="Banner style">${PATS.map(p => `<label><input type="radio" name="pat" value="${p}" ${p === v ? 'checked' : ''}><span>${p}</span></label>`).join('')}</div>`;
+const payHandles = (u = {}) => `<div class="grid g2">${PAY.map(p => `<label class="f">${p} handle<input name="h_${p}" value="${esc(u.handles?.[p] || '')}" maxlength="40" placeholder="${p === 'Robux' ? 'Roblox username' : 'handle or tag (optional)'}"></label>`).join('')}</div>`;
+
+const wheel = (v = '#f59e0b') => { const hx = typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : '#f59e0b'; return `<div class="wheelbox" data-wheel><div class="wheel" tabindex="0" role="slider" aria-label="Pick hue and saturation"><span class="knob"></span></div><div class="wctl"><label class="f">Brightness<input type="range" min="20" max="75" value="50" data-wl></label><label class="f">Hex color<input data-wh value="${hx}" maxlength="7" pattern="#[0-9A-Fa-f]{6}" spellcheck="false"></label><div class="wprev" data-wp></div><input type="hidden" name="accent" value="${hx}"></div></div>`; };
+const verifyBox = u => u.verified ? '<p class="sm" style="color:var(--ok,#22c55e)">Roblox account verified.</p>' : `<div class="card inner"><b>Verify this Roblox account</b><p class="mu sm" style="margin:4px 0 8px">Proves the account is yours. Get a code, paste it in your Roblox profile About section, save, then press Check.</p>${u.vcode ? `<p>Your code: <code class="vc">${esc(u.vcode)}</code></p><div class="row"><button type="button" class="btn sm" data-act="vverify">Check now</button><button type="button" class="btn alt sm" data-act="vcode">New code</button></div>` : '<button type="button" class="btn alt sm" data-act="vcode">Get a code</button>'}</div>`;
+const step = (n, t, d) => `<div class="step"><span class="n">${n}</span><div><h3>${t}</h3><p class="mu sm">${d}</p></div></div>`;
+const bannerCss = u => { const [c1, c2] = pair(u); return `--b1:${c1};--b2:${c2}`; };
 function signup() {
-  return `<div class="wrap" style="max-width:720px"><section><h1 style="font-size:2rem">Create your account</h1><p class="mu">Sign in with Roblox is coming soon. For now, create an account and enter your Roblox username.</p>
-<form class="card" data-form="signup" autocomplete="on"><label class="f">Username (letters, numbers, underscore)<input name="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" autocomplete="username"></label><label class="f">Password (8+ characters)<input name="pw" type="password" required minlength="8" autocomplete="new-password"></label><label class="f">Roblox username<input name="roblox" required maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="Your Roblox username"></label>
-<label class="f">Your skills (pick at least one)</label>${skillPick()}<label class="f" style="margin-top:16px">How do you prefer to be paid?</label>${payPick(['Robux'])}
-<div style="margin-top:20px"><label class="cb"><input type="checkbox" name="age" required>I am at least 13 years old. If I am under 18 I have my parent or guardian's permission to use this site.</label><label class="cb"><input type="checkbox" name="tos" required>I have read and agree to the <a href="#/terms" target="_blank">Terms</a>, <a href="#/privacy" target="_blank">Privacy Policy</a> and <a href="#/safety" target="_blank">Safety Rules</a>.</label><label class="cb"><input type="checkbox" name="risk" required>I understand Lumi Crate is only a place to meet. It does not employ anyone, hold payments, verify work or users, or guarantee any deal. I deal with other users at my own risk and Lumi Crate is not responsible for anything that happens between users, including messages, payments, scams, disputes or harm.</label><label class="cb"><input type="checkbox" name="share" required>I will not share passwords, private info or anything that breaks Roblox rules, and I understand reported content may be removed and accounts banned.</label></div>
-<button class="btn" style="width:100%;justify-content:center">Create account</button><p class="sm mu" style="margin-top:12px">Have an account? <a href="#/login">Log in</a></p></form></section></div>`;
+  return `<div class="wrap" style="max-width:780px"><section><span class="eyebrow">Step into the crate</span><h1 style="font-size:2.2rem;margin-top:8px">Create your account</h1><p class="mu">Enter your Roblox username and we will use your Roblox avatar as your picture. You can verify the account is yours after signing up. Everything below is your public profile, and you can change it any time.</p>
+<form data-form="signup" autocomplete="on" class="stack">
+<div class="card">${step(1, 'Account', 'How you log in.')}<div class="grid g2"><label class="f">Username (letters, numbers, underscore)<input name="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" autocomplete="username"></label><label class="f">Password (8+ characters)<input name="pw" type="password" required minlength="8" autocomplete="new-password"></label></div><label class="f">Roblox username<input name="roblox" required maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="Your Roblox username"></label></div>
+<div class="card">${step(2, 'Your skills', 'Pick everything you do. At least one.')}${skillPick()}</div>
+<div class="card">${step(3, 'How you get paid', 'Choose your preferred payment methods. Handles are optional and only logged-in users can see them.')}${payPick(['Robux'])}<div style="height:12px"></div>${payHandles()}</div>
+<div class="card">${step(4, 'Make it yours', 'Customize your profile page.')}<label class="f">Display name<input name="display" maxlength="30" placeholder="Shown on your profile"></label><label class="f">Bio<textarea name="bio" maxlength="500" placeholder="What do you make? What are you looking for?"></textarea></label><label class="f">Profile color</label>${wheel()}<label class="f" style="margin-top:16px">Banner style</label>${patPick()}<label class="f" style="margin-top:16px">Connections (one per line, format: Label | link or handle)<textarea name="links" placeholder="GitHub | https://github.com/you&#10;Discord | yourname"></textarea></label></div>
+<div class="card">${step(5, 'The fine print', 'Required before you can join.')}<label class="cb"><input type="checkbox" name="age" required>I am at least 13 years old. If I am under 18 I have my parent or guardian's permission to use this site.</label><label class="cb"><input type="checkbox" name="tos" required>I have read and agree to the <a href="#/terms" target="_blank">Terms</a>, <a href="#/privacy" target="_blank">Privacy Policy</a> and <a href="#/safety" target="_blank">Safety Rules</a>.</label><label class="cb"><input type="checkbox" name="risk" required>I understand Lumi Crate is only a place to meet. It does not employ anyone, hold payments, verify work or users, or guarantee any deal. I deal with other users at my own risk and Lumi Crate is not responsible for anything that happens between users, including messages, payments, scams, disputes or harm.</label><label class="cb"><input type="checkbox" name="share" required>I will not share passwords, private info or anything that breaks Roblox rules, and I understand reported content may be removed and accounts banned.</label></div>
+<button class="btn" style="width:100%;justify-content:center">Create account</button><p class="sm mu" style="text-align:center">Have an account? <a href="#/login">Log in</a></p></form></section></div>`;
 }
 function login() {
   return `<div class="wrap" style="max-width:460px"><section><h1 style="font-size:2rem">Log in</h1><form class="card" data-form="login"><label class="f">Username<input name="username" required autocomplete="username"></label><label class="f">Password<input name="pw" type="password" required autocomplete="current-password"></label><button class="btn" style="width:100%;justify-content:center">Log in</button><button type="button" class="btn alt" style="width:100%;justify-content:center;margin-top:10px" disabled>Sign in with Roblox - coming soon</button><p class="sm mu" style="margin-top:12px">No account? <a href="#/signup">Sign up</a></p></form></section></div>`;
 }
 function settings() {
   const u = me(); if (!u) return needLogin();
-  return `<div class="wrap" style="max-width:760px"><section><h1 style="font-size:2rem">Edit profile</h1><form class="card" data-form="settings"><label class="f">Display name<input name="display" value="${esc(u.display)}" maxlength="30" required></label><label class="f">Bio<textarea name="bio" maxlength="500">${esc(u.bio)}</textarea></label><label class="f">Roblox username<input name="roblox" value="${esc(u.roblox)}" maxlength="20" pattern="[A-Za-z0-9_]{0,20}"></label><label class="f">Profile color<input name="accent" type="range" min="0" max="360" value="${u.accent ?? 270}"></label>
-<label class="f">Skills</label>${skillPick(u.skills)}<label class="f" style="margin-top:16px">Preferred payment methods</label>${payPick(u.pay)}<label class="f" style="margin-top:16px">Payment handles (shown only to logged-in users; leave blank to hide)</label><div class="grid g2">${PAY.map(p => `<label class="f">${p}<input name="h_${p}" value="${esc(u.handles?.[p] || '')}" maxlength="40" placeholder="${p === 'Robux' ? 'Roblox username' : 'handle or tag'}"></label>`).join('')}</div>
+  return `<div class="wrap" style="max-width:760px"><section><h1 style="font-size:2rem">Edit profile</h1><form class="card" data-form="settings"><label class="f">Display name<input name="display" value="${esc(u.display)}" maxlength="30" required></label><label class="f">Bio<textarea name="bio" maxlength="500">${esc(u.bio)}</textarea></label><div class="card inner avbox">${av(u,"lg")}<div style="flex:1;min-width:200px"><b>Profile picture</b><p class="mu sm" style="margin:4px 0 8px">Your picture is your Roblox avatar headshot. Enter your Roblox username, then sync.</p><div class="row"><button type="button" class="btn alt sm" data-act="syncav">Sync avatar from Roblox</button></div></div></div><label class="f">Roblox username<input name="roblox" value="${esc(u.roblox)}" maxlength="20" pattern="[A-Za-z0-9_]{0,20}"></label>${u.roblox ? verifyBox(u) : ''}<label class="f">Profile color</label>${wheel(u.accent)}<label class="f" style="margin-top:16px">Banner style</label>${patPick(u.pat)}
+<label class="f">Skills</label>${skillPick(u.skills)}<label class="f" style="margin-top:16px">Preferred payment methods</label>${payPick(u.pay)}<label class="f" style="margin-top:16px">Payment handles (shown only to logged-in users; leave blank to hide)</label>${payHandles(u)}
 <label class="f">Connections (one per line, format: Label | link or handle)<textarea name="links" placeholder="GitHub | https://github.com/you&#10;Discord | yourname">${esc((u.links || []).map(l => l.label + ' | ' + l.value).join('\n'))}</textarea></label><button class="btn">Save profile</button></form>
 <div class="card" style="margin-top:16px"><h3>Your data</h3><p class="mu sm">Download everything stored about you, or delete your account and content permanently.</p><div class="row"><button class="btn alt" data-act="export">Download my data</button><button class="btn alt" data-act="logout">Log out</button><button class="btn bad" data-act="delacct">Delete account</button></div></div></section></div>`;
 }
@@ -217,7 +182,7 @@ function inbox(withId) {
   let thr = '<div class="empty" style="margin:auto">Select a conversation</div>';
   if (activeConv) {
     const u = user(activeConv);
-    db.msgs.forEach(x => { if (x.from === activeConv && x.to === m.id) x.read = true; }); save();
+    if (db.msgs.some(x => x.from === activeConv && x.to === m.id && !x.read)) setTimeout(markRead, 0, activeConv);
     const ms = db.msgs.filter(x => (x.from === m.id && x.to === activeConv) || (x.from === activeConv && x.to === m.id)).sort((a, b) => a.t - b.t);
     thr = `<div class="row" style="padding:12px 14px;border-bottom:1px solid var(--line)"><a href="#/inbox" class="btn alt sm hide-d">&larr;</a>${who(u)}${rating(u.id)}<button class="btn alt sm right" data-act="block" data-id="${u.id}">Block</button><button class="btn alt sm" data-act="report" data-type="user" data-id="${u.id}">${ic('flag')}</button></div><div class="safe">Never share passwords or pay anyone outside agreed milestones. Messages are filtered for scams and private info.</div><div class="thread" id="thread">${ms.length ? ms.map(x => `<div class="m ${x.from === m.id ? 'me' : ''}">${esc(x.text)}<small>${ago(x.t)}</small></div>`).join('') : '<div class="empty" style="margin:auto">Say hello. Be clear about the job and price.</div>'}</div><form class="compose" data-form="msg" data-to="${activeConv}"><input name="text" maxlength="1000" autocomplete="off" placeholder="Write a message" required aria-label="Message"><button class="btn">Send</button></form>`;
   }
@@ -226,7 +191,7 @@ function inbox(withId) {
 const lastT = (p, me_) => Math.max(0, ...db.msgs.filter(x => (x.from === p && x.to === me_) || (x.from === me_ && x.to === p)).map(x => x.t));
 const legal = (t, body) => `<div class="wrap" style="max-width:780px"><section class="prose"><h1 style="font-size:2rem">${t}</h1><p class="sm mu">Last updated: December 2026. Template text provided for convenience; the site owner should have it reviewed by a qualified lawyer for their jurisdiction.</p>${body}</section></div>`;
 const terms = () => legal('Terms of Use', `<h2>1. What Lumi Crate is</h2><p>Lumi Crate is an online venue where Roblox developers can list jobs, offer services, list assets and message each other. We are not a party to any agreement between users. We do not employ, represent, vet or endorse any user.</p><h2>2. No responsibility for user dealings</h2><p>All jobs, payments, assets, messages and agreements are between users. We do not hold money, provide escrow, verify work, or guarantee quality, delivery, identity, age or ratings. To the fullest extent permitted by law, Lumi Crate and its owners are not liable for any loss, damage, scam, dispute, harassment, harm or illegal activity arising from use of the site or from dealing with other users, including anything said in direct messages. You use the site at your own risk.</p><h2>3. Your conduct</h2><p>No harassment, hate, sexual content, grooming or contact with minors that is inappropriate, scams, requests for passwords or account access, account selling, exploits, stolen or infringing assets, or anything that violates the Roblox Terms of Use or the law. We may remove content and ban accounts at any time.</p><h2>4. Age</h2><p>You must be at least 13. If you are under 18 you need a parent or guardian's permission. Adults must not seek private contact with minors outside the site.</p><h2>5. Payments</h2><p>Payments (Robux, PayPal, Cash App, Venmo or others) happen directly between users and are subject to those services' own rules. Robux transfers may be restricted by Roblox. Use milestones and never pay for work you cannot review.</p><h2>6. Reviews</h2><p>Reviews must be honest and from real interactions. Fake, paid or retaliatory reviews may be removed.</p><h2>7. Roblox</h2><p>Lumi Crate is independent and is not affiliated with, endorsed by or sponsored by Roblox Corporation. Roblox is a trademark of Roblox Corporation.</p><h2>8. Changes and contact</h2><p>We may change these terms. Continued use means acceptance. Report problems with the Report buttons on the site.</p>`);
-const privacy = () => legal('Privacy Policy', `<h2>What we store</h2><p>Username, display name, hashed password, Roblox username you enter, bio, skills, payment preferences and handles you choose to add, connections you add, jobs, assets, reviews and messages.</p><h2>Where it is stored</h2><p>In this preview build, everything is stored in your own browser (local storage) and is not sent to any server. Passwords are salted and hashed (PBKDF2) and never stored in plain text. When the shared backend launches this policy will be updated before any data is collected on a server.</p><h2>What is public</h2><p>Your display name, username, bio, skills, ratings, reviews, jobs, assets and connections are public. Payment handles are visible only to logged-in users. Messages are visible only to the participants (and may be reviewed if reported).</p><h2>Do not share</h2><p>Do not share your Roblox password, .ROBLOSECURITY cookie, email, phone number, address, school or other private info. Messages are filtered to help block this.</p><h2>Your controls</h2><p>Edit your profile, download your data and delete your account anytime in Settings. Deleting removes your profile, jobs, assets, reviews and messages.</p><h2>Children</h2><p>The site is for ages 13 and up. We do not knowingly collect data from children under 13.</p><h2>Cookies and tracking</h2><p>No advertising or tracking cookies. Only local storage for your session and data.</p>`);
+const privacy = () => legal('Privacy Policy', `<h2>What we store</h2><p>Username, display name, hashed password, Roblox username you enter, bio, skills, payment preferences and handles you choose to add, connections you add, jobs, assets, reviews and messages.</p><h2>Where it is stored</h2><p>Everything is stored on our server (Cloudflare) and sent over HTTPS only. Passwords are never stored in plain text: the server hashes each one with a random salt (PBKDF2-SHA256) and we cannot read it. Your login is kept with a secure, HTTP-only session cookie. If you enter a Roblox username we look up your public Roblox profile and avatar headshot to show on your page.</p><h2>What is public</h2><p>Your display name, username, bio, skills, ratings, reviews, jobs, assets and connections are public. Payment handles are visible only to logged-in users. Messages are visible only to the participants (and may be reviewed if reported).</p><h2>Do not share</h2><p>Do not share your Roblox password, .ROBLOSECURITY cookie, email, phone number, address, school or other private info. Messages are filtered to help block this.</p><h2>Your controls</h2><p>Edit your profile, download your data and delete your account anytime in Settings. Deleting removes your profile, jobs, assets, reviews and messages.</p><h2>Children</h2><p>The site is for ages 13 and up. We do not knowingly collect data from children under 13.</p><h2>Cookies and tracking</h2><p>No advertising or tracking. One strictly necessary session cookie keeps you logged in.</p>`);
 const safety = () => legal('Safety Rules', `<ul><li>Never share your password, 2FA codes or .ROBLOSECURITY cookie. Nobody legitimate needs them.</li><li>Use milestones: pay part when part is delivered. Be wary of anyone who demands full payment first.</li><li>Keep chats on Lumi Crate. Be careful when moving to other apps.</li><li>Check the rating. 0 Unrated means no track record yet, not necessarily a bad actor.</li><li>Do not click unknown links. Links are limited to trusted sites for a reason.</li><li>Adults must keep all contact with minors appropriate and public-facing. Grooming, requests for photos or personal info result in an immediate ban and may be reported to authorities.</li><li>Use Report and Block whenever something feels wrong.</li></ul>`);
 const nf = () => `<div class="wrap"><section class="card empty"><h2>Page not found</h2><a class="btn" href="#/">Go home</a></section></div>`;
 
@@ -241,86 +206,119 @@ function render(keepScroll) {
   if (!keepScroll) window.scrollTo(0, 0);
   const t = $('#thread'); if (t) t.scrollTop = t.scrollHeight;
 }
-window.addEventListener('hashchange', () => render());
-window.addEventListener('storage', e => { if (e.key === LS) { db = load(); if (location.hash.startsWith('#/inbox')) render(true); } });
 
-/* ---------- events ---------- */
+async function markRead(from) { try { await api('read', { from }); await sync(); chrome(); } catch (e) { } }
+window.addEventListener('hashchange', () => render());
 document.addEventListener('input', e => {
   const k = e.target.dataset && e.target.dataset.f; if (!k) return;
   const [a, b] = k.split('.'); F[a][b] = e.target.value;
   $('#list').innerHTML = a === 'jobs' ? jobList() : a === 'market' ? assetList() : devList();
 });
-let lastSend = 0, lastText = '';
-document.addEventListener('click', e => {
+/* colour wheel */
+const wheelSet = (box, h, s, l, fromHex) => {
+  const hex = fromHex || hsl2hex(h, s, l);
+  const [hh, ss, ll] = fromHex ? hex2hsl(fromHex) : [h, s, l];
+  box.querySelector('[name=accent]').value = hex;
+  const wh = box.querySelector('[data-wh]'); if (document.activeElement !== wh) wh.value = hex;
+  box.querySelector('[data-wp]').style.background = hex;
+  const k = box.querySelector('.knob'), r = ss / 100 * 50, a = hh * Math.PI / 180;
+  k.style.left = (50 + Math.cos(a - Math.PI / 2) * r) + '%'; k.style.top = (50 + Math.sin(a - Math.PI / 2) * r) + '%';
+  box.querySelector('[data-wl]').value = Math.round(ll);
+  box.querySelector('.wheel').style.setProperty('--wl', Math.round(ll) + '%');
+  box._hsl = [hh, ss, ll];
+};
+function wheelInit() {
+  document.querySelectorAll('[data-wheel]').forEach(box => { if (!box._hsl) wheelSet(box, 0, 0, 0, box.querySelector('[name=accent]').value); });
+}
+const wheelPick = (box, e) => {
+  const w = box.querySelector('.wheel'), r = w.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+  const rad = r.width / 2; let h = Math.atan2(dy, dx) * 180 / Math.PI + 90; if (h < 0) h += 360;
+  const s = Math.min(100, Math.hypot(dx, dy) / rad * 100);
+  wheelSet(box, Math.round(h), Math.round(s), box._hsl ? box._hsl[2] : 50);
+};
+let wdrag = null;
+document.addEventListener('pointerdown', e => { const w = e.target.closest('.wheel'); if (!w) return; wdrag = w.closest('[data-wheel]'); wheelPick(wdrag, e); e.preventDefault(); });
+document.addEventListener('pointermove', e => { if (wdrag) wheelPick(wdrag, e); });
+document.addEventListener('pointerup', () => { wdrag = null; });
+document.addEventListener('input', e => {
+  const box = e.target.closest && e.target.closest('[data-wheel]'); if (!box) return;
+  if (e.target.matches('[data-wl]')) { const [h, s] = box._hsl; wheelSet(box, h, s, +e.target.value); }
+  else if (e.target.matches('[data-wh]') && /^#[0-9a-f]{6}$/i.test(e.target.value)) wheelSet(box, 0, 0, 0, e.target.value.toLowerCase());
+});
+new MutationObserver(wheelInit).observe(document.getElementById('app') || document.body, { childList: true, subtree: true });
+
+const act = async (fn, okMsg) => { try { const r = await fn(); await sync(); return r; } catch (err) { toast(err.message || 'Something went wrong.'); } };
+document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, id = b.dataset.id, m = me();
-  if (a === 'hidenotice') { localStorage.setItem('lc_notice', '1'); chrome(); }
-  else if (a === 'logout') { localStorage.removeItem(SS); location.hash = '#/'; render(); }
-  else if (a === 'closejob') { const j = db.jobs.find(x => x.id === id); if (j && m && j.by === m.id) { j.open = !j.open; save(); render(true); } }
-  else if (a === 'deljob') { if (m && confirm('Delete this job?')) { db.jobs = db.jobs.filter(x => !(x.id === id && x.by === m.id)); save(); location.hash = '#/jobs'; } }
-  else if (a === 'delasset') { if (m && confirm('Delete this asset?')) { db.assets = db.assets.filter(x => !(x.id === id && x.by === m.id)); save(); render(true); } }
-  else if (a === 'block') { if (!m) return toast('Log in first.'); if (confirm('Block this user? You will no longer see each other\'s messages.')) { db.blocks.push({ by: m.id, who: id }); save(); toast('User blocked.'); location.hash = '#/inbox'; render(); } }
-  else if (a === 'report') { if (!m) return toast('Log in to report.'); const why = prompt('What is wrong? (short description)'); if (why) { db.reports.push({ id: uid(), by: m.id, type: b.dataset.type, target: id, why: why.slice(0, 300), t: Date.now() }); save(); toast('Report sent. Thank you.'); } }
-  else if (a === 'export') { if (!m) return; const mine = { profile: { ...m, hash: undefined, salt: undefined }, jobs: db.jobs.filter(x => x.by === m.id), assets: db.assets.filter(x => x.by === m.id), reviewsWritten: db.reviews.filter(x => x.by === m.id), reviewsReceived: db.reviews.filter(x => x.to === m.id), messages: db.msgs.filter(x => x.from === m.id || x.to === m.id) }; const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([JSON.stringify(mine, null, 2)], { type: 'application/json' })); l.download = 'lumicrate-my-data.json'; l.click(); }
-  else if (a === 'delacct') { if (m && confirm('Permanently delete your account and everything you posted?')) { const i = m.id; db.users = db.users.filter(x => x.id !== i); db.jobs = db.jobs.filter(x => x.by !== i); db.assets = db.assets.filter(x => x.by !== i); db.reviews = db.reviews.filter(x => x.by !== i && x.to !== i); db.msgs = db.msgs.filter(x => x.from !== i && x.to !== i); save(); localStorage.removeItem(SS); location.hash = '#/'; render(); toast('Account deleted.'); } }
+  if (a === 'logout') { await act(() => api('logout')); location.hash = '#/'; render(); }
+  else if (a === 'closejob') { if (m) { await act(() => api('closejob', { id })); render(true); } }
+  else if (a === 'deljob') { if (m && confirm('Delete this job?')) { await act(() => api('deljob', { id })); location.hash = '#/jobs'; render(); } }
+  else if (a === 'delasset') { if (m && confirm('Delete this asset?')) { await act(() => api('delasset', { id })); render(true); } }
+  else if (a === 'block') { if (!m) return toast('Log in first.'); if (confirm("Block this user? You will no longer see each other's messages.")) { await act(() => api('block', { id })); toast('User blocked.'); location.hash = '#/inbox'; render(); } }
+  else if (a === 'report') { if (!m) return toast('Log in to report.'); const why = prompt('What is wrong? (short description)'); if (why) { await act(() => api('report', { type: b.dataset.type, id, why: why.slice(0, 300) })); toast('Report sent. Thank you.'); } }
+  else if (a === 'syncav') { const inp = document.querySelector('[name=roblox]'); await act(() => api('sync', { roblox: inp ? inp.value.trim() : undefined })); toast('Avatar synced.'); render(true); }
+  else if (a === 'vcode') { await act(() => api('vcode')); render(true); }
+  else if (a === 'vverify') { const r = await act(() => api('vverify')); if (r) toast('Roblox account verified.'); render(true); }
+  else if (a === 'export') { if (!m) return; const mine = { profile: m, jobs: db.jobs.filter(x => x.by === m.id), assets: db.assets.filter(x => x.by === m.id), reviewsWritten: db.reviews.filter(x => x.by === m.id), reviewsReceived: db.reviews.filter(x => x.to === m.id), messages: db.msgs }; const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([JSON.stringify(mine, null, 2)], { type: 'application/json' })); l.download = 'lumi-crate-data.json'; l.click(); URL.revokeObjectURL(l.href); }
+  else if (a === 'delacct') { if (!m) return; const pw = prompt('Enter your password to permanently delete your account and everything you posted:'); if (pw) { try { await api('delacct', { pw }); await sync(); location.hash = '#/'; render(); toast('Account deleted.'); } catch (err) { toast(err.message); } } }
 });
 const arr = (fd, k) => fd.getAll(k).map(String);
+const parseLinks = s => s.split('\n').map(l => l.split('|').map(x => x.trim())).filter(l => l[0] && l[1]).slice(0, 10).map(l => ({ label: l[0].slice(0, 20), value: l.slice(1).join('|').slice(0, 120) }));
+let lastSend = 0, lastText = '';
 document.addEventListener('submit', async e => {
   const f = e.target, kind = f.dataset.form; if (!kind) return; e.preventDefault();
   const fd = new FormData(f), m = me(), g = k => String(fd.get(k) || '').trim();
   f.querySelector('.err')?.remove();
+  const btn = f.querySelector('button[type=submit],button:not([type])'); if (btn) btn.disabled = true;
   try {
-    if (kind === 'signup') {
-      const un = g('username'), skills = arr(fd, 'skills').filter(s => SKILLS.includes(s));
-      if (!/^[A-Za-z0-9_]{3,20}$/.test(un)) return showErr(f, 'Username must be 3-20 letters, numbers or underscores.');
-      if (!skills.length) return showErr(f, 'Pick at least one skill.');
-      if (db.users.some(u => u.username.toLowerCase() === un.toLowerCase())) return showErr(f, 'That username is taken.');
-      if (!guard(f, un, g('roblox'))) return;
-      if (!crypto.subtle) return showErr(f, 'This browser cannot create secure accounts. Use a modern browser over HTTPS.');
-      const h = await hash(g('pw'));
-      const u = { id: uid(), username: un, display: un, bio: '', skills, pay: arr(fd, 'pay').filter(p => PAY.includes(p)), handles: {}, roblox: g('roblox'), links: [], accent: hue(un), created: Date.now(), salt: h.salt, hash: h.hash, consent: { tos: true, risk: true, age13: true, t: Date.now() } };
-      db.users.push(u); save(); localStorage.setItem(SS, u.id); location.hash = '#/settings'; toast('Welcome to Lumi Crate. Finish your profile.');
-    } else if (kind === 'login') {
-      const u = db.users.find(x => x.username.toLowerCase() === g('username').toLowerCase() && x.hash);
-      const fail = () => showErr(f, 'Wrong username or password.');
-      if (!u) { await hash('x'); return fail(); }
-      const h = await hash(String(fd.get('pw')), u.salt); if (h.hash !== u.hash) return fail();
-      localStorage.setItem(SS, u.id); location.hash = '#/'; render();
-    } else if (kind === 'settings') {
-      if (!m) return; const skills = arr(fd, 'skills').filter(s => SKILLS.includes(s)); if (!skills.length) return showErr(f, 'Pick at least one skill.');
-      const links = g('links').split('\n').map(l => l.split('|').map(x => x.trim())).filter(l => l[0] && l[1]).slice(0, 10).map(l => ({ label: l[0].slice(0, 20), value: l.slice(1).join('|').slice(0, 120) }));
-      for (const l of links) if (/^https?:/i.test(l.value) && !safeUrl(l.value, false)) return showErr(f, 'Connection links must start with https://');
+    const profile = () => {
+      const skills = arr(fd, 'skills').filter(s => SKILLS.includes(s)); if (!skills.length) { showErr(f, 'Pick at least one skill.'); return null; }
+      const links = parseLinks(g('links'));
+      for (const l of links) if (/^https?:/i.test(l.value) && !safeUrl(l.value, false)) { showErr(f, 'Connection links must start with https://'); return null; }
       const handles = {}; PAY.forEach(p => { const v = g('h_' + p); if (v) handles[p] = v; });
-      if (!guard(f, g('display'), g('bio'), g('links'), ...Object.values(handles))) return;
-      Object.assign(m, { display: g('display'), bio: g('bio'), roblox: g('roblox'), accent: +g('accent'), skills, pay: arr(fd, 'pay').filter(p => PAY.includes(p)), handles, links });
-      save(); location.hash = '#/u/' + m.id; toast('Profile saved.');
+      if (!guard(f, g('display'), g('bio'), g('links'), ...Object.values(handles))) return null;
+      return { display: g('display'), bio: g('bio'), roblox: g('roblox'), accent: g('accent'), pat: PATS.includes(g('pat')) ? g('pat') : 'Crate', skills, pay: arr(fd, 'pay').filter(p => PAY.includes(p)), handles, links };
+    };
+    if (kind === 'signup') {
+      const un = g('username');
+      if (!/^[A-Za-z0-9_]{3,20}$/.test(un)) return showErr(f, 'Username must be 3-20 letters, numbers or underscores.');
+      if (!guard(f, un, g('roblox'))) return;
+      const p = profile(); if (!p) return;
+      const r = await api('signup', { ...p, username: un, pw: String(fd.get('pw') || ''), tos: !!fd.get('tos'), risk: !!fd.get('risk'), age: !!fd.get('age'), share: !!fd.get('share') });
+      await sync(); location.hash = '#/u/' + (r.id || (me() && me().id)); render(); toast('Welcome to Lumi Crate.');
+    } else if (kind === 'login') {
+      await api('login', { username: g('username'), pw: String(fd.get('pw') || '') }); await sync(); location.hash = '#/'; render();
+    } else if (kind === 'settings') {
+      if (!m) return; const p = profile(); if (!p) return;
+      await api('profile', p); await sync(); location.hash = '#/u/' + m.id; render(); toast('Profile saved.');
     } else if (kind === 'job') {
       if (!m) return; const skills = arr(fd, 'skills').filter(s => SKILLS.includes(s)), pay = arr(fd, 'pay').filter(p => PAY.includes(p));
       if (!skills.length) return showErr(f, 'Pick at least one skill.'); if (!pay.length) return showErr(f, 'Pick at least one payment method.');
       if (!guard(f, g('title'), g('desc'))) return;
-      const cur = g('cur') === 'USD' ? 'USD' : 'Robux', amt = Math.max(1, Math.min(1e7, +g('amt') || 0));
-      const j = { id: uid(), by: m.id, title: g('title'), desc: g('desc'), skills, amt, cur, kind: ['Fixed', 'Hourly', 'Revenue share'].includes(g('kind')) ? g('kind') : 'Fixed', pay, t: Date.now(), open: true };
-      db.jobs.push(j); save(); location.hash = '#/job/' + j.id; toast('Job published.');
+      const r = await api('job', { title: g('title'), desc: g('desc'), skills, pay, amt: +g('amt') || 0, cur: g('cur'), kind: g('kind') });
+      await sync(); location.hash = '#/job/' + r.id; render(); toast('Job published.');
     } else if (kind === 'asset') {
       if (!m) return; const url = safeUrl(g('url')); if (!url) return showErr(f, 'Link must be https and on a trusted site (Roblox, GitHub, Gumroad, itch.io, Ko-fi, Patreon, Google Drive and similar).');
       if (!guard(f, g('title'), g('desc'))) return;
-      db.assets.push({ id: uid(), by: m.id, title: g('title'), desc: g('desc'), cat: SKILLS.includes(g('cat')) ? g('cat') : SKILLS[0], amt: Math.max(0, Math.min(1e7, +g('amt') || 0)), cur: g('cur') === 'USD' ? 'USD' : 'Robux', url, t: Date.now() }); save(); location.hash = '#/market'; toast('Asset listed.');
+      await api('asset', { title: g('title'), desc: g('desc'), cat: g('cat'), amt: +g('amt') || 0, cur: g('cur'), url }); await sync(); location.hash = '#/market'; render(); toast('Asset listed.');
     } else if (kind === 'review') {
       if (!m) return; const to = f.dataset.to; if (to === m.id) return;
-      if (db.reviews.some(r => r.by === m.id && r.to === to)) return showErr(f, 'You already reviewed this person.');
       if (!guard(f, g('text'))) return;
-      db.reviews.push({ id: uid(), by: m.id, to, stars: Math.max(1, Math.min(5, +g('stars') || 5)), text: g('text'), t: Date.now() }); save(); render(true); toast('Review posted.');
+      await api('review', { to, stars: +g('stars') || 5, text: g('text') }); await sync(); render(true); toast('Review posted.');
     } else if (kind === 'msg') {
       if (!m) return; const to = f.dataset.to, text = g('text'), now = Date.now();
       if (blocked(m.id, to)) return toast('You cannot message this user.');
       if (now - lastSend < 1500) return toast('Slow down a little.');
       if (text === lastText) return toast('Duplicate message blocked.');
       const why = checkText(text, { chat: true });
-      if (why) { toast('Message blocked: ' + why); return; }
+      if (why) return toast('Message blocked: ' + why);
       lastSend = now; lastText = text;
-      db.msgs.push({ id: uid(), from: m.id, to, text, t: now, read: false }); save(); render(true);
+      await api('msg', { to, text }); await sync(); render(true);
       const i = $('.compose input'); i && i.focus();
     }
-  } catch (err) { showErr(f, 'Something went wrong. Please try again.'); }
+  } catch (err) { showErr(f, err.message || 'Something went wrong. Please try again.'); }
+  finally { if (btn) btn.disabled = false; }
 });
-render();
+setInterval(async () => { if (document.hidden || !me() || !location.hash.startsWith('#/inbox')) return; const t = document.activeElement; if (t && t.closest && t.closest('.compose') && t.value) return; try { const n = db.msgs.length; await sync(); if (db.msgs.length !== n) render(true); } catch (e) { } }, 8000);
+(async () => { try { await sync(); } catch (e) { } render(); })();
