@@ -132,11 +132,26 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
     return p;
   }
   async rbxLookup(name) {
-    try {
-      const j = await this.rbxFetch('https://users.roblox.com/v1/usernames/users', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ usernames: [name], excludeBannedUsers: true }) });
-      const d = j.data && j.data[0]; if (!d) return { ok: true, found: false };
-      return { ok: true, found: true, id: String(d.id), name: d.name, avatar: await this.rbxAvatar(d.id) };
-    } catch { return { ok: false }; }
+    const body = JSON.stringify({ usernames: [name], excludeBannedUsers: true });
+    for (const host of ['users.roblox.com', 'users.roproxy.com']) {
+      try {
+        const j = await this.rbxFetch(`https://${host}/v1/usernames/users`, { method: 'POST', headers: { 'content-type': 'application/json' }, body });
+        const d = j.data && j.data[0]; if (!d) return { ok: true, found: false };
+        return { ok: true, found: true, id: String(d.id), name: d.name, avatar: await this.rbxAvatar(d.id) };
+      } catch { }
+    }
+    return { ok: false };
+  }
+  /* Read a public Roblox profile description, trying several official and mirror endpoints. Returns string or null. */
+  async rbxDesc(id) {
+    const nc = Date.now(), H = { 'cache-control': 'no-cache', 'user-agent': 'Mozilla/5.0 (compatible; LumiCrate/1.0)' };
+    const tries = [
+      async () => (await this.rbxFetch(`https://users.roblox.com/v1/users/${id}?nc=${nc}`, { headers: H, cf: { cacheTtl: 0 } })).description,
+      async () => { const j = await this.rbxFetch('https://apis.roblox.com/user-profile-api/v1/user/profiles/get-profiles', { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify({ userIds: [Number(id)], fields: ['names.username', 'description'] }) }); const d = j.profileDetails && j.profileDetails[0]; return d && d.description; },
+      async () => (await this.rbxFetch(`https://users.roproxy.com/v1/users/${id}?nc=${nc}`, { headers: H, cf: { cacheTtl: 0 } })).description,
+    ];
+    for (const f of tries) { try { const d = await f(); if (typeof d === 'string') return d; } catch { } }
+    return null;
   }
   applyRbx(u, r, name) {
     if (r.ok && r.found) { if (u.robloxId !== r.id) u.verified = false; Object.assign(u, { roblox: r.name, robloxId: r.id, avatar: r.avatar || u.avatar || '' }); }
@@ -226,8 +241,8 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
       if (nm && !/^[A-Za-z0-9_]{3,20}$/.test(nm)) throw new Err('Enter your Roblox username (not display name): letters, numbers and underscores only.');
       if (nm && nm.toLowerCase() !== String(u.roblox || '').toLowerCase()) { const r = await this.rbxLookup(nm); if (!r.ok) throw new Err('Roblox could not be reached right now. Try again soon.', 502); if (!r.found) throw new Err('No Roblox user named "' + nm + '". Use your username (the @name), not your display name.'); this.applyRbx(u, r, nm); this.saveUser(u); }
       if (!u.robloxId) { const r = await this.rbxLookup(u.roblox); if (!r.ok) throw new Err('Roblox could not be reached right now. Try again soon.', 502); if (!r.found) throw new Err('Roblox user not found.'); this.applyRbx(u, r, u.roblox); }
-      let d; try { d = await this.rbxFetch(`https://users.roblox.com/v1/users/${u.robloxId}?nc=${Date.now()}`, { cf: { cacheTtl: 0 }, headers: { 'cache-control': 'no-cache' } }); } catch { throw new Err('Roblox could not be reached right now. Try again soon.', 502); }
-      if (!normTxt(d.description).includes(normTxt(u.vcode))) throw new Err('We checked @' + d.name + ' and did not find the phrase in its description. Make sure that is your account, paste the phrase exactly, save, wait a few seconds and press Done again.');
+      const desc = await this.rbxDesc(u.robloxId); if (desc === null) throw new Err('Roblox could not be reached right now. Try again in a minute.', 502); const d = { description: desc, name: u.roblox };
+      if (!normTxt(desc).includes(normTxt(u.vcode))) throw new Err('We checked @' + d.name + ' and did not find the phrase in its description. Make sure that is your account, paste the phrase exactly, save, wait a few seconds and press Done again.');
       const taken = this.q('SELECT data FROM users').some(r => { const o = JSON.parse(r.data); return o.id !== u.id && (o.verified || isOwner(o) || isTrusted(o)) && ((o.robloxId && o.robloxId === u.robloxId) || ((isOwner(o) || isTrusted(o)) && o.roblox && o.roblox.toLowerCase() === String(u.roblox).toLowerCase())); });
       if (taken) throw new Err('That Roblox account is already verified on another Lumi Crate account.', 409);
       u.verified = true; u.vcode = ''; this.saveUser(u); return {};
