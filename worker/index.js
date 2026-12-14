@@ -9,6 +9,8 @@ const pick = a => a[crypto.getRandomValues(new Uint32Array(1))[0] % a.length];
 const makePhrase = () => [pick(W1), pick(W2), pick(W3), pick(W4), pick(W5)].join(' ');
 const normTxt = t => String(t || '').toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ');
 const OWNER = 'sabrxee';
+const TRUSTED = ['k1nger'];
+const isTrusted = u => !!u && TRUSTED.includes(String(u.username || '').toLowerCase());
 const isOwner = u => !!u && String(u.username || '').toLowerCase() === OWNER;
 
 class Err extends Error { constructor(m, s = 400) { super(m); this.status = s; } }
@@ -102,7 +104,7 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
     const users = this.q('SELECT data FROM users').map(r => {
       const u = JSON.parse(r.data), self = u.id === uid, o = { ...u };
       delete o.consent; delete o.robloxId; delete o.vcode;
-      o.owner = isOwner(u); o.badge = !!u.badge || o.owner; if (o.owner && o.roblox) o.verified = true;
+      o.owner = isOwner(u); o.badge = !!u.badge || o.owner; if ((o.owner || isTrusted(o)) && o.roblox) o.verified = true;
       if (!uid) delete o.handles;
       if (self) o.vcode = u.vcode || '';
       return o;
@@ -154,7 +156,7 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
     const avbg = b.avbg === 'none' ? 'none' : /^#[0-9a-fA-F]{6}$/.test(b.avbg) ? b.avbg.toLowerCase() : '';
     return { skills, pay, handles, links, display, bio, accent, avbg, pat: PATS.includes(b.pat) ? b.pat : 'Crate' };
   }
-  needV(uid) { const u = this.need(uid); if (!u.verified && !isOwner(u) && !u.badge) throw new Err('Verify your Roblox account first. Open your profile, put the code phrase in your Roblox description and press Done. It takes a minute.', 403); return u; }
+  needV(uid) { const u = this.need(uid); if (!u.verified && !isOwner(u) && !isTrusted(u) && !u.badge) throw new Err('Verify your Roblox account first. Open your profile, put the code phrase in your Roblox description and press Done. It takes a minute.', 403); return u; }
   need(uid) { if (!uid) throw new Err('Log in first.', 401); const u = this.getUser(uid); if (!u) throw new Err('Log in first.', 401); return u; }
 
   act = {
@@ -222,7 +224,7 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
       if (!u.robloxId) { const r = await this.rbxLookup(u.roblox); if (!r.ok) throw new Err('Roblox could not be reached right now. Try again soon.', 502); if (!r.found) throw new Err('Roblox user not found.'); this.applyRbx(u, r, u.roblox); }
       let d; try { d = await this.rbxFetch(`https://users.roblox.com/v1/users/${u.robloxId}`); } catch { throw new Err('Roblox could not be reached right now. Try again soon.', 502); }
       if (!normTxt(d.description).includes(normTxt(u.vcode))) throw new Err('We did not find the phrase in your Roblox description yet. Save it there, wait a few seconds and press Done again.');
-      const taken = this.q('SELECT data FROM users').some(r => { const o = JSON.parse(r.data); return o.id !== u.id && (o.verified || isOwner(o)) && ((o.robloxId && o.robloxId === u.robloxId) || (isOwner(o) && o.roblox && o.roblox.toLowerCase() === String(u.roblox).toLowerCase())); });
+      const taken = this.q('SELECT data FROM users').some(r => { const o = JSON.parse(r.data); return o.id !== u.id && (o.verified || isOwner(o) || isTrusted(o)) && ((o.robloxId && o.robloxId === u.robloxId) || ((isOwner(o) || isTrusted(o)) && o.roblox && o.roblox.toLowerCase() === String(u.roblox).toLowerCase())); });
       if (taken) throw new Err('That Roblox account is already verified on another Lumi Crate account.', 409);
       u.verified = true; u.vcode = ''; this.saveUser(u); return {};
     },
