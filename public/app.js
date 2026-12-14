@@ -263,6 +263,7 @@ function render(keepScroll) {
     out = `<div class="wrap" style="max-width:620px"><section><span class="eyebrow">Last step</span><h1 style="font-size:2rem;margin:8px 0">Verify your Roblox account</h1><p class="mu">Every Lumi Crate account has to prove it owns its Roblox account. It takes about a minute and stops anyone pretending to be you.</p>${verifyBox(me0)}</section></div>`;
   } else
   for (const [re, fn] of routes) { const m = p.match(re); if (m) { out = fn(...m.slice(1)); break; } }
+  document.body.classList.toggle('still', !!keepScroll);
   $('#app').innerHTML = out ?? nf();
   chrome();
   if (!keepScroll) window.scrollTo(0, 0);
@@ -402,7 +403,8 @@ document.addEventListener('submit', async e => {
       const why = checkText(text, { chat: true });
       if (why) return toast('Message blocked: ' + why);
       lastSend = now; lastText = text;
-      await api('msg', { to, text, ctx: CTX && CTX.to === to ? CTX.id : '' }); delete P.drafts[to]; savePrefs(); await sync(); render(true);
+      await api('msg', { to, text, ctx: CTX && CTX.to === to ? CTX.id : '' }); delete P.drafts[to]; savePrefs(); await sync();
+      const top = window.scrollY; render(true); window.scrollTo(0, top);
       const i = $('.compose input'); i && i.focus();
     }
   } catch (err) { showErr(f, err.message || 'Something went wrong. Please try again.'); }
