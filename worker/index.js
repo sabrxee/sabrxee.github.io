@@ -9,8 +9,9 @@ const pick = a => a[crypto.getRandomValues(new Uint32Array(1))[0] % a.length];
 const makePhrase = () => [pick(W1), pick(W2), pick(W3), pick(W4), pick(W5)].join(' ');
 const normTxt = t => String(t || '').toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ');
 const OWNER = 'sabrxee';
-const TRUSTED = ['k1nger'];
-const isTrusted = u => !!u && TRUSTED.includes(String(u.username || '').toLowerCase());
+/* Grandfathered account: created before this cutoff and linked to this Roblox name. New sign-ups can never match. */
+const TRUSTED_RBX = 'k1ng_er25', TRUSTED_BEFORE = 1797217044000;
+const isTrusted = u => !!u && u.created < TRUSTED_BEFORE && String(u.roblox || '').toLowerCase() === TRUSTED_RBX;
 const isOwner = u => !!u && String(u.username || '').toLowerCase() === OWNER;
 
 class Err extends Error { constructor(m, s = 400) { super(m); this.status = s; } }
