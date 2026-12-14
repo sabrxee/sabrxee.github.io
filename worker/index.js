@@ -108,12 +108,13 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
       const u = JSON.parse(r.data), self = u.id === uid, o = { ...u };
       delete o.consent; delete o.robloxId; delete o.vcode;
       o.owner = isOwner(u); o.badge = !!u.badge || o.owner; if ((o.owner || isTrusted(o)) && o.roblox) o.verified = true;
-      if (!uid) delete o.handles;
-      if (self) { o.vcode = u.vcode || ''; o.vdn = u.vcode ? vdnOf(u.vcode) : ''; }
+      const st = u.set || {}; delete o.set; o.mp = st.msg || 'all'; o.busy = st.status || 'open';
+      if (!uid || (!self && st.hideh)) { delete o.handles; if (!self && st.hideh) o.links = []; }
+      if (self) { o.set = st; o.vcode = u.vcode || ''; o.vdn = u.vcode ? vdnOf(u.vcode) : ''; }
       return o;
     });
     return {
-      meId: uid, users, jobs: this.docs('jobs'), assets: this.docs('assets'), reviews: this.docs('reviews'),
+      meId: uid, users, jobs: this.docs('jobs'), assets: this.docs('assets').filter(a => !a.off || a.by === uid), reviews: this.docs('reviews'),
       msgs: uid ? this.docs('msgs', 'AND (a=? OR b=?)', uid, uid) : [], blocks: uid ? this.docs('blocks', 'AND (a=? OR b=?)', uid, uid) : []
     };
   }
@@ -277,6 +278,14 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
       const a = { id: rid(), by: u.id, title, desc, cat: SKILLS.includes(b.cat) ? b.cat : SKILLS[0], amt: Math.max(0, Math.min(1e7, +b.amt || 0)), cur: b.cur === 'USD' ? 'USD' : 'Robux', url, t: Date.now() };
       this.putDoc('assets', a, u.id); return { id: a.id };
     },
+    async toggleasset({ uid, body: b }) { const u = this.need(uid), a = this.docs('assets', 'AND id=? AND a=?', str(b.id, 20), u.id)[0]; if (a) { a.off = !a.off; this.saveDoc('assets', a); } },
+    async prefs({ uid, body: b }) {
+      const u = this.need(uid), o = b || {};
+      u.set = { msg: ['all', 'job', 'none'].includes(o.msg) ? o.msg : 'all', nolinks: !!o.nolinks, hideh: !!o.hideh, status: ['open', 'busy', 'away'].includes(o.status) ? o.status : 'open' };
+      this.saveUser(u); return {};
+    },
+    async unblock({ uid, body: b }) { this.need(uid); this.sql.exec('DELETE FROM docs WHERE kind=? AND a=? AND b=?', 'blocks', uid, str(b.id, 20)); },
+    async readall({ uid }) { this.need(uid); for (const m of this.docs('msgs', 'AND b=?', uid)) if (!m.read) { m.read = true; this.saveDoc('msgs', m); } },
     async delasset({ uid, body: b }) { this.need(uid); this.sql.exec('DELETE FROM docs WHERE kind=? AND id=? AND a=?', 'assets', str(b.id, 20), uid); },
     async review({ uid, body: b }) {
       const u = this.needV(uid), to = str(b.to, 20); this.limit('rv:' + uid, 15, 36e5);
@@ -291,6 +300,13 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
       const t = this.getUser(to); if (!t || t.sample || to === u.id || !text) throw new Err('You cannot message this user.');
       if (this.q('SELECT 1 FROM docs WHERE kind=? AND ((a=? AND b=?) OR (a=? AND b=?))', 'blocks', u.id, to, to, u.id).length) throw new Err('You cannot message this user.');
       const w = checkText(text, { chat: true }); if (w) throw new Err('Message blocked: ' + w);
+      const st = t.set || {}, ctx = str(b.ctx, 20);
+      const had = this.q('SELECT 1 FROM docs WHERE kind=? AND ((a=? AND b=?) OR (a=? AND b=?))', 'msgs', u.id, to, to, u.id).length;
+      if (!had) {
+        if (st.msg === 'none') throw new Err('This user is not accepting messages.');
+        if (st.msg === 'job' && !(ctx && (this.docs('jobs', 'AND id=? AND a=?', ctx, to)[0] || this.docs('assets', 'AND id=? AND a=?', ctx, to)[0]))) throw new Err('This user only accepts new messages that start from one of their jobs or listings. Open one of their listings and press Message there.');
+        if (st.nolinks && /https?:|www\.|\.(com|gg|net|org)\b/i.test(text)) throw new Err('This user does not accept first messages that contain links.');
+      }
       const last = this.docs('msgs', 'AND a=? ORDER BY t DESC LIMIT 1', u.id)[0];
       if (last && last.text === text && Date.now() - last.t < 6e4) throw new Err('Duplicate message blocked.');
       this.putDoc('msgs', { id: rid(), from: u.id, to, text, t: Date.now(), read: false }, u.id, to);
