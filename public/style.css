@@ -167,3 +167,17 @@ body::before{background-image:linear-gradient(#ffb22409 1px,transparent 1px),lin
 .chip.ok{background:#34d3991f;color:var(--ok);border-color:#34d39955}
 .inner{background:var(--p2);margin:12px 0}
 .pick{margin-bottom:14px}
+/* front page polish */
+.band{padding:30px 0 10px}.band h2,section>h2{font-size:clamp(1.5rem,4vw,2.2rem);margin:.2em 0 .4em}
+section{margin:46px 0}.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:18px}
+.why{position:relative;padding:22px;overflow:hidden}.why .num{font:800 2.6rem var(--mono);color:#ffb22422;position:absolute;right:16px;top:6px}.why h3{margin-top:4px}
+.feat.art{padding:0;overflow:hidden;transition:transform .18s,border-color .18s}.feat.art:hover{transform:translateY(-4px);border-color:#ffb22488}
+.feat.art img{display:block;width:100%;aspect-ratio:9/5;object-fit:cover;border-bottom:1px solid var(--line)}.feat.art .pad{padding:18px}.feat.art::before,.feat.art::after{display:none}
+.step{padding:22px}.step b{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#ffb224,#ff7a1a);color:#1a1000;font-size:1.2rem;margin-bottom:12px}
+.invite{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:center;padding:30px;background:linear-gradient(135deg,#3a1d0a,#15130e 70%);border-color:#ffb22466}
+.linkbox{padding:20px;border:2px dashed #ffb22477;border-radius:14px;text-align:center;font-size:1.05rem;color:#ffd58a;word-break:break-all;background:#0d0c0a99}.mono{font-family:var(--mono)}
+.faq{display:grid;gap:10px}.faq details{padding:0}.faq summary{cursor:pointer;padding:16px 18px;font-weight:700;list-style:none}.faq summary::after{content:"+";float:right;color:var(--ac);font-size:1.3rem;line-height:1}.faq details[open] summary::after{content:"-"}.faq details p{padding:0 18px 16px;margin:0}
+.cta{text-align:center;padding:42px 18px;background:radial-gradient(500px 200px at 50% 0,#ffb22433,transparent),linear-gradient(180deg,#221e16,#15130e)}
+@media(max-width:760px){.g2,.invite{grid-template-columns:1fr}section{margin:34px 0}}
+@media(prefers-reduced-motion:reduce){.hero img{animation:none}.feat.art{transition:none}}
+.card.step{display:block}.step b{display:grid}
