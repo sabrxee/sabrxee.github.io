@@ -157,7 +157,7 @@ const verifyBox = u => u.verified ? '<p class="sm" style="color:var(--ok,#22c55e
 const step = (n, t, d) => `<div class="step"><span class="n">${n}</span><div><h3>${t}</h3><p class="mu sm">${d}</p></div></div>`;
 const bannerCss = u => { const [c1, c2] = pair(u); return `--b1:${c1};--b2:${c2}`; };
 function signup() {
-  return `<div class="wrap" style="max-width:780px"><section><span class="eyebrow">Step into the crate</span><h1 style="font-size:2.2rem;margin-top:8px">Create your account</h1><p class="mu">Enter your Roblox username and we will use your Roblox avatar as your picture. You can verify the account is yours after signing up. Everything below is your public profile, and you can change it any time.</p>
+  return `<div class="wrap" style="max-width:780px"><section><span class="eyebrow">Step into the crate</span><h1 style="font-size:2.2rem;margin-top:8px">Create your account</h1><p class="mu">Enter your Roblox username and we will use your Roblox avatar as your picture. Right after signing up you must prove the account is yours by putting a short random phrase in your Roblox description. Everything below is your public profile, and you can change it any time.</p>
 <form data-form="signup" autocomplete="on" class="stack">
 <div class="card">${step(1, 'Account', 'How you log in.')}<div class="grid g2"><label class="f">Username (letters, numbers, underscore)<input name="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" autocomplete="username"></label><label class="f">Password (8+ characters)<input name="pw" type="password" required minlength="8" autocomplete="new-password"></label></div><label class="f">Roblox username<input name="roblox" required maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="Your Roblox username"></label></div>
 <div class="card">${step(2, 'Your skills', 'Pick everything you do. At least one.')}${skillPick()}</div>
@@ -213,6 +213,10 @@ const routes = [[/^$/, home], [/^jobs$/, jobsPage], [/^job\/(\w+)$/, jobPage], [
 function render(keepScroll) {
   const p = location.hash.replace(/^#\/?/, '');
   let out = null;
+  const me0 = me();
+  if (me0 && !me0.verified && !me0.owner && !me0.badge && !/^(terms|privacy|safety)/.test(p)) {
+    out = `<div class="wrap" style="max-width:620px"><section><span class="eyebrow">Last step</span><h1 style="font-size:2rem;margin:8px 0">Verify your Roblox account</h1><p class="mu">Every Lumi Crate account has to prove it owns its Roblox account. It takes about a minute and stops anyone pretending to be you.</p>${verifyBox(me0)}</section></div>`;
+  } else
   for (const [re, fn] of routes) { const m = p.match(re); if (m) { out = fn(...m.slice(1)); break; } }
   $('#app').innerHTML = out ?? nf();
   chrome();
