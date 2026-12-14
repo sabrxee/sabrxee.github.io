@@ -265,7 +265,7 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
       if (!skills.length) throw new Err('Pick at least one skill.'); if (!pay.length) throw new Err('Pick at least one payment method.');
       const title = str(b.title, 90), desc = str(b.desc, 2000); if (!title || !desc) throw new Err('Title and description are required.');
       for (const t of [title, desc]) { const w = checkText(t); if (w) throw new Err(w); }
-      const j = { id: rid(), by: u.id, title, desc, skills, amt: Math.max(1, Math.min(1e7, +b.amt || 0)), cur: b.cur === 'USD' ? 'USD' : 'Robux', kind: ['Fixed', 'Hourly', 'Revenue share'].includes(b.kind) ? b.kind : 'Fixed', pay, t: Date.now(), open: true };
+      const j = { id: rid(), by: u.id, title, desc, skills, amt: Math.max(1, Math.min(b.kind === 'Revenue share' ? 100 : 1e7, +b.amt || 0)), cur: b.cur === 'USD' ? 'USD' : 'Robux', kind: ['Fixed', 'Hourly', 'Revenue share'].includes(b.kind) ? b.kind : 'Fixed', pay, t: Date.now(), open: true };
       this.putDoc('jobs', j, u.id); return { id: j.id };
     },
     async closejob({ uid, body: b }) { const u = this.need(uid), j = this.docs('jobs', 'AND id=? AND a=?', str(b.id, 20), u.id)[0]; if (j) { j.open = !j.open; this.saveDoc('jobs', j); } },
