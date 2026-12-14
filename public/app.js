@@ -61,7 +61,7 @@ function showErr(form, msg) { let e = form.querySelector('.err'); if (!e) { e = 
 const NAV = [['#/', 'Home', 'home'], ['#/jobs', 'Jobs', 'jobs'], ['#/market', 'Assets', 'box'], ['#/devs', 'Developers', 'users']];
 function chrome() {
   const m = me(), cur = location.hash || '#/';
-  $('#top').innerHTML = `<div class="wrap"><a class="brand" href="#/"><img src="assets/logo.svg" alt="">Lumi Crate</a><nav class="nav" aria-label="Main">${NAV.map(n => `<a href="${n[0]}" class="${cur === n[0] || (n[0] !== '#/' && cur.startsWith(n[0])) ? 'on' : ''}">${n[1]}</a>`).join('')}</nav><div class="row right">${m ? `<a class="btn alt sm" href="#/inbox">${ic('chat')} Messages${unread() ? ' (' + unread() + ')' : ''}</a><a class="btn alt sm hide-m" href="#/u/${m.id}">${esc(m.display)}</a>` : `<a class="btn alt sm" href="#/login">Log in</a><a class="btn sm" href="#/signup">Sign up</a>`}</div></div>`;
+  $('#top').innerHTML = `<div class="wrap"><a class="brand" href="#/"><img src="assets/logo.svg" alt="">Lumi Crate</a><nav class="nav" aria-label="Main">${NAV.map(n => `<a href="${n[0]}" class="${cur === n[0] || (n[0] !== '#/' && cur.startsWith(n[0])) ? 'on' : ''}">${n[1]}</a>`).join('')}</nav><div class="row right">${m ? `<a class="btn alt sm" href="#/inbox">${ic('chat')} Messages${unread() ? ' (' + unread() + ')' : ''}</a><a class="btn alt sm hide-m" href="#/mine">Dashboard</a><a class="btn alt sm hide-m" href="#/prefs">Settings</a><a class="btn alt sm hide-m" href="#/u/${m.id}">${esc(m.display)}</a>` : `<a class="btn alt sm" href="#/login">Log in</a><a class="btn sm" href="#/signup">Sign up</a>`}</div></div>`;
   const tabs = [['#/', 'Home', 'home'], ['#/jobs', 'Jobs', 'jobs'], ['#/market', 'Assets', 'box'], ['#/inbox', 'Chat', 'chat'], m ? ['#/u/' + m.id, 'Me', 'user'] : ['#/login', 'Log in', 'user']];
   $('#tabbar').innerHTML = tabs.map(t => `<a href="${t[0]}" class="${cur === t[0] ? 'on' : ''}">${ic(t[2])}${t[1]}</a>`).join('');
   $('#foot').innerHTML = `<div class="wrap"><div><b>Lumi Crate</b><br>Not affiliated with, endorsed or sponsored by Roblox Corporation. Roblox is a trademark of Roblox Corporation.</div><div class="row"><a href="#/terms">Terms</a><a href="#/privacy">Privacy</a><a href="#/safety">Safety</a></div></div>`;
@@ -86,7 +86,14 @@ function home() {
 <section><span class="eyebrow">Questions</span><h2>Good to know</h2><div class="faq">${faq.map(q => `<details class="card"><summary>${q[0]}</summary><p class="mu">${q[1]}</p></details>`).join('')}</div></section>
 <section class="card cta"><h2>Be one of the first</h2><p class="mu">Founding Member badges are limited to the first 100 members. The badge is automatic and is not a safety check.</p><a class="btn" href="#/signup">Create your profile</a></section><div class="tape"></div></div>`;
 }
-const F = { jobs: { q: '', skill: '', pay: '', min: '', max: '', sort: 'new' }, market: { q: '', skill: '', min: '', max: '', sort: 'new' }, devs: { q: '', skill: '', sort: 'rating' } };
+const PD = { theme: 'sage', compact: false, motion: true, size: 'm', h24: false, favs: [], muted: [], arch: [], drafts: {}, hideSample: false, confirmDel: true, sort: 'new' };
+let P = { ...PD }; try { P = { ...PD, ...JSON.parse(localStorage.getItem('lc_p') || '{}') }; } catch (e) { }
+const savePrefs = () => { try { localStorage.setItem('lc_p', JSON.stringify(P)); } catch (e) { } applyPrefs(); };
+function applyPrefs() { const d = document.documentElement; d.dataset.theme = P.theme; d.dataset.size = P.size; d.classList.toggle('compact', !!P.compact); d.classList.toggle('nomo', !P.motion); document.title = (unread() ? '(' + unread() + ') ' : '') + document.title.replace(/^\(\d+\) /, ''); }
+const clock = t => { const d = new Date(t); return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: !P.h24 }); };
+const isFav = id => P.favs.includes(id);
+let CTX = null;
+const F = { jobs: { q: '', skill: '', pay: '', min: '', max: '', sort: P.sort }, market: { q: '', skill: '', min: '', max: '', sort: P.sort }, devs: { q: '', skill: '', sort: 'rating' } };
 const opt = (arr, v, all) => `<option value="">${all}</option>` + arr.map(x => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('');
 function jobsPage() {
   const f = F.jobs;
@@ -95,17 +102,17 @@ function jobsPage() {
 }
 function jobList() {
   const f = F.jobs, q = f.q.toLowerCase();
-  let a = db.jobs.filter(j => j.open && (!q || (j.title + j.desc).toLowerCase().includes(q)) && (!f.skill || j.skills.includes(f.skill)) && (!f.pay || j.pay.includes(f.pay)) && (f.min === '' || usd(j.amt, j.cur) >= +f.min) && (f.max === '' || usd(j.amt, j.cur) <= +f.max));
+  let a = db.jobs.filter(j => j.open && !(P.hideSample && j.sample) && (!q || (j.title + j.desc).toLowerCase().includes(q)) && (!f.skill || j.skills.includes(f.skill)) && (!f.pay || j.pay.includes(f.pay)) && (f.min === '' || usd(j.amt, j.cur) >= +f.min) && (f.max === '' || usd(j.amt, j.cur) <= +f.max));
   a.sort((x, y) => f.sort === 'hi' ? usd(y.amt, y.cur) - usd(x.amt, x.cur) : f.sort === 'lo' ? usd(x.amt, x.cur) - usd(y.amt, y.cur) : y.t - x.t);
   if (!a.length) return '<div class="card empty">No jobs match. Try clearing filters or post one yourself.</div>';
-  return a.map(j => { const u = user(j.by); return `<a class="card item" href="#/job/${j.id}" style="display:flex;color:inherit"><div class="body"><h3>${esc(j.title)} ${j.sample ? '<span class="chip sample">Sample</span>' : ''}</h3><div class="row sm mu" style="margin-bottom:8px">${u ? esc(u.display) : 'Deleted'} ${u ? rating(u.id) : ''} <span>${ago(j.t)}</span> <span>${esc(j.kind)}</span></div><div class="row">${chips(j.skills)} ${chips(j.pay, 'pay')}</div></div><div class="price">${money(j.amt, j.cur)}</div></a>`; }).join('');
+  return a.map(j => { const u = user(j.by); return `<a class="card item" href="#/job/${j.id}" style="display:flex;color:inherit"><div class="body"><h3>${esc(j.title)} ${j.sample ? '<span class="chip sample">Sample</span>' : ''}</h3><div class="row sm mu" style="margin-bottom:8px">${u ? esc(u.display) : 'Deleted'} ${u ? rating(u.id) : ''} <span>${ago(j.t)}</span> <span>${esc(j.kind)}</span>${isFav(j.id) ? '<span class="chip">Saved</span>' : ''}</div><div class="row">${chips(j.skills)} ${chips(j.pay, 'pay')}</div></div><div class="price">${money(j.amt, j.cur)}</div></a>`; }).join('');
 }
 function jobPage(id) {
   const j = db.jobs.find(x => x.id === id); if (!j) return nf();
   const u = user(j.by), m = me(), own = m && m.id === j.by;
   return `<div class="wrap"><section><a href="#/jobs">&larr; All jobs</a><div class="card" style="margin-top:12px"><div class="row"><h1 style="font-size:1.8rem;margin:0">${esc(j.title)}</h1><span class="price right">${money(j.amt, j.cur)}</span></div><div class="row" style="margin:10px 0">${who(u)} ${u ? rating(u.id) : ''} <span class="mu sm">${ago(j.t)} - ${esc(j.kind)} - ${j.open ? 'Open' : 'Closed'}</span></div><p style="white-space:pre-wrap">${esc(j.desc)}</p><p class="sm mu">Skills needed</p><div class="row">${chips(j.skills)}</div><p class="sm mu" style="margin-top:14px">Accepted payment</p><div class="row">${chips(j.pay, 'pay')}</div>
 <div class="safe" style="border-radius:10px;margin-top:18px">Payments happen directly between you and the other person. Lumi Crate does not hold funds, verify work, or guarantee anyone. Agree on scope in writing and use milestones.</div>
-<div class="row" style="margin-top:16px">${own ? `<button class="btn alt" data-act="closejob" data-id="${j.id}">${j.open ? 'Close job' : 'Reopen job'}</button><button class="btn bad" data-act="deljob" data-id="${j.id}">Delete</button>` : u && !u.sample ? `<a class="btn" href="#/inbox/${u.id}">${ic('chat')} Message ${esc(u.display)}</a>` : '<span class="mu sm">Sample listing - messaging disabled.</span>'}<button class="btn alt sm" data-act="report" data-type="job" data-id="${j.id}">${ic('flag')} Report</button></div></div></section></div>`;
+<div class="row" style="margin-top:16px">${own ? `<button class="btn alt" data-act="closejob" data-id="${j.id}">${j.open ? 'Close job' : 'Reopen job'}</button><button class="btn bad" data-act="deljob" data-id="${j.id}">Delete</button>` : u && !u.sample ? (j.open ? `<a class="btn" data-ctx="${j.id}" data-to="${u.id}" href="#/inbox/${u.id}">${ic('chat')} Message ${esc(u.display)}</a>` : '<span class="chip">This job is closed</span>') : '<span class="mu sm">Sample listing - messaging disabled.</span>'}<button class="btn alt sm" data-act="fav" data-id="${j.id}">${isFav(j.id) ? 'Unsave' : 'Save'}</button><button class="btn alt sm" data-act="copylink">Copy link</button><button class="btn alt sm" data-act="report" data-type="job" data-id="${j.id}">${ic('flag')} Report</button></div></div></section></div>`;
 }
 function marketPage() {
   const f = F.market;
@@ -114,10 +121,10 @@ function marketPage() {
 }
 function assetList() {
   const f = F.market, q = f.q.toLowerCase();
-  const a = db.assets.filter(x => (!q || (x.title + x.desc).toLowerCase().includes(q)) && (!f.skill || x.cat === f.skill) && (f.min === '' || usd(x.amt, x.cur) >= +f.min) && (f.max === '' || usd(x.amt, x.cur) <= +f.max));
+  const a = db.assets.filter(x => !x.off && !(P.hideSample && x.sample) && (!q || (x.title + x.desc).toLowerCase().includes(q)) && (!f.skill || x.cat === f.skill) && (f.min === '' || usd(x.amt, x.cur) >= +f.min) && (f.max === '' || usd(x.amt, x.cur) <= +f.max));
   a.sort((x, y) => f.sort === 'hi' ? usd(y.amt, y.cur) - usd(x.amt, x.cur) : f.sort === 'lo' ? usd(x.amt, x.cur) - usd(y.amt, y.cur) : y.t - x.t);
   if (!a.length) return '<div class="card empty">No assets yet.</div>';
-  return '<div class="grid g3">' + a.map(x => { const u = user(x.by), l = safeUrl(x.url); const own = me() && me().id === x.by; return `<div class="card">${thumb(x.id + x.title, x.title)}<h3>${esc(x.title)} ${x.sample ? '<span class="chip sample">Sample</span>' : ''}</h3><p class="mu sm">${esc(x.desc)}</p><div class="row" style="margin-bottom:10px">${chips([x.cat])}<span class="price right">${x.amt ? money(x.amt, x.cur) : 'Free'}</span></div><div class="row sm">${who(u)} ${u ? rating(u.id) : ''}</div><div class="row" style="margin-top:12px">${l ? `<a class="btn sm" href="${esc(l)}" target="_blank" rel="noopener noreferrer nofollow ugc">Get asset</a>` : ''}${own ? `<button class="btn bad sm" data-act="delasset" data-id="${x.id}">Delete</button>` : `<button class="btn alt sm" data-act="report" data-type="asset" data-id="${x.id}">${ic('flag')}</button>`}</div></div>`; }).join('') + '</div>';
+  return '<div class="grid g3">' + a.map(x => { const u = user(x.by), l = safeUrl(x.url); const own = me() && me().id === x.by; return `<div class="card">${thumb(x.id + x.title, x.title)}<h3>${esc(x.title)} ${x.sample ? '<span class="chip sample">Sample</span>' : ''}</h3><p class="mu sm">${esc(x.desc)}</p><div class="row" style="margin-bottom:10px">${chips([x.cat])}<span class="price right">${x.amt ? money(x.amt, x.cur) : 'Free'}</span></div><div class="row sm">${who(u)} ${u ? rating(u.id) : ''}</div><div class="row" style="margin-top:12px">${l && !x.off ? `<a class="btn sm" href="${esc(l)}" target="_blank" rel="noopener noreferrer nofollow ugc">Get asset</a>` : ''}${x.off ? '<span class="chip">Off sale</span>' : ''}${own ? `<button class="btn alt sm" data-act="toggleasset" data-id="${x.id}">${x.off ? 'Put on sale' : 'Take off sale'}</button><button class="btn bad sm" data-act="delasset" data-id="${x.id}">Delete</button>` : `${u && !u.sample ? `<a class="btn alt sm" data-ctx="${x.id}" data-to="${u.id}" href="#/inbox/${u.id}">${ic('chat')}</a>` : ''}<button class="btn alt sm" data-act="fav" data-id="${x.id}">${isFav(x.id) ? 'Unsave' : 'Save'}</button><button class="btn alt sm" data-act="report" data-type="asset" data-id="${x.id}">${ic('flag')}</button>`}</div></div>`; }).join('') + '</div>';
 }
 function devsPage() {
   const f = F.devs;
@@ -143,7 +150,7 @@ function profile(id, tab = 'reviews') {
       (rv.length ? rv.map(r => { const a = user(r.by); return `<div class="card" style="margin-bottom:10px"><div class="row">${who(a)} ${stars(r.stars)}<span class="mu sm right">${ago(r.t)}</span></div><p style="margin:8px 0 0;white-space:pre-wrap">${esc(r.text)}</p></div>`; }).join('') : '<div class="card empty">No reviews yet.</div>');
   } else if (tab === 'jobs') body = jobs.length ? jobs.map(j => `<a class="card item" href="#/job/${j.id}" style="display:flex;color:inherit"><div class="body"><h3>${esc(j.title)}</h3>${chips(j.pay, 'pay')}</div><div class="price">${money(j.amt, j.cur)}</div></a>`).join('') : '<div class="card empty">No open jobs.</div>';
   else body = assets.length ? '<div class="grid g3">' + assets.map(x => `<div class="card">${thumb(x.id + x.title, x.title)}<h3>${esc(x.title)}</h3><span class="price">${x.amt ? money(x.amt, x.cur) : 'Free'}</span></div>`).join('') + '</div>' : '<div class="card empty">No assets listed.</div>';
-  return `<div class="wrap"><section><div class="card" style="padding:0"><div class="banner p-${esc((u.pat || 'Crate').toLowerCase())}" style="${bannerCss(u)}"></div><div class="prof" style="padding-bottom:18px"><div class="row" style="align-items:flex-end">${av(u, 'lg')}<div style="flex:1;min-width:200px"><h1 style="font-size:1.7rem;margin:8px 0 2px">${esc(u.display)}${vbadge(u)} ${u.sample ? '<span class="chip sample">Sample</span>' : ''}</h1><span class="mu">@${esc(u.username)}</span> ${rating(u.id)}</div><div class="row">${own ? `<a class="btn alt" href="#/settings">Edit profile</a>` : (m && m.owner && !u.owner && !u.sample ? `<button class="btn ${u.badge ? 'bad' : 'ok'}" data-act="staffverify" data-id="${u.id}" data-on="${u.badge ? '' : '1'}">${u.badge ? 'Remove verification' : 'Verify this user'}</button>` : '') + (!u.sample ? `<a class="btn" href="#/inbox/${u.id}">${ic('chat')} Message</a><button class="btn alt sm" data-act="block" data-id="${u.id}">Block</button>` : '') + `<button class="btn alt sm" data-act="report" data-type="user" data-id="${u.id}">${ic('flag')} Report</button>`}</div></div>
+  return `<div class="wrap"><section><div class="card" style="padding:0"><div class="banner p-${esc((u.pat || 'Crate').toLowerCase())}" style="${bannerCss(u)}"></div><div class="prof" style="padding-bottom:18px"><div class="row" style="align-items:flex-end">${av(u, 'lg')}<div style="flex:1;min-width:200px"><h1 style="font-size:1.7rem;margin:8px 0 2px">${esc(u.display)}${vbadge(u)} ${u.sample ? '<span class="chip sample">Sample</span>' : ''}</h1><span class="mu">@${esc(u.username)}</span> ${rating(u.id)}</div><div class="row">${own ? `<a class="btn alt" href="#/settings">Edit profile</a>` : (m && m.owner && !u.owner && !u.sample ? `<button class="btn ${u.badge ? 'bad' : 'ok'}" data-act="staffverify" data-id="${u.id}" data-on="${u.badge ? '' : '1'}">${u.badge ? 'Remove verification' : 'Verify this user'}</button>` : '') + (!u.sample ? (u.mp === 'none' ? '<span class="chip">Not accepting messages</span>' : u.mp === 'job' ? '<span class="chip">Messages via listings only</span>' : `<a class="btn" href="#/inbox/${u.id}">${ic('chat')} Message</a>`) + (u.busy && u.busy !== 'open' ? `<span class="chip">${u.busy === 'busy' ? 'Busy' : 'Away'}</span>` : '') + `<button class="btn alt sm" data-act="block" data-id="${u.id}">Block</button>` : '') + `<button class="btn alt sm" data-act="report" data-type="user" data-id="${u.id}">${ic('flag')} Report</button>`}</div></div>
 <p style="margin-top:14px;white-space:pre-wrap">${esc(u.bio || 'No bio yet.')}</p><div class="row">${chips(u.skills)}</div><div class="grid g2" style="margin-top:16px"><div><p class="sm mu">Roblox</p>${rb}</div><div><p class="sm mu">Preferred payment</p><div class="row">${chips(u.pay, 'pay')}</div>${handles}</div></div>${links ? `<p class="sm mu" style="margin-top:14px">Connections</p>${links}` : ''}</div></div>
 <div class="tabs">${[['reviews', 'Reviews (' + rv.length + ')'], ['jobs', 'Jobs'], ['assets', 'Assets']].map(t => `<a href="#/u/${u.id}/${t[0]}" class="${tab === t[0] ? 'on' : ''}">${t[1]}</a>`).join('')}</div>${body}</section></div>`;
 }
@@ -176,6 +183,42 @@ function settings() {
 <label class="f">Connections (one per line, format: Label | link or handle)<textarea name="links" placeholder="GitHub | https://github.com/you&#10;Discord | yourname">${esc((u.links || []).map(l => l.label + ' | ' + l.value).join('\n'))}</textarea></label><button class="btn">Save profile</button></form>
 <div class="card" style="margin-top:16px"><h3>Your data</h3><p class="mu sm">Download everything stored about you, or delete your account and content permanently.</p><div class="row"><button class="btn alt" data-act="export">Download my data</button><button class="btn alt" data-act="logout">Log out</button><button class="btn bad" data-act="delacct">Delete account</button></div></div></section></div>`;
 }
+
+const tg = (name, label, hint, on) => `<label class="tg"><input type="checkbox" name="${name}" ${on ? 'checked' : ''}><span class="sw"></span><span><b>${label}</b><small>${hint}</small></span></label>`;
+const THEMES = [['sage', 'Sage', '#7fb69a'], ['ocean', 'Ocean', '#6aa9e8'], ['violet', 'Violet', '#a58cf0'], ['sunset', 'Sunset', '#f0a070'], ['rose', 'Rose', '#ee8fb0']];
+function prefsPage() {
+  const u = me(); if (!u) return needLogin(); const st = u.set || {};
+  const blk = db.blocks.filter(b => b.by === u.id).map(b => user(b.who)).filter(Boolean);
+  return `<div class="wrap" style="max-width:760px"><section><h1 style="font-size:2rem">Settings</h1>
+<form class="card" data-form="prefs"><h3>Privacy and messages</h3>
+<label class="f">Who can start a conversation with you<select name="msg"><option value="all" ${(st.msg || 'all') === 'all' ? 'selected' : ''}>Anyone (verified members)</option><option value="job" ${st.msg === 'job' ? 'selected' : ''}>Only people who found me through a job or asset listing</option><option value="none" ${st.msg === 'none' ? 'selected' : ''}>Nobody (turn message requests off)</option></select></label>
+<p class="mu sm">People you have already talked to can always reply. This is enforced on the server.</p>
+${tg('nolinks', 'Block links in first messages', 'Strangers cannot send a link as their opening message.', st.nolinks)}
+${tg('hideh', 'Hide my payment handles and connections', 'Your profile will not show them to other people.', st.hideh)}
+<label class="f">Availability<select name="status"><option value="open" ${(st.status || 'open') === 'open' ? 'selected' : ''}>Open for work</option><option value="busy" ${st.status === 'busy' ? 'selected' : ''}>Busy</option><option value="away" ${st.status === 'away' ? 'selected' : ''}>Away</option></select></label>
+<button class="btn">Save privacy settings</button></form>
+<form class="card" style="margin-top:16px" data-form="local"><h3>Look and feel</h3><p class="mu sm">These are saved on this device.</p>
+<label class="f">Color theme</label><div class="pick swatches">${THEMES.map(t => `<label title="${t[1]}"><input type="radio" name="theme" value="${t[0]}" ${P.theme === t[0] ? 'checked' : ''}><span style="background:${t[2]};color:transparent;min-width:34px">.</span></label>`).join('')}</div>
+<label class="f">Text size<select name="size">${[['s', 'Small'], ['m', 'Normal'], ['l', 'Large'], ['xl', 'Extra large']].map(o => `<option value="${o[0]}" ${P.size === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>
+<label class="f">Default sort<select name="sort">${[['new', 'Newest'], ['hi', 'Price: high to low'], ['lo', 'Price: low to high']].map(o => `<option value="${o[0]}" ${P.sort === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>
+${tg('motion', 'Animations', 'Turn off to reduce motion.', P.motion)}${tg('compact', 'Compact layout', 'Tighter spacing, more on screen.', P.compact)}${tg('h24', '24-hour clock', 'Show message times in 24-hour format.', P.h24)}${tg('hideSample', 'Hide sample listings', 'Only show real jobs and assets.', P.hideSample)}${tg('confirmDel', 'Confirm before deleting', 'Ask before deleting jobs and assets.', P.confirmDel)}
+<button class="btn">Save preferences</button></form>
+<div class="card" style="margin-top:16px"><h3>Shortcuts</h3><div class="row"><a class="btn alt" href="#/mine">My dashboard</a><a class="btn alt" href="#/saved">Saved items</a><a class="btn alt" href="#/settings">Edit profile</a><button class="btn alt" data-act="readall">Mark all messages read</button><button class="btn alt" data-act="clrarch">Restore archived chats</button></div><p class="mu sm" style="margin-top:10px">Press <kbd>/</kbd> to jump to search, <kbd>g</kbd> then <kbd>j</kbd> for Jobs, <kbd>a</kbd> for Assets, <kbd>m</kbd> for Messages.</p></div>
+<div class="card" style="margin-top:16px"><h3>Blocked people (${blk.length})</h3>${blk.length ? blk.map(b => `<div class="row" style="margin:8px 0">${who(b)}<button class="btn alt sm right" data-act="unblock" data-id="${b.id}">Unblock</button></div>`).join('') : '<p class="mu sm">You have not blocked anyone.</p>'}</div></section></div>`;
+}
+function minePage() {
+  const u = me(); if (!u) return needLogin();
+  const js = db.jobs.filter(j => j.by === u.id).sort((a, b) => b.t - a.t), as = db.assets.filter(a => a.by === u.id).sort((a, b) => b.t - a.t);
+  const pc = id => new Set(db.msgs.filter(m => m.to === u.id).map(m => m.from)).size;
+  return `<div class="wrap"><section><div class="row"><h1 style="font-size:2rem;margin:0">My dashboard</h1><a class="btn right" href="#/post-job">${ic('plus')} Post a job</a><a class="btn alt" href="#/sell">${ic('plus')} Sell an asset</a></div>
+<div class="grid g3" style="margin:16px 0"><div class="card stat"><b>${js.filter(j => j.open).length}</b><span class="mu sm">Open jobs</span></div><div class="card stat"><b>${as.filter(a => !a.off).length}</b><span class="mu sm">Assets on sale</span></div><div class="card stat"><b>${unread()}</b><span class="mu sm">Unread messages</span></div></div>
+<h2>My jobs</h2>${js.length ? js.map(j => `<div class="card item" style="margin:10px 0"><div class="body"><h3><a href="#/job/${j.id}">${esc(j.title)}</a> <span class="chip ${j.open ? 'ok' : ''}">${j.open ? 'Open' : 'Closed'}</span></h3><p class="mu sm">${money(j.amt, j.cur)} - ${ago(j.t)}</p><div class="row"><button class="btn alt sm" data-act="closejob" data-id="${j.id}">${j.open ? 'Close job' : 'Reopen job'}</button><button class="btn bad sm" data-act="deljob" data-id="${j.id}">Delete</button></div></div></div>`).join('') : '<div class="card empty">You have not posted a job.</div>'}
+<h2 style="margin-top:28px">My assets</h2>${as.length ? as.map(a => `<div class="card item" style="margin:10px 0"><div class="body"><h3>${esc(a.title)} <span class="chip ${a.off ? '' : 'ok'}">${a.off ? 'Off sale' : 'On sale'}</span></h3><p class="mu sm">${a.amt ? money(a.amt, a.cur) : 'Free'} - ${ago(a.t)}</p><div class="row"><button class="btn alt sm" data-act="toggleasset" data-id="${a.id}">${a.off ? 'Put on sale' : 'Take off sale'}</button><button class="btn bad sm" data-act="delasset" data-id="${a.id}">Delete</button></div></div></div>`).join('') : '<div class="card empty">You have not listed an asset.</div>'}</section></div>`;
+}
+function savedPage() {
+  const js = db.jobs.filter(j => isFav(j.id)), as = db.assets.filter(a => isFav(a.id));
+  return `<div class="wrap"><section><h1 style="font-size:2rem">Saved</h1><h2>Jobs</h2>${js.length ? js.map(j => `<a class="card item" href="#/job/${j.id}" style="display:flex;color:inherit;margin:10px 0"><div class="body"><h3>${esc(j.title)} ${j.open ? '' : '<span class="chip">Closed</span>'}</h3></div><div class="price">${money(j.amt, j.cur)}</div></a>`).join('') : '<div class="card empty">Nothing saved. Press Save on a job.</div>'}<h2 style="margin-top:24px">Assets</h2>${as.length ? '<div class="grid g3">' + as.map(x => `<div class="card"><h3>${esc(x.title)}</h3><div class="row"><span class="price">${x.amt ? money(x.amt, x.cur) : 'Free'}</span><button class="btn alt sm right" data-act="fav" data-id="${x.id}">Unsave</button></div></div>`).join('') + '</div>' : '<div class="card empty">Nothing saved. Press Save on an asset.</div>'}</section></div>`;
+}
 function postJob() {
   if (!me()) return needLogin();
   return `<div class="wrap" style="max-width:760px"><section><h1 style="font-size:2rem">Post a job</h1><form class="card" data-form="job"><label class="f">Title<input name="title" required maxlength="90"></label><label class="f">Description<textarea name="desc" required maxlength="2000" placeholder="What do you need, deadline, references..."></textarea></label><label class="f">Skills needed</label>${skillPick()}<div class="grid g2" style="margin-top:16px"><label class="f">Price<input name="amt" type="number" min="1" max="10000000" required></label><label class="f">Currency<select name="cur"><option>Robux</option><option>USD</option></select></label></div><label class="f">Pay type<select name="kind"><option>Fixed</option><option>Hourly</option><option>Revenue share</option></select></label><label class="f">Accepted payment methods</label>${payPick(['Robux'])}<label class="cb" style="margin-top:14px"><input type="checkbox" name="ok" required>This job follows the Roblox Terms of Use and Lumi Crate Safety Rules. I will not ask for anyone's password or account.</label><button class="btn">Publish job</button></form></section></div>`;
@@ -187,19 +230,21 @@ function sell() {
 let activeConv = null;
 function inbox(withId) {
   const m = me(); if (!m) return needLogin();
-  const peers = [...new Set(db.msgs.filter(x => x.from === m.id || x.to === m.id).map(x => x.from === m.id ? x.to : x.from))].filter(p => user(p) && !blocked(m.id, p));
+  const allPeers = [...new Set(db.msgs.filter(x => x.from === m.id || x.to === m.id).map(x => x.from === m.id ? x.to : x.from))].filter(p => user(p) && !blocked(m.id, p));
+  const peers = allPeers.filter(p => !P.arch.includes(p) || p === withId);
   if (withId && !peers.includes(withId) && user(withId) && !blocked(m.id, withId) && withId !== m.id) peers.unshift(withId);
   peers.sort((a, b) => lastT(b, m.id) - lastT(a, m.id));
   activeConv = withId && peers.includes(withId) ? withId : null;
-  const list = peers.map(p => { const u = user(p), un = db.msgs.filter(x => x.from === p && x.to === m.id && !x.read).length; return `<a class="conv ${p === activeConv ? 'on' : ''}" href="#/inbox/${p}">${av(u)}<span>${esc(u.display)}${u.badge ? VCHECK : ''}</span>${un ? `<span class="u">${un}</span>` : ''}</a>`; }).join('') || '<div class="empty sm">No conversations yet. Open a profile or job and press Message.</div>';
+  const qs = (F.chat || '').toLowerCase();
+  const list = peers.filter(p => !qs || user(p).display.toLowerCase().includes(qs)).map(p => { const u = user(p), un = db.msgs.filter(x => x.from === p && x.to === m.id && !x.read).length; return `<a class="conv ${p === activeConv ? 'on' : ''}" href="#/inbox/${p}">${av(u)}<span>${esc(u.display)}${u.badge ? VCHECK : ''}</span>${P.muted.includes(p) ? '<small class="mu">muted</small>' : ''}${un ? `<span class="u">${un}</span>` : ''}</a>`; }).join('') || '<div class="empty sm">No conversations yet. Open a profile or job and press Message.</div>';
   let thr = '<div class="empty" style="margin:auto">Select a conversation</div>';
   if (activeConv) {
     const u = user(activeConv);
     if (db.msgs.some(x => x.from === activeConv && x.to === m.id && !x.read)) setTimeout(markRead, 0, activeConv);
     const ms = db.msgs.filter(x => (x.from === m.id && x.to === activeConv) || (x.from === activeConv && x.to === m.id)).sort((a, b) => a.t - b.t);
-    thr = `<div class="row" style="padding:12px 14px;border-bottom:1px solid var(--line)"><a href="#/inbox" class="btn alt sm hide-d">&larr;</a>${who(u)}${rating(u.id)}<button class="btn alt sm right" data-act="block" data-id="${u.id}">Block</button><button class="btn alt sm" data-act="report" data-type="user" data-id="${u.id}">${ic('flag')}</button></div><div class="safe">Never share passwords or pay anyone outside agreed milestones. Messages are filtered for scams and private info.</div><div class="thread" id="thread">${ms.length ? ms.map(x => `<div class="m ${x.from === m.id ? 'me' : ''}">${esc(x.text)}<small>${ago(x.t)}</small></div>`).join('') : '<div class="empty" style="margin:auto">Say hello. Be clear about the job and price.</div>'}</div><form class="compose" data-form="msg" data-to="${activeConv}"><input name="text" maxlength="1000" autocomplete="off" placeholder="Write a message" required aria-label="Message"><button class="btn">Send</button></form>`;
+    thr = `<div class="row" style="padding:12px 14px;border-bottom:1px solid var(--line)"><a href="#/inbox" class="btn alt sm hide-d">&larr;</a>${who(u)}${rating(u.id)}<button class="btn alt sm right" data-act="mute" data-id="${u.id}">${P.muted.includes(u.id) ? 'Unmute' : 'Mute'}</button><button class="btn alt sm" data-act="archive" data-id="${u.id}">Archive</button><button class="btn alt sm" data-act="block" data-id="${u.id}">Block</button><button class="btn alt sm" data-act="report" data-type="user" data-id="${u.id}">${ic('flag')}</button></div><div class="safe">Never share passwords or pay anyone outside agreed milestones. Messages are filtered for scams and private info.</div><div class="thread" id="thread">${ms.length ? ms.map(x => `<div class="m ${x.from === m.id ? 'me' : ''}">${esc(x.text)}<small>${clock(x.t)} - ${ago(x.t)}</small></div>`).join('') : '<div class="empty" style="margin:auto">Say hello. Be clear about the job and price.</div>'}</div><form class="compose" data-form="msg" data-to="${activeConv}"><input name="text" maxlength="1000" autocomplete="off" placeholder="${u.mp === 'none' && !ms.length ? 'This user is not accepting new messages' : 'Write a message'}" value="${esc(P.drafts[activeConv] || '')}" data-draft="${activeConv}" required aria-label="Message"><button class="btn">Send</button></form>`;
   }
-  return `<div class="wrap"><section><div class="chat"><div class="card listpane ${activeConv ? 'hid' : ''}"><div style="padding:14px;border-bottom:1px solid var(--line)"><b>Messages</b></div><div class="convs">${list}</div></div><div class="card thr ${activeConv ? '' : 'hid'}">${thr}</div></div></section></div>`;
+  return `<div class="wrap"><section><div class="chat"><div class="card listpane ${activeConv ? 'hid' : ''}"><div style="padding:14px;border-bottom:1px solid var(--line)"><b>Messages</b></div><div style="padding:8px 14px 0"><input data-f="chat" id="csearch" placeholder="Search conversations" value="${esc(F.chat || '')}" aria-label="Search conversations"></div><div class="convs">${list}</div></div><div class="card thr ${activeConv ? '' : 'hid'}">${thr}</div></div></section></div>`;
 }
 const lastT = (p, me_) => Math.max(0, ...db.msgs.filter(x => (x.from === p && x.to === me_) || (x.from === me_ && x.to === p)).map(x => x.t));
 const legal = (t, body) => `<div class="wrap" style="max-width:780px"><section class="prose"><h1 style="font-size:2rem">${t}</h1><p class="sm mu">Last updated: December 2026. Template text provided for convenience; the site owner should have it reviewed by a qualified lawyer for their jurisdiction.</p>${body}</section></div>`;
@@ -209,7 +254,7 @@ const safety = () => legal('Safety Rules', `<ul><li>Never share your password, 2
 const nf = () => `<div class="wrap"><section class="card empty"><h2>Page not found</h2><a class="btn" href="#/">Go home</a></section></div>`;
 
 /* ---------- router ---------- */
-const routes = [[/^$/, home], [/^jobs$/, jobsPage], [/^job\/(\w+)$/, jobPage], [/^market$/, marketPage], [/^devs$/, devsPage], [/^u\/(\w+)(?:\/(\w+))?$/, profile], [/^signup$/, signup], [/^login$/, login], [/^settings$/, settings], [/^post-job$/, postJob], [/^sell$/, sell], [/^inbox(?:\/(\w+))?$/, inbox], [/^terms$/, terms], [/^privacy$/, privacy], [/^safety$/, safety]];
+const routes = [[/^$/, home], [/^jobs$/, jobsPage], [/^job\/(\w+)$/, jobPage], [/^market$/, marketPage], [/^devs$/, devsPage], [/^u\/(\w+)(?:\/(\w+))?$/, profile], [/^signup$/, signup], [/^login$/, login], [/^settings$/, settings], [/^prefs$/, prefsPage], [/^mine$/, minePage], [/^saved$/, savedPage], [/^post-job$/, postJob], [/^sell$/, sell], [/^inbox(?:\/(\w+))?$/, inbox], [/^terms$/, terms], [/^privacy$/, privacy], [/^safety$/, safety]];
 function render(keepScroll) {
   const p = location.hash.replace(/^#\/?/, '');
   let out = null;
@@ -227,6 +272,8 @@ function render(keepScroll) {
 async function markRead(from) { try { await api('read', { from }); await sync(); chrome(); } catch (e) { } }
 window.addEventListener('hashchange', () => render());
 document.addEventListener('input', e => {
+  const dr = e.target.dataset && e.target.dataset.draft; if (dr) { P.drafts[dr] = e.target.value; if (!e.target.value) delete P.drafts[dr]; try { localStorage.setItem('lc_p', JSON.stringify(P)); } catch (x) { } return; }
+  if (e.target.id === 'csearch') { F.chat = e.target.value; const c = $('.convs'); const keep = e.target.selectionStart; render(true); const i = $('#csearch'); if (i) { i.focus(); i.setSelectionRange(keep, keep); } return; }
   const k = e.target.dataset && e.target.dataset.f; if (!k) return;
   const [a, b] = k.split('.'); F[a][b] = e.target.value;
   $('#list').innerHTML = a === 'jobs' ? jobList() : a === 'market' ? assetList() : devList();
@@ -270,10 +317,18 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, id = b.dataset.id, m = me();
   if (a === 'copyinvite') { try { await navigator.clipboard.writeText(location.origin); toast('Invite link copied'); } catch { toast('Copy this link: ' + location.origin); } }
+  else if (a === 'fav') { P.favs = isFav(id) ? P.favs.filter(x => x !== id) : [...P.favs, id]; savePrefs(); toast(isFav(id) ? 'Saved.' : 'Removed from saved.'); render(true); }
+  else if (a === 'copylink') { try { await navigator.clipboard.writeText(location.href); toast('Link copied'); } catch { toast('Copy this link: ' + location.href); } }
+  else if (a === 'toggleasset') { if (m) { await act(() => api('toggleasset', { id })); toast('Asset updated.'); render(true); } }
+  else if (a === 'unblock') { if (m) { await act(() => api('unblock', { id })); toast('Unblocked.'); render(true); } }
+  else if (a === 'readall') { if (m) { await act(() => api('readall')); toast('All messages marked read.'); chrome(); applyPrefs(); } }
+  else if (a === 'mute') { P.muted = P.muted.includes(id) ? P.muted.filter(x => x !== id) : [...P.muted, id]; savePrefs(); render(true); }
+  else if (a === 'archive') { P.arch = [...new Set([...P.arch, id])]; savePrefs(); toast('Conversation archived. Restore it in Settings.'); location.hash = '#/inbox'; render(); }
+  else if (a === 'clrarch') { P.arch = []; savePrefs(); toast('Archived chats restored.'); }
   else if (a === 'logout') { await act(() => api('logout')); location.hash = '#/'; render(); }
-  else if (a === 'closejob') { if (m) { await act(() => api('closejob', { id })); render(true); } }
-  else if (a === 'deljob') { if (m && confirm('Delete this job?')) { await act(() => api('deljob', { id })); location.hash = '#/jobs'; render(); } }
-  else if (a === 'delasset') { if (m && confirm('Delete this asset?')) { await act(() => api('delasset', { id })); render(true); } }
+  else if (a === 'closejob') { if (m) { await act(() => api('closejob', { id })); toast('Job updated.'); render(true); } }
+  else if (a === 'deljob') { if (m && (!P.confirmDel || confirm('Delete this job?'))) { await act(() => api('deljob', { id })); if (!location.hash.startsWith('#/mine')) location.hash = '#/jobs'; render(); } }
+  else if (a === 'delasset') { if (m && (!P.confirmDel || confirm('Delete this asset?'))) { await act(() => api('delasset', { id })); render(true); } }
   else if (a === 'block') { if (!m) return toast('Log in first.'); if (confirm("Block this user? You will no longer see each other's messages.")) { await act(() => api('block', { id })); toast('User blocked.'); location.hash = '#/inbox'; render(); } }
   else if (a === 'report') { if (!m) return toast('Log in to report.'); const why = prompt('What is wrong? (short description)'); if (why) { await act(() => api('report', { type: b.dataset.type, id, why: why.slice(0, 300) })); toast('Report sent. Thank you.'); } }
   else if (a === 'staffverify') { if (m && m.owner) { await act(() => api('staffverify', { id, on: !!b.dataset.on })); toast(b.dataset.on ? 'User verified.' : 'Verification removed.'); render(true); } }
@@ -283,6 +338,14 @@ document.addEventListener('click', async e => {
   else if (a === 'export') { if (!m) return; const mine = { profile: m, jobs: db.jobs.filter(x => x.by === m.id), assets: db.assets.filter(x => x.by === m.id), reviewsWritten: db.reviews.filter(x => x.by === m.id), reviewsReceived: db.reviews.filter(x => x.to === m.id), messages: db.msgs }; const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([JSON.stringify(mine, null, 2)], { type: 'application/json' })); l.download = 'lumi-crate-data.json'; l.click(); URL.revokeObjectURL(l.href); }
   else if (a === 'delacct') { if (!m) return; const pw = prompt('Enter your password to permanently delete your account and everything you posted:'); if (pw) { try { await api('delacct', { pw }); await sync(); location.hash = '#/'; render(); toast('Account deleted.'); } catch (err) { toast(err.message); } } }
 });
+document.addEventListener('click', e => { const c = e.target.closest('[data-ctx]'); if (c) CTX = { to: c.dataset.to, id: c.dataset.ctx }; }, true);
+document.addEventListener('keydown', e => {
+  const t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) { if (e.key === 'Escape') t.blur(); return; }
+  if (e.key === '/') { const i = $('[data-f$=".q"]') || $('#csearch'); if (i) { e.preventDefault(); i.focus(); } return; }
+  if (e.key === 'g') { keydown.g = Date.now(); return; }
+  if (Date.now() - (keydown.g || 0) < 1200) { const to = { j: '#/jobs', a: '#/market', m: '#/inbox', d: '#/mine', s: '#/prefs' }[e.key]; if (to) location.hash = to; keydown.g = 0; }
+});
+const keydown = {};
 const arr = (fd, k) => fd.getAll(k).map(String);
 const parseLinks = s => s.split('\n').map(l => l.split('|').map(x => x.trim())).filter(l => l[0] && l[1]).slice(0, 10).map(l => ({ label: l[0].slice(0, 20), value: l.slice(1).join('|').slice(0, 120) }));
 let lastSend = 0, lastText = '';
@@ -312,6 +375,11 @@ document.addEventListener('submit', async e => {
     } else if (kind === 'settings') {
       if (!m) return; const p = profile(); if (!p) return;
       await api('profile', p); await sync(); location.hash = '#/u/' + m.id; render(); toast('Profile saved.');
+    } else if (kind === 'prefs') {
+      if (!m) return; await api('prefs', { msg: g('msg'), nolinks: !!fd.get('nolinks'), hideh: !!fd.get('hideh'), status: g('status') }); await sync(); render(true); toast('Privacy settings saved.');
+    } else if (kind === 'local') {
+      Object.assign(P, { theme: g('theme') || 'sage', size: g('size') || 'm', sort: g('sort') || 'new', motion: !!fd.get('motion'), compact: !!fd.get('compact'), h24: !!fd.get('h24'), hideSample: !!fd.get('hideSample'), confirmDel: !!fd.get('confirmDel') });
+      F.jobs.sort = F.market.sort = P.sort; savePrefs(); render(true); toast('Preferences saved.');
     } else if (kind === 'job') {
       if (!m) return; const skills = arr(fd, 'skills').filter(s => SKILLS.includes(s)), pay = arr(fd, 'pay').filter(p => PAY.includes(p));
       if (!skills.length) return showErr(f, 'Pick at least one skill.'); if (!pay.length) return showErr(f, 'Pick at least one payment method.');
@@ -334,14 +402,14 @@ document.addEventListener('submit', async e => {
       const why = checkText(text, { chat: true });
       if (why) return toast('Message blocked: ' + why);
       lastSend = now; lastText = text;
-      await api('msg', { to, text }); await sync(); render(true);
+      await api('msg', { to, text, ctx: CTX && CTX.to === to ? CTX.id : '' }); delete P.drafts[to]; savePrefs(); await sync(); render(true);
       const i = $('.compose input'); i && i.focus();
     }
   } catch (err) { showErr(f, err.message || 'Something went wrong. Please try again.'); }
   finally { if (btn) btn.disabled = false; }
 });
 setInterval(async () => { if (document.hidden || !me() || !location.hash.startsWith('#/inbox')) return; const t = document.activeElement; if (t && t.closest && t.closest('.compose') && t.value) return; try { const n = db.msgs.length; await sync(); if (db.msgs.length !== n) render(true); } catch (e) { } }, 8000);
-(async () => { try { await sync(); } catch (e) { } render(); })();
+(async () => { try { await sync(); } catch (e) { } applyPrefs(); render(); })();
 
 import('./qol.js').catch(() => { });
 import('./i18n.js').catch(() => { });
