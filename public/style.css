@@ -283,3 +283,10 @@ kbd{background:var(--p2);border:1px solid var(--line);border-radius:5px;padding:
 .nomo *,.nomo *:before,.nomo *:after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.card,.hero h1,.wrap>section{animation:none}}
 .still .card,.still .wrap>section,.still .hero,.still .hero h1{animation:none!important}
+/* non-Latin scripts: fall back to fonts every OS ships so text never shows as boxes */
+html[lang=ja] body,html[lang=ja] input,html[lang=ja] select,html[lang=ja] textarea,html[lang=ja] button{font-family:"Inter","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP","Droid Sans Fallback",system-ui,sans-serif}
+html[lang=ko] body,html[lang=ko] input,html[lang=ko] select,html[lang=ko] textarea,html[lang=ko] button{font-family:"Inter","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR","Noto Sans KR","Nanum Gothic","Droid Sans Fallback",system-ui,sans-serif}
+html[lang=zh] body,html[lang=zh] input,html[lang=zh] select,html[lang=zh] textarea,html[lang=zh] button{font-family:"Inter","PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","WenQuanYi Micro Hei","Droid Sans Fallback",system-ui,sans-serif}
+html[lang=ar] body,html[lang=ar] input,html[lang=ar] select,html[lang=ar] textarea,html[lang=ar] button{font-family:"Inter","Segoe UI","Geeza Pro","Noto Sans Arabic","Noto Naskh Arabic","Arial","Tahoma",system-ui,sans-serif}
+html[lang=ru] body{font-family:"Inter","Segoe UI","Helvetica Neue",Arial,system-ui,sans-serif}
+select.lang option{font-family:system-ui,"Segoe UI","Hiragino Sans","Microsoft YaHei","Malgun Gothic","Noto Sans CJK JP","Arial Unicode MS",sans-serif}
