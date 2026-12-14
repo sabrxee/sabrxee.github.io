@@ -38,13 +38,13 @@ const av = (u, cls = '') => { const [c1, c2] = pair(u); const bg = u.avbg === 'n
 const founder = u => !!u && !u.sample && db.users.filter(x => !x.sample).sort((p, q) => p.created - q.created).slice(0, 100).some(x => x.id === u.id);
 const fbadge = u => founder(u) ? ' <span class="chip ok" title="One of the first 100 members">Founding Member</span>' : '';
 const VCHECK = '<svg class="vchk" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3 2.2 3.7-.2 1.2 3.5 3 2.1-1.1 3.5 1.1 3.5-3 2.1-1.2 3.5-3.7-.2L12 23l-3-2.2-3.7.2-1.2-3.5-3-2.1 1.1-3.5L1.1 8.600l3-2.1 1.2-3.5 3.7.2z" fill="#3b9eff"/><path d="M7.500 12.2l3 3 6-6.500" stroke="#fff" stroke-width="2.400" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const vbadge = u => u && u.badge ? ` <span class="vb" title="Verified by Lumi Crate">${VCHECK}<span>Verified</span></span>${u.owner ? ' <span class="chip dev">Developer</span>' : ''}` : '';
+const vbadge = u => u && u.badge ? ` <span class="vb" title="This developer is verified. We confirm they are legit and not a scammer, so no reviews are needed to trust them.">${VCHECK}<span>Verified</span></span>${u.owner ? ' <span class="chip dev">Developer</span>' : ''}` : '';
 const who = u => u ? `<a class="who" href="#/u/${esc(u.id)}">${av(u)}${esc(u.display)}</a>${vbadge(u)}${fbadge(u)}` : '<span class="mu">Deleted user</span>';
 function ratingOf(id) { const r = db.reviews.filter(x => x.to === id); return { n: r.length, avg: r.length ? r.reduce((a, b) => a + b.stars, 0) / r.length : 0 }; }
 function rating(id) {
   const { n, avg } = ratingOf(id);
   const vu = user(id);
-  if (vu && vu.badge) return `<span class="rating vr">${VCHECK} Verified <span class="tip" tabindex="0" aria-label="About verified users">${ic('star')}<span class="tb">This developer is verified. We confirm they are legit and not a scammer, so no reviews are needed to trust them.${n ? ' Rating: ' + avg.toFixed(1) + ' (' + n + ').' : ''}</span></span></span>`;
+  if (vu && vu.badge) return '';
   if (!n) return `<span class="rating un">0 Unrated <span class="tip" tabindex="0" aria-label="About unrated users">${ic('warn')}<span class="tb">This user has no reviews yet. 0 means unrated, not bad. Be careful: agree on scope in writing, use milestone payments and never pay large amounts up front.</span></span></span>`;
   return `<span class="rating">${ic('star')} ${avg.toFixed(1)} <span class="mu">(${n})</span></span>`;
 }
@@ -134,7 +134,7 @@ function profile(id, tab = 'reviews') {
   const u = user(id); if (!u) return nf();
   const m = me(), own = m && m.id === u.id, rv = db.reviews.filter(r => r.to === u.id).sort((a, b) => b.t - a.t);
   const jobs = db.jobs.filter(j => j.by === u.id && j.open), assets = db.assets.filter(a => a.by === u.id);
-  const rb = u.roblox ? `<a href="https://www.roblox.com/search/users?keyword=${encodeURIComponent(u.roblox)}" target="_blank" rel="noopener noreferrer nofollow">Roblox: ${esc(u.roblox)}</a> ${u.verified ? '<span class="chip ok">Verified</span>' : '<span class="chip sample">Not verified</span>'}` : '<span class="mu">No Roblox account linked</span>';
+  const rb = u.roblox ? `<a href="https://www.roblox.com/search/users?keyword=${encodeURIComponent(u.roblox)}" target="_blank" rel="noopener noreferrer nofollow">Roblox: ${esc(u.roblox)}</a> ${u.verified ? (u.badge ? '' : '<span class="chip ok">Roblox verified</span>') : '<span class="chip sample">Not verified</span>'}` : '<span class="mu">No Roblox account linked</span>';
   const links = (u.links || []).map(l => { const s = safeUrl(l.value, false); return `<div>${esc(l.label)}: ${s ? `<a href="${esc(s)}" target="_blank" rel="noopener noreferrer nofollow ugc">${esc(s.replace('https://', ''))}</a>` : esc(l.value)}</div>`; }).join('');
   const handles = m ? u.pay.map(p => u.handles?.[p] ? `<div>${esc(p)}: ${esc(u.handles[p])}</div>` : '').join('') : '';
   let body = '';

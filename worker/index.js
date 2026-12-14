@@ -102,7 +102,7 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
     const users = this.q('SELECT data FROM users').map(r => {
       const u = JSON.parse(r.data), self = u.id === uid, o = { ...u };
       delete o.consent; delete o.robloxId; delete o.vcode;
-      o.owner = isOwner(u); o.badge = !!u.badge || o.owner;
+      o.owner = isOwner(u); o.badge = !!u.badge || o.owner; if (o.owner && o.roblox) o.verified = true;
       if (!uid) delete o.handles;
       if (self) o.vcode = u.vcode || '';
       return o;
@@ -221,7 +221,7 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
       if (!u.robloxId) { const r = await this.rbxLookup(u.roblox); if (!r.ok) throw new Err('Roblox could not be reached right now. Try again soon.', 502); if (!r.found) throw new Err('Roblox user not found.'); this.applyRbx(u, r, u.roblox); }
       let d; try { d = await this.rbxFetch(`https://users.roblox.com/v1/users/${u.robloxId}`); } catch { throw new Err('Roblox could not be reached right now. Try again soon.', 502); }
       if (!normTxt(d.description).includes(normTxt(u.vcode))) throw new Err('We did not find the phrase in your Roblox description yet. Save it there, wait a few seconds and press Done again.');
-      const taken = this.q('SELECT data FROM users').some(r => { const o = JSON.parse(r.data); return o.id !== u.id && o.verified && o.robloxId === u.robloxId; });
+      const taken = this.q('SELECT data FROM users').some(r => { const o = JSON.parse(r.data); return o.id !== u.id && (o.verified || isOwner(o)) && ((o.robloxId && o.robloxId === u.robloxId) || (isOwner(o) && o.roblox && o.roblox.toLowerCase() === String(u.roblox).toLowerCase())); });
       if (taken) throw new Err('That Roblox account is already verified on another Lumi Crate account.', 409);
       u.verified = true; u.vcode = ''; this.saveUser(u); return {};
     },
