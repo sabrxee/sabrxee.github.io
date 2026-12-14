@@ -90,7 +90,7 @@ const F = { jobs: { q: '', skill: '', pay: '', min: '', max: '', sort: 'new' }, 
 const opt = (arr, v, all) => `<option value="">${all}</option>` + arr.map(x => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('');
 function jobsPage() {
   const f = F.jobs;
-  return `<div class="wrap"><section><div class="row"><h1 style="font-size:2rem;margin:0">Jobs</h1><a class="btn right" href="#/post-job">${ic('plus')} Post a job</a></div><p class="mu">Robux is estimated at $0.0035 each for price filtering and sorting.</p>
+  return `<div class="wrap"><section><div class="row"><h1 style="font-size:2rem;margin:0">Jobs</h1><a class="btn right" href="#/post-job">${ic('plus')} Post a job</a></div>
 <div class="card filters"><label class="wide">Search<input data-f="jobs.q" value="${esc(f.q)}" placeholder="Search jobs"></label><label>Skill<select data-f="jobs.skill">${opt(SKILLS, f.skill, 'Any skill')}</select></label><label>Payment<select data-f="jobs.pay">${opt(PAY, f.pay, 'Any payment')}</select></label><label>Min (USD)<input data-f="jobs.min" type="number" min="0" value="${esc(f.min)}"></label><label>Max (USD)<input data-f="jobs.max" type="number" min="0" value="${esc(f.max)}"></label><label>Sort<select data-f="jobs.sort">${[['new', 'Newest'], ['hi', 'Price: high to low'], ['lo', 'Price: low to high']].map(o => `<option value="${o[0]}" ${f.sort === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label></div><div id="list">${jobList()}</div></section></div>`;
 }
 function jobList() {
