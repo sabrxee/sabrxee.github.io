@@ -32,7 +32,7 @@ const usd = (a, c) => c === 'Robux' ? a * USD_PER_ROBUX : a;
 const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3200); }
 const hex2hsl = h => { const r = parseInt(h.slice(1, 3), 16) / 255, g = parseInt(h.slice(3, 5), 16) / 255, b = parseInt(h.slice(5, 7), 16) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; let hh = 0; if (d) { hh = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; hh *= 60; if (hh < 0) hh += 360; } const s = d ? d / (1 - Math.abs(2 * l - 1)) : 0; return [Math.round(hh), Math.round(s * 100), Math.round(l * 100)]; };
-const hsl2hex = (h, s, l) => { s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n - 3), k(9 - n), 1)); return '#' + [f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join(''); };
+const hsl2hex = (h, s, l) => { s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)); return '#' + [f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join(''); };
 const pair = u => { const a = u.accent; if (typeof a === 'string' && /^#[0-9a-f]{6}$/i.test(a)) { const [h, s, l] = hex2hsl(a); return [`hsl(${h} ${Math.max(s, 40)}% ${Math.min(Math.max(l, 42), 62)}%)`, `hsl(${(h + 45) % 360} ${Math.max(s, 40)}% ${Math.min(Math.max(l, 42), 62) - 22}%)`]; } const h = typeof a === 'number' ? a : hue(u.id); return [`hsl(${h} 70% 55%)`, `hsl(${(h + 50) % 360} 70% 36%)`]; };
 const av = (u, cls = '') => { const [c1, c2] = pair(u); return `<span class="av ${cls}" style="background:linear-gradient(135deg,${c1},${c2})">${u.avatar && /^https:\/\/[a-z0-9.-]+\.rbxcdn\.com\//.test(u.avatar) ? `<img src="${esc(u.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : esc((u.display || u.username || '?').trim().charAt(0).toUpperCase())}</span>`; };
 const founder = u => !!u && !u.sample && db.users.filter(x => !x.sample).sort((p, q) => p.created - q.created).slice(0, 100).some(x => x.id === u.id);
@@ -151,7 +151,7 @@ const patPick = (v = 'Crate') => `<div class="pick" role="radiogroup" aria-label
 const payHandles = (u = {}) => `<div class="grid g2">${PAY.map(p => `<label class="f">${p} handle<input name="h_${p}" value="${esc(u.handles?.[p] || '')}" maxlength="40" placeholder="${p === 'Robux' ? 'Roblox username' : 'handle or tag (optional)'}"></label>`).join('')}</div>`;
 
 const wheel = (v = '#f59e0b') => { const hx = typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : '#f59e0b'; return `<div class="wheelbox" data-wheel><div class="wheel" tabindex="0" role="slider" aria-label="Pick hue and saturation"><span class="knob"></span></div><div class="wctl"><label class="f">Brightness<input type="range" min="20" max="75" value="50" data-wl></label><label class="f">Hex color<input data-wh value="${hx}" maxlength="7" pattern="#[0-9A-Fa-f]{6}" spellcheck="false"></label><div class="wprev" data-wp></div><input type="hidden" name="accent" value="${hx}"></div></div>`; };
-const verifyBox = u => u.verified ? '<p class="sm" style="color:var(--ok,#22c55e)">Roblox account verified.</p>' : `<div class="card inner"><b>Verify this Roblox account</b><p class="mu sm" style="margin:4px 0 8px">Proves the account is yours. Get a code, paste it in your Roblox profile About section, save, then press Check.</p>${u.vcode ? `<p>Your code: <code class="vc">${esc(u.vcode)}</code></p><div class="row"><button type="button" class="btn sm" data-act="vverify">Check now</button><button type="button" class="btn alt sm" data-act="vcode">New code</button></div>` : '<button type="button" class="btn alt sm" data-act="vcode">Get a code</button>'}</div>`;
+const verifyBox = u => u.verified ? '<p class="sm" style="color:var(--ok,#22c55e)">Roblox account verified.</p>' : `<div class="card inner" id="verify"><b>Verify your Roblox account</b><p class="mu sm" style="margin:4px 0 8px">Step 1: copy the phrase below. Step 2: paste it into your Roblox profile description and save. Step 3: come back and press Done.</p>${u.vcode ? `<p class="phrase"><span class="vc" id="phrase">${esc(u.vcode)}</span> <button type="button" class="btn alt sm" data-copy="${esc(u.vcode)}">Copy</button></p><div class="row"><button type="button" class="btn sm" data-act="vverify">Done, check my Roblox</button><button type="button" class="btn alt sm" data-act="vcode">New phrase</button>${u.robloxId ? `<a class="btn alt sm" target="_blank" rel="noopener noreferrer" href="https://www.roblox.com/users/${esc(u.robloxId)}/profile">Open my Roblox profile</a>` : ''}</div><p class="mu sm" style="margin-top:8px">Each Roblox account can only be linked to one Lumi Crate account. You can remove the phrase from Roblox after you are verified.</p>` : '<button type="button" class="btn sm" data-act="vcode">Get my phrase</button>'}</div>`;
 const step = (n, t, d) => `<div class="step"><span class="n">${n}</span><div><h3>${t}</h3><p class="mu sm">${d}</p></div></div>`;
 const bannerCss = u => { const [c1, c2] = pair(u); return `--b1:${c1};--b2:${c2}`; };
 function signup() {
@@ -226,8 +226,9 @@ document.addEventListener('input', e => {
   $('#list').innerHTML = a === 'jobs' ? jobList() : a === 'market' ? assetList() : devList();
 });
 /* colour wheel */
+const wheelHex = (h, s, l) => { const c = hsl2hex(h, 100, l), t = s / 100, g = l / 100 * 255; return '#' + [1, 3, 5].map(i => Math.round((1 - t) * g + t * parseInt(c.slice(i, i + 2), 16)).toString(16).padStart(2, '0')).join(''); };
 const wheelSet = (box, h, s, l, fromHex) => {
-  const hex = fromHex || hsl2hex(h, s, l);
+  const hex = fromHex || wheelHex(h, s, l);
   const [hh, ss, ll] = fromHex ? hex2hsl(fromHex) : [h, s, l];
   box.querySelector('[name=accent]').value = hex;
   const wh = box.querySelector('[data-wh]'); if (document.activeElement !== wh) wh.value = hex;
@@ -299,7 +300,7 @@ document.addEventListener('submit', async e => {
       if (!guard(f, un, g('roblox'))) return;
       const p = profile(); if (!p) return;
       const r = await api('signup', { ...p, username: un, pw: String(fd.get('pw') || ''), tos: !!fd.get('tos'), risk: !!fd.get('risk'), age: !!fd.get('age'), share: !!fd.get('share') });
-      await sync(); location.hash = '#/u/' + (r.id || (me() && me().id)); render(); toast('Welcome to Lumi Crate.');
+      await sync(); location.hash = '#/settings'; render(); toast('Welcome! Now verify your Roblox account below.'); setTimeout(() => { const v = $('#verify'); v && v.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150);
     } else if (kind === 'login') {
       await api('login', { username: g('username'), pw: String(fd.get('pw') || '') }); await sync(); location.hash = '#/'; render();
     } else if (kind === 'settings') {
@@ -335,3 +336,5 @@ document.addEventListener('submit', async e => {
 });
 setInterval(async () => { if (document.hidden || !me() || !location.hash.startsWith('#/inbox')) return; const t = document.activeElement; if (t && t.closest && t.closest('.compose') && t.value) return; try { const n = db.msgs.length; await sync(); if (db.msgs.length !== n) render(true); } catch (e) { } }, 8000);
 (async () => { try { await sync(); } catch (e) { } render(); })();
+
+import('./qol.js').catch(() => { });

@@ -1,5 +1,13 @@
 import { DurableObject } from 'cloudflare:workers';
 import { checkText, safeUrl, SKILLS, PAY, PATS } from '../public/filter.js';
+const W1 = ['happy','quiet','brave','sunny','gentle','clever','lucky','mellow','cosmic','fuzzy','golden','silver','cozy','swift','bright','calm','jolly','proud','wise','kind','tiny','merry','snowy','breezy','velvet','amber','minty','peachy','rosy','dusty'];
+const W2 = ['otter','panda','robin','falcon','maple','pebble','comet','lantern','garden','meadow','river','cactus','badger','dolphin','harbor','pillow','acorn','teapot','rocket','orchard','sparrow','bunny','island','kitten','lighthouse','cloud','pumpkin','marble','compass','sunbeam'];
+const W3 = ['paints','carries','follows','finds','builds','draws','watches','gathers','visits','plants','lifts','shares','guards','polishes','collects'];
+const W4 = ['purple','orange','green','tall','round','shiny','little','ancient','woolly','lazy','spotted','striped','curly','plain','giant'];
+const W5 = ['clouds','berries','mountains','crayons','pancakes','puzzles','blankets','kites','pencils','stars','lemons','bridges','mittens','cookies','feathers'];
+const pick = a => a[crypto.getRandomValues(new Uint32Array(1))[0] % a.length];
+const makePhrase = () => [pick(W1), pick(W2), pick(W3), pick(W4), pick(W5)].join(' ');
+const normTxt = t => String(t || '').toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ');
 const OWNER = 'sabrxee';
 const isOwner = u => !!u && String(u.username || '').toLowerCase() === OWNER;
 
@@ -122,6 +130,11 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
     } catch { }
     return '';
   }
+  newPhrase() {
+    const used = new Set(this.q('SELECT data FROM users').map(r => JSON.parse(r.data).vcode).filter(Boolean));
+    let p; do { p = makePhrase(); } while (used.has(p));
+    return p;
+  }
   async rbxLookup(name) {
     try {
       const j = await this.rbxFetch('https://users.roblox.com/v1/usernames/users', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ usernames: [name], excludeBannedUsers: true }) });
@@ -165,6 +178,7 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
       const r = await this.rbxLookup(rb);
       if (r.ok && !r.found) throw new Err('We could not find that Roblox username. Check the spelling.');
       this.applyRbx(u, r, rb);
+      u.vcode = this.newPhrase();
       const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
       this.putUser(u, salt, await pbkdf2(pw, salt));
       return { id: u.id, cookie: await this.startSession(u.id) };
@@ -204,15 +218,15 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
       this.applyRbx(u, r, u.roblox); this.saveUser(u); return { avatar: u.avatar };
     },
     async vcode({ uid }) {
-      const u = this.need(uid); if (u.verified) return;
-      u.vcode = 'lumicrate-' + hex(crypto.getRandomValues(new Uint8Array(4))); this.saveUser(u); return { code: u.vcode };
+      const u = this.need(uid); if (u.verified) return {}; this.limit('vc:' + uid, 20, 36e5);
+      u.vcode = this.newPhrase(); this.saveUser(u); return { code: u.vcode };
     },
     async vverify({ uid }) {
       const u = this.need(uid); this.limit('vv:' + uid, 12, 36e5);
       if (!u.vcode) throw new Err('Get a code first.');
       if (!u.robloxId) { const r = await this.rbxLookup(u.roblox); if (!r.ok) throw new Err('Roblox could not be reached right now. Try again soon.', 502); if (!r.found) throw new Err('Roblox user not found.'); this.applyRbx(u, r, u.roblox); }
       let d; try { d = await this.rbxFetch(`https://users.roblox.com/v1/users/${u.robloxId}`); } catch { throw new Err('Roblox could not be reached right now. Try again soon.', 502); }
-      if (!String(d.description || '').includes(u.vcode)) throw new Err('We did not find the code in your Roblox About section. Save it there, wait a few seconds and try again.');
+      if (!normTxt(d.description).includes(normTxt(u.vcode))) throw new Err('We did not find the phrase in your Roblox description yet. Save it there, wait a few seconds and press Done again.');
       const taken = this.q('SELECT data FROM users').some(r => { const o = JSON.parse(r.data); return o.id !== u.id && o.verified && o.robloxId === u.robloxId; });
       if (taken) throw new Err('That Roblox account is already verified on another Lumi Crate account.', 409);
       u.verified = true; u.vcode = ''; this.saveUser(u); return {};
