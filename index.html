@@ -2,123 +2,22 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SABRXEE · 3D Models</title>
-<meta name="description" content="3D models and Roblox renders by SABRXEE.">
-<style>
-:root{--bg:#05060a;--panel:#0b0d15;--line:rgba(140,170,255,.12);--text:#e8ecff;--muted:#6f7796;--cy:#49e0ff;--vi:#8f63ff;}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(143,99,255,.18),transparent 70%);z-index:-1}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");z-index:-1}
-.wrap{max-width:1280px;margin:0 auto;padding:0 6vw}
-.top{padding:72px 0 40px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
-.brand{font-weight:800;font-size:clamp(2.2rem,5vw,3.6rem);letter-spacing:-.03em;line-height:1}
-.brand span{background:linear-gradient(90deg,#fff,var(--cy) 60%,var(--vi));-webkit-background-clip:text;background-clip:text;color:transparent}
-.kicker{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.7rem;letter-spacing:.28em;text-transform:uppercase;color:var(--cy);margin-bottom:14px}
-.count{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.75rem;color:var(--muted);letter-spacing:.2em;text-transform:uppercase}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:26px;padding:48px 0 90px}
-.card{position:relative;border-radius:14px;overflow:hidden;background:var(--panel);border:1px solid var(--line);cursor:zoom-in;transform-style:preserve-3d;transition:border-color .4s,box-shadow .5s}
-.card:hover{border-color:rgba(73,224,255,.45);box-shadow:0 30px 70px -25px rgba(73,224,255,.25)}
-.frame{aspect-ratio:4/3;overflow:hidden;background:#07080d}
-.frame img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
-.card:hover .frame img{transform:scale(1.06)}
-.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 22px;border-top:1px solid var(--line)}
-.meta h3{font-size:1rem;font-weight:600;letter-spacing:.01em}
-.badge{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.65rem;letter-spacing:.18em;color:var(--cy);border:1px solid rgba(73,224,255,.35);border-radius:999px;padding:4px 10px;white-space:nowrap}
-.contact{border-top:1px solid var(--line);padding:90px 0 110px;text-align:center}
-.contact h2{font-size:clamp(2.4rem,6vw,4.6rem);font-weight:800;letter-spacing:-.035em;margin-bottom:34px}
-.discord{display:inline-flex;align-items:center;gap:16px;padding:18px 34px;border-radius:12px;border:1px solid rgba(143,99,255,.5);background:linear-gradient(135deg,rgba(143,99,255,.14),rgba(73,224,255,.08));color:var(--text);text-decoration:none;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;transition:transform .3s,box-shadow .3s,border-color .3s}
-.discord:hover{transform:translateY(-3px);box-shadow:0 18px 50px -12px rgba(143,99,255,.55);border-color:var(--cy)}
-.discord b{color:var(--cy);font-weight:600}
-.hint{margin-top:18px;color:var(--muted);font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;font-family:ui-monospace,Menlo,Consolas,monospace}
-footer{border-top:1px solid var(--line);padding:30px 0;text-align:center;color:var(--muted);font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;font-family:ui-monospace,Menlo,Consolas,monospace}
-.lb{position:fixed;inset:0;background:rgba(3,4,8,.92);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;z-index:50;padding:24px;cursor:zoom-out}
-.lb.open{display:flex}
-.lb img{max-width:min(1200px,94vw);max-height:80vh;border-radius:10px;border:1px solid var(--line);box-shadow:0 30px 100px -20px rgba(73,224,255,.25);opacity:0;transform:scale(.96)}
-.lb .cap{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;color:var(--cy)}
-.lb .x{position:absolute;top:22px;right:26px;background:none;border:1px solid var(--line);color:var(--text);padding:9px 16px;border-radius:999px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.72rem;letter-spacing:.2em;cursor:pointer}
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b0a14">
+<meta name="description" content="Lumi Crate: the home for Roblox developers to post jobs, find commissions, sell assets and build a reputation.">
+<title>Lumi Crate - Roblox developer jobs, commissions and assets</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div>
-      <div class="kicker">Roblox · 3D Modeling · Renders</div>
-      <h1 class="brand"><span>SABRXEE</span></h1>
-    </div>
-    <div class="count" id="count"></div>
-  </header>
-
-  <main class="grid" id="grid" aria-label="Models"></main>
-
-  <section class="contact" id="contact">
-    <div class="kicker">Contact</div>
-    <h2>Get in contact</h2>
-    <div class="discord"><span>DISCORD</span><b>SABRXEE</b></div>
-    <div class="hint">Message me on Discord</div>
-  </section>
-</div>
-
-<footer><div class="wrap">© <span id="yr"></span> SABRXEE · All renders original</div></footer>
-
-<div class="lb" id="lb">
-  <button class="x" id="lbx">CLOSE</button>
-  <img id="lbimg" alt="">
-  <div class="cap" id="lbcap"></div>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script>
-// Fallback so the page works if the animation library does not load
-function fx(){ return window.gsap; }
-// ===== YOUR WORK =====
-// Add a render: { src: "file.png", title: "Name", tag: "3D RENDER" }
-const MODELS = [
-  { src: "render.jpg", title: "Party Set", tag: "3D RENDER" },
-  { src: "camera.png", title: "Vintage Camera", tag: "3D RENDER" },
-  { src: "lamp.png", title: "Desk Lamp", tag: "3D RENDER" }
-];
-// =====================
-
-const grid = document.getElementById("grid");
-const lb = document.getElementById("lb");
-const lbimg = document.getElementById("lbimg");
-const lbcap = document.getElementById("lbcap");
-document.getElementById("count").textContent = String(MODELS.length).padStart(2, "0") + " Renders";
-document.getElementById("yr").textContent = new Date().getFullYear();
-
-function openLB(m) {
-  lbimg.src = m.src; lbimg.alt = m.title;
-  lbcap.textContent = m.title + " · " + m.tag;
-  lb.classList.add("open");
-  if (fx()) gsap.fromTo(lbimg, { opacity: 0, scale: .96 }, { opacity: 1, scale: 1, duration: .5, ease: "power3.out" });
-}
-function closeLB() { lb.classList.remove("open"); }
-lb.addEventListener("click", closeLB);
-document.getElementById("lbx").addEventListener("click", e => { e.stopPropagation(); closeLB(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeLB(); });
-
-MODELS.forEach(m => {
-  const card = document.createElement("article");
-  card.className = "card";
-  card.innerHTML = `<div class="frame"><img src="${m.src}" alt="${m.title}" loading="lazy"></div>
-    <div class="meta"><h3>${m.title}</h3><span class="badge">${m.tag}</span></div>`;
-  if (fx()) card.addEventListener("mousemove", e => {
-    const r = card.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-    if (fx()) gsap.to(card, { rotateY: x * 6, rotateX: -y * 6, duration: .4, ease: "power2.out", transformPerspective: 1000 });
-  });
-  if (fx()) card.addEventListener("mouseleave", () => gsap.to(card, { rotateX: 0, rotateY: 0, duration: .7 }));
-  card.addEventListener("click", () => openLB(m));
-  grid.appendChild(card);
-});
-
-if (window.gsap) {
-  gsap.from(".card", { opacity: 0, y: 24, duration: 1, stagger: .12, ease: "power3.out", delay: .2 });
-  gsap.from(".top", { opacity: 0, y: -10, duration: 1, ease: "power3.out" });
-}
-</script>
+<header class="top" id="top"></header>
+<div id="notice"></div>
+<main id="app" tabindex="-1"></main>
+<footer class="foot" id="foot"></footer>
+<nav class="tabbar" id="tabbar" aria-label="Primary"></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
 </body>
 </html>
