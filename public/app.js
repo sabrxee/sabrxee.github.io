@@ -48,7 +48,7 @@ function rating(id) {
   if (!n) return `<span class="rating un">0 Unrated <span class="tip" tabindex="0" aria-label="About unrated users">${ic('warn')}<span class="tb">This user has no reviews yet. 0 means unrated, not bad. Be careful: agree on scope in writing, use milestone payments and never pay large amounts up front.</span></span></span>`;
   return `<span class="rating">${ic('star')} ${avg.toFixed(1)} <span class="mu">(${n})</span></span>`;
 }
-const stars = n => '<span class="rating">' + '<svg class="i" viewBox="0 0 24 24" style="fill:currentColor"><path d="' + IC.star + '"/></svg>'.repeat(n) + '</span>';
+const stars = n => '<span class="rating">' + ('<svg class="i" viewBox="0 0 24 24" style="fill:currentColor"><path d="' + IC.star + '"/></svg>').repeat(n) + '</span>';
 function thumb(seed, label) {
   const h = hue(seed), id = 't' + h;
   return `<svg class="thumb" viewBox="0 0 160 100" role="img" aria-label="${esc(label)}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h} 75% 55%)"/><stop offset="1" stop-color="hsl(${(h + 70) % 360} 75% 35%)"/></linearGradient></defs><rect width="160" height="100" fill="url(#${id})"/><path d="M80 22l30 17v32L80 88 50 71V39z" fill="#fff" opacity=".25"/><path d="M80 22l30 17-30 17-30-17z" fill="#fff" opacity=".5"/><circle cx="80" cy="54" r="7" fill="#fff"/></svg>`;
