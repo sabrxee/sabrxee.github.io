@@ -1,5 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { checkText, safeUrl, SKILLS, PAY, PATS } from '../public/filter.js';
+const OWNER = 'sabrxee';
+const isOwner = u => !!u && String(u.username || '').toLowerCase() === OWNER;
 
 class Err extends Error { constructor(m, s = 400) { super(m); this.status = s; } }
 const enc = new TextEncoder();
@@ -99,6 +101,7 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
     const users = this.q('SELECT data FROM users').map(r => {
       const u = JSON.parse(r.data), self = u.id === uid, o = { ...u };
       delete o.consent; delete o.robloxId; delete o.vcode;
+      o.owner = isOwner(u); o.badge = !!u.badge || o.owner;
       if (!uid) delete o.handles;
       if (self) o.vcode = u.vcode || '';
       return o;
@@ -173,6 +176,12 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
       const salt = r ? r.salt : '00'.repeat(16), h = await pbkdf2(String(b.pw || '').slice(0, 200), salt);
       if (!r || !same(h, r.hash)) throw new Err('Wrong username or password.', 401);
       return { id: r.id, cookie: await this.startSession(r.id) };
+    },
+    async staffverify({ uid, body: b }) {
+      const me = this.need(uid); if (!isOwner(me)) throw new Err('Only the site owner can do that.', 403);
+      const t = this.getUser(str(b.id, 20)); if (!t || t.sample) throw new Err('User not found.');
+      if (isOwner(t)) return {};
+      t.badge = !!b.on; this.saveUser(t); return {};
     },
     async logout({ req }) { return { cookie: `${COOKIE}=; Path=/; HttpOnly; ${this.sec}SameSite=Strict; Max-Age=0` }; },
     async profile({ uid, body: b }) {

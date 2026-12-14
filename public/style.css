@@ -181,3 +181,9 @@ section{margin:46px 0}.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:1
 @media(max-width:760px){.g2,.invite{grid-template-columns:1fr}section{margin:34px 0}}
 @media(prefers-reduced-motion:reduce){.hero img{animation:none}.feat.art{transition:none}}
 .card.step{display:block}.step b{display:grid}
+
+.vb{display:inline-flex;align-items:center;gap:4px;font-size:.78rem;font-weight:700;color:#6db6ff;vertical-align:middle}
+.vchk{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em}
+.chip.dev{background:#a78bfa22;color:#c4b5fd;border-color:#a78bfa66}
+.conv .vchk{margin-left:4px}
+.btn.ok{background:#10b981;color:#052e16}
