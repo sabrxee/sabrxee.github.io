@@ -203,3 +203,28 @@ section{margin:46px 0}.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:1
 .lang{background:var(--card,#161a26);color:inherit;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:6px 10px;margin:10px auto 0;display:block;font:inherit;max-width:100%}
 [dir=rtl] .wrap{direction:rtl}
 .rating.vr{color:#3b9eff;display:inline-flex;align-items:center;gap:4px}.rating.vr .vchk{width:15px;height:15px}
+
+/* Calmer palette: flat neutral surfaces, one restrained accent, no glow */
+:root{--bg:#131518;--p1:#1a1d21;--p2:#202429;--line:#2f343b;--tx:#e9e7e2;--mu:#9b9c97;--ac:#7fb69a;--ac2:#7fb69a;--ok:#5fb98a;--warn:#d9a441;--bad:#e5685f;--r:12px}
+body{background:var(--bg);font-family:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+a{color:#a6d3bd}
+.top{background:#131518f2}
+.btn{background:var(--ac);color:#10201a;box-shadow:none;border-radius:10px}
+.btn:hover{background:#93c6ac;transform:none}.btn.alt{background:var(--p2);color:var(--tx);border:1px solid var(--line)}.btn.alt:hover{background:#292e34}
+.btn.bad{background:#7a2b27;color:#fff}
+.card{background:var(--p1);border:1px solid var(--line);box-shadow:none}
+.hero h1 span{background:none;color:var(--ac)}
+.hero img{animation:none}
+.chip{background:#7fb69a1a;border-color:#7fb69a40;color:#b9dccb}.chip.pay{background:#ffffff0d;border-color:#ffffff22;color:#cfd0cb}
+.feat .ic{background:#7fb69a1f;color:var(--ac)}
+.pick input:checked+span{background:#7fb69a26;border-color:var(--ac);color:#d4ecdf}
+input,select,textarea{background:#101215}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ac)}
+.nav a:hover,.nav a.on{background:var(--p2)}
+.av{box-shadow:none}.av.tr{box-shadow:none;border-color:transparent!important}.av.tr img{background:none}
+.swatches span{border-radius:99px}
+.hero h1,.hero h1 span,h1,h2{text-shadow:none}
+.top{border-bottom:1px solid var(--line)}
+.hero::before,.hero::after{display:none}
+.av.tr{background:transparent!important}
+.swatches span{width:28px;height:28px;padding:0;border-radius:99px;border:2px solid var(--line)}
