@@ -17,5 +17,5 @@ async def findgames(i:discord.Interaction,count:app_commands.Range[int,1,40]=20)
     if not games: return await i.followup.send("No matches right now.")
     await i.followup.send(f"**{len(games)} new Roblox games** (CCU snapshot {ts}; Discord links not verified)")
     for k in range(0,len(games),10):
-        await i.followup.send(embeds=[discord.Embed(title=g["name"][:250],url=g["url"],description=f"CCU **{g['ccu']}** · created {g['created']} · {g['trend']}\n{g['desc'][:100]}\n\n**Outreach:** "+SCRIPT.format(g=g['name'])) for g in games[k:k+10]])
+        await i.followup.send(embeds=[discord.Embed(title=g["name"][:250],url=g["url"],description=f"CCU **{g['ccu']}** · visits {g['visits']:,} · favs {g['fav']:,} · owner {g['owner']} ({g['otype']}) · created {g['created']} · {g['trend']}\n{g['desc'][:100]}\n\n**Outreach:** "+SCRIPT.format(g=g['name'])) for g in games[k:k+10]])
 c.run(os.environ["DISCORD_BOT_TOKEN"])

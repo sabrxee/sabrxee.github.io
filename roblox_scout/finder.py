@@ -7,7 +7,7 @@ def get(u):
         try: return json.load(urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=25))
         except Exception: time.sleep(1.5)
     return {}
-def find_games(n=20,max_ccu=100,days=30):
+def find_games(n=20,max_ccu=5000,days=30):
     sid=str(uuid.uuid4());seen={}
     for kw,trend in KW.items():
         for q in (kw,kw+" new",kw+" [beta]"):
@@ -21,6 +21,6 @@ def find_games(n=20,max_ccu=100,days=30):
         for x in get("https://games.roblox.com/v1/games?universeIds="+",".join(map(str,ids[i:i+50]))).get("data",[]):
             c=datetime.datetime.fromisoformat(x["created"].replace("Z","+00:00"))
             if (now-c).days<=days and x["playing"]<=max_ccu:
-                out.append(dict(name=x["name"].strip(),url="https://www.roblox.com/games/%d"%x["rootPlaceId"],ccu=x["playing"],created=c.date().isoformat(),trend=seen[x["id"]][1],desc=(x.get("description") or "")[:120].replace("\n"," ")))
-    out.sort(key=lambda r:r["created"],reverse=True)
+                out.append(dict(name=x["name"].strip(),url="https://www.roblox.com/games/%d"%x["rootPlaceId"],ccu=x["playing"],created=c.date().isoformat(),trend=seen[x["id"]][1],owner=(x.get('creator') or {}).get('name',''),otype=(x.get('creator') or {}).get('type',''),visits=x.get('visits'),fav=x.get('favoritedCount'),desc=(x.get("description") or "")[:120].replace("\n"," ")))
+    out.sort(key=lambda r:(r["ccu"]>=100,r["ccu"]),reverse=True)  # 100+ CCU first, then by CCU
     return out[:n],now.strftime("%Y-%m-%d %H:%M UTC")
