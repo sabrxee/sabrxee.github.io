@@ -282,3 +282,4 @@ kbd{background:var(--p2);border:1px solid var(--line);border-radius:5px;padding:
 .compact .card{padding:12px}.compact section{padding-top:14px;padding-bottom:14px}
 .nomo *,.nomo *:before,.nomo *:after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.card,.hero h1,.wrap>section{animation:none}}
+.still .card,.still .wrap>section,.still .hero,.still .hero h1{animation:none!important}
