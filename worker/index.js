@@ -154,6 +154,7 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
     const avbg = b.avbg === 'none' ? 'none' : /^#[0-9a-fA-F]{6}$/.test(b.avbg) ? b.avbg.toLowerCase() : '';
     return { skills, pay, handles, links, display, bio, accent, avbg, pat: PATS.includes(b.pat) ? b.pat : 'Crate' };
   }
+  needV(uid) { const u = this.need(uid); if (!u.verified && !isOwner(u) && !u.badge) throw new Err('Verify your Roblox account first. Open your profile, put the code phrase in your Roblox description and press Done. It takes a minute.', 403); return u; }
   need(uid) { if (!uid) throw new Err('Log in first.', 401); const u = this.getUser(uid); if (!u) throw new Err('Log in first.', 401); return u; }
 
   act = {
@@ -226,7 +227,7 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
       u.verified = true; u.vcode = ''; this.saveUser(u); return {};
     },
     async job({ uid, body: b }) {
-      const u = this.need(uid); this.limit('jb:' + uid, 20, 36e5);
+      const u = this.needV(uid); this.limit('jb:' + uid, 20, 36e5);
       const skills = (b.skills || []).filter(s => SKILLS.includes(s)), pay = (b.pay || []).filter(s => PAY.includes(s));
       if (!skills.length) throw new Err('Pick at least one skill.'); if (!pay.length) throw new Err('Pick at least one payment method.');
       const title = str(b.title, 90), desc = str(b.desc, 2000); if (!title || !desc) throw new Err('Title and description are required.');
@@ -237,7 +238,7 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
     async closejob({ uid, body: b }) { const u = this.need(uid), j = this.docs('jobs', 'AND id=? AND a=?', str(b.id, 20), u.id)[0]; if (j) { j.open = !j.open; this.saveDoc('jobs', j); } },
     async deljob({ uid, body: b }) { this.need(uid); this.sql.exec('DELETE FROM docs WHERE kind=? AND id=? AND a=?', 'jobs', str(b.id, 20), uid); },
     async asset({ uid, body: b }) {
-      const u = this.need(uid); this.limit('as:' + uid, 20, 36e5);
+      const u = this.needV(uid); this.limit('as:' + uid, 20, 36e5);
       const url = safeUrl(str(b.url, 300)); if (!url) throw new Err('Link must be https and on a trusted site (Roblox, GitHub, Gumroad, itch.io, Ko-fi, Patreon, Google Drive and similar).');
       const title = str(b.title, 80), desc = str(b.desc, 600); if (!title || !desc) throw new Err('Title and description are required.');
       for (const t of [title, desc]) { const w = checkText(t); if (w) throw new Err(w); }
@@ -246,7 +247,7 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
     },
     async delasset({ uid, body: b }) { this.need(uid); this.sql.exec('DELETE FROM docs WHERE kind=? AND id=? AND a=?', 'assets', str(b.id, 20), uid); },
     async review({ uid, body: b }) {
-      const u = this.need(uid), to = str(b.to, 20); this.limit('rv:' + uid, 15, 36e5);
+      const u = this.needV(uid), to = str(b.to, 20); this.limit('rv:' + uid, 15, 36e5);
       if (to === u.id || !this.getUser(to)) throw new Err('You cannot review that user.');
       if (this.q('SELECT 1 FROM docs WHERE kind=? AND a=? AND b=?', 'reviews', u.id, to).length) throw new Err('You already reviewed this person.');
       const text = str(b.text, 600); if (!text) throw new Err('Write a short review.');
@@ -254,7 +255,7 @@ CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER NOT NULL, r INTEGER 
       this.putDoc('reviews', { id: rid(), by: u.id, to, stars: Math.max(1, Math.min(5, Math.round(+b.stars) || 5)), text, t: Date.now() }, u.id, to);
     },
     async msg({ uid, body: b }) {
-      const u = this.need(uid), to = str(b.to, 20), text = str(b.text, 1000); this.limit('mg:' + uid, 25, 6e4);
+      const u = this.needV(uid), to = str(b.to, 20), text = str(b.text, 1000); this.limit('mg:' + uid, 25, 6e4);
       const t = this.getUser(to); if (!t || t.sample || to === u.id || !text) throw new Err('You cannot message this user.');
       if (this.q('SELECT 1 FROM docs WHERE kind=? AND ((a=? AND b=?) OR (a=? AND b=?))', 'blocks', u.id, to, to, u.id).length) throw new Err('You cannot message this user.');
       const w = checkText(text, { chat: true }); if (w) throw new Err('Message blocked: ' + w);
