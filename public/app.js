@@ -338,3 +338,4 @@ setInterval(async () => { if (document.hidden || !me() || !location.hash.startsW
 (async () => { try { await sync(); } catch (e) { } render(); })();
 
 import('./qol.js').catch(() => { });
+import('./i18n.js').catch(() => { });
