@@ -254,16 +254,18 @@ const safety = () => legal('Safety Rules', `<ul><li>Never share your password, 2
 const nf = () => `<div class="wrap"><section class="card empty"><h2>Page not found</h2><a class="btn" href="#/">Go home</a></section></div>`;
 
 /* ---------- router ---------- */
-const routes = [[/^$/, home], [/^jobs$/, jobsPage], [/^job\/(\w+)$/, jobPage], [/^market$/, marketPage], [/^devs$/, devsPage], [/^u\/(\w+)(?:\/(\w+))?$/, profile], [/^signup$/, signup], [/^login$/, login], [/^settings$/, settings], [/^prefs$/, prefsPage], [/^mine$/, minePage], [/^saved$/, savedPage], [/^post-job$/, postJob], [/^sell$/, sell], [/^inbox(?:\/(\w+))?$/, inbox], [/^terms$/, terms], [/^privacy$/, privacy], [/^safety$/, safety]];
+const routes = [[/^$/, home], [/^jobs$/, jobsPage], [/^job\/(\w+)$/, jobPage], [/^market$/, marketPage], [/^devs$/, devsPage], [/^u\/(\w+)(?:\/(\w+))?$/, profile], [/^signup$/, signup], [/^login$/, login], [/^settings$/, settings], [/^prefs$/, prefsPage], [/^mine$/, minePage], [/^saved$/, savedPage], [/^post-job$/, postJob], [/^sell$/, sell], [/^inbox(?:\/(\w+))?$/, inbox], [/^verify$/, () => '<div class="wrap"><section><div class="card empty"><h2>Your account is verified</h2><a class="btn" href="#/">Back to home</a></div></section></div>'], [/^terms$/, terms], [/^privacy$/, privacy], [/^safety$/, safety]];
 function render(keepScroll) {
   const p = location.hash.replace(/^#\/?/, '');
   let out = null;
   const me0 = me();
-  if (me0 && !me0.verified && !me0.owner && !me0.badge && !/^(terms|privacy|safety)/.test(p)) {
-    out = `<div class="wrap" style="max-width:620px"><section><span class="eyebrow">Last step</span><h1 style="font-size:2rem;margin:8px 0">Verify your Roblox account</h1><p class="mu">Every Lumi Crate account has to prove it owns its Roblox account. It takes about a minute and stops anyone pretending to be you.</p>${verifyBox(me0)}</section></div>`;
+  if (me0 && (/^(signup|login)$/.test(p))) { location.replace('#/'); return; }
+  if (me0 && !me0.verified && !me0.owner && !me0.badge && /^(verify|inbox|post-job|sell|mine|prefs|saved)/.test(p)) {
+    out = `<div class="wrap" style="max-width:620px"><section><span class="eyebrow">Last step</span><h1 style="font-size:2rem;margin:8px 0">Verify your Roblox account</h1><p class="mu">Every Lumi Crate account has to prove it owns its Roblox account. It takes about a minute and stops anyone pretending to be you.</p>${verifyBox(me0)}<div class="row" style="margin-top:16px"><a class="btn alt" href="#/">Skip for now and browse</a><button class="btn alt" data-act="logout">Log out</button></div></section></div>`;
   } else
   for (const [re, fn] of routes) { const m = p.match(re); if (m) { out = fn(...m.slice(1)); break; } }
   document.body.classList.toggle('still', !!keepScroll);
+  if (me0 && !me0.verified && !me0.owner && !me0.badge && out && !/^verify|^inbox|^post-job|^sell|^mine|^prefs|^saved/.test(p)) out = '<div class="wrap"><div class="card" style="margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span>Your Roblox account is not verified yet. You cannot message or post until it is.</span><a class="btn sm right" href="#/verify">Verify now</a></div></div>' + out;
   $('#app').innerHTML = out ?? nf();
   chrome();
   if (!keepScroll) window.scrollTo(0, 0);
@@ -375,7 +377,7 @@ document.addEventListener('submit', async e => {
       if (!guard(f, un, g('roblox'))) return;
       const p = profile(); if (!p) return;
       const r = await api('signup', { ...p, username: un, pw: String(fd.get('pw') || ''), tos: !!fd.get('tos'), risk: !!fd.get('risk'), age: !!fd.get('age'), share: !!fd.get('share') });
-      await sync(); location.hash = '#/settings'; render(); toast('Welcome! Now verify your Roblox account below.'); setTimeout(() => { const v = $('#verify'); v && v.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150);
+      await sync(); location.hash = '#/verify'; render(); toast('Welcome! Now verify your Roblox account below.'); setTimeout(() => { const v = $('#verify'); v && v.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150);
     } else if (kind === 'login') {
       await api('login', { username: g('username'), pw: String(fd.get('pw') || '') }); await sync(); location.hash = '#/'; render();
     } else if (kind === 'settings') {
