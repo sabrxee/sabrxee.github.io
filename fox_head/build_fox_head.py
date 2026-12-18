@@ -60,8 +60,8 @@ def plush(name, stops):
     """Mottled vintage plush: Object-coord fractal noise -> ColorRamp x AO, matte, sheen, felt bump."""
     m, nt, bs = _base(name); I = bs.inputs; N = nt.nodes; L = nt.links
     nz = N.new('ShaderNodeTexNoise'); nz.noise_dimensions = '3D'
-    nz.inputs['Scale'].default_value = 6.5; nz.inputs['Detail'].default_value = 14.0
-    nz.inputs['Roughness'].default_value = 0.72; nz.inputs['Distortion'].default_value = 0.35
+    nz.inputs['Scale'].default_value = 8.5; nz.inputs['Detail'].default_value = 15.0
+    nz.inputs['Roughness'].default_value = 0.75; nz.inputs['Distortion'].default_value = 0.45
     L.new(_objcoord(nt), nz.inputs['Vector'])
     cr = N.new('ShaderNodeValToRGB'); e = cr.color_ramp.elements
     e[0].position, e[0].color = stops[0][0], hexc(stops[0][1])
@@ -69,51 +69,52 @@ def plush(name, stops):
     for pos, col in stops[2:]:
         el = e.new(pos); el.color = hexc(col)
     L.new(nz.outputs['Fac'], cr.inputs['Fac'])
-    ao = N.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = 0.55
+    ao = N.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = 0.45
     mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'
     mx.inputs[0].default_value = 1.0
     L.new(cr.outputs['Color'], mx.inputs[6]); L.new(ao.outputs['AO'], mx.inputs[7])
     I['Metallic'].default_value = 0.0; I['Roughness'].default_value = 0.88
-    I['Roughness'].default_value = 0.90
-    I['Sheen Weight'].default_value = 0.85; I['Sheen Roughness'].default_value = 0.45
+    I['Roughness'].default_value = 0.88
+    I['Sheen Weight'].default_value = 0.80; I['Sheen Roughness'].default_value = 0.45
     # edge wear (Pointiness) lightens ridges, AO crevice grime (#452909) darkens recesses
     gp = N.new('ShaderNodeNewGeometry'); pr = N.new('ShaderNodeValToRGB')
     pr.color_ramp.elements[0].position = 0.52; pr.color_ramp.elements[1].position = 0.62
     L.new(gp.outputs['Pointiness'], pr.inputs['Fac'])
     wear = N.new('ShaderNodeMix'); wear.data_type = 'RGBA'; wear.blend_type = 'SCREEN'; wear.inputs[0].default_value = 0.0
-    wc = N.new('ShaderNodeMath'); wc.operation = 'MULTIPLY'; wc.inputs[1].default_value = 0.22
+    wc = N.new('ShaderNodeMath'); wc.operation = 'MULTIPLY'; wc.inputs[1].default_value = 0.10
     L.new(pr.outputs['Color'], wc.inputs[0]); L.new(wc.outputs[0], wear.inputs[0])
     wear.inputs[7].default_value = hexc('#E8C060')
     L.new(mx.outputs[2], wear.inputs[6])
     gr = N.new('ShaderNodeMix'); gr.data_type = 'RGBA'; gr.blend_type = 'MIX'
     inv = N.new('ShaderNodeMath'); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1.0
     L.new(ao.outputs['AO'], inv.inputs[1]); L.new(inv.outputs[0], gr.inputs[0])
-    gr.inputs[7].default_value = hexc('#3B2107'); L.new(wear.outputs[2], gr.inputs[6])
+    gr.inputs[7].default_value = hexc('#543607'); L.new(wear.outputs[2], gr.inputs[6])
     L.new(gr.outputs[2], I['Base Color'])
     # directional felt fibers: stretched noise (scale 500) + fine felt noise, strength 0.20
     nzf = N.new('ShaderNodeTexNoise'); nzf.inputs['Scale'].default_value = 600.0; nzf.inputs['Detail'].default_value = 3.0
     mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1.0, 0.18, 1.0)
     L.new(_objcoord(nt), mp.inputs['Vector']); L.new(mp.outputs[0], nzf.inputs['Vector'])
-    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.45; L.new(nzf.outputs['Fac'], bp.inputs['Height'])
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.38; L.new(nzf.outputs['Fac'], bp.inputs['Height'])
     nzm = N.new('ShaderNodeTexNoise'); nzm.inputs['Scale'].default_value = 45.0; nzm.inputs['Detail'].default_value = 6.0
     L.new(_objcoord(nt), nzm.inputs['Vector'])
     bp2 = N.new('ShaderNodeBump'); bp2.inputs['Strength'].default_value = 0.25; L.new(nzm.outputs['Fac'], bp2.inputs['Height'])
-    L.new(bp2.outputs['Normal'], bp.inputs['Normal'])
     L.new(bp.outputs['Normal'], bs.inputs['Normal'])
     return m
 
 MAT = dict(
     black=solid('Mouth_Black', '#050507', 0.78),
-    plush=plush('Plush_Aged', [(0.30, '#7D4E10'), (0.50, '#A06614'), (0.70, '#C4841D')]),
-    pale=plush('Plush_PaleGold', [(0.25, '#A8812C'), (0.50, '#C99D38'), (0.75, '#DFB244')]),
-    mustard=plush('Plush_Lid', [(0.25, '#8C5E14'), (0.55, '#C4841D'), (0.80, '#D4962A')]),
+    plush=plush('Plush_Aged', [(0.30, '#543607'), (0.48, '#9A6A12'), (0.68, '#D49617')]),
+    pale=plush('Plush_PaleGold', [(0.25, '#B08A2A'), (0.50, '#D2A735'), (0.75, '#E5B83B')]),
+    mustard=plush('Plush_Lid', [(0.25, '#6E4A10'), (0.55, '#B8801A'), (0.80, '#D49617')]),
     nose=solid('Nose_Black', '#060608', 0.14),
     steel=solid('Gunmetal', '#4A5058', 0.25, 0.95),
     patch=solid('Eyepatch_Purple', '#4E1D63', 0.58, 0.0, (300.0, 0.14, 6.0)),
     socket=solid('Socket_Black', '#050507', 0.9),
+    bezel=solid('Eye_Bezel', '#070709', 0.55),
+    rod=solid('Hinge_Rod', '#181A1E', 0.3, 0.90),
     iris=solid('Iris', '#ECE7C8', 0.3),
     pupil=solid('Pupil', '#000000', 0.2),
-    tooth=solid('Teeth_Ivory', '#D8D0BE', 0.35),
+    tooth=solid('Teeth_Ivory', '#E6E0CE', 0.35),
 )
 
 # ----------------------------------------------------------------------------- geometry helpers
@@ -198,7 +199,7 @@ X, Y, Z = V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1))
 
 # ----------------------------------------------------------------------------- base skin
 _M0 = [(-0.40, .52, .20), (-0.70, .46, .18), (-1.00, .38, .16), (-1.20, .32, .14), (-1.31, .26, .115), (-1.37, .14, .07)]
-MUZ = [(-0.40 + (y + 0.40) * 0.75, rx * (1 + 0.25 * (-0.40 - y) / 0.97), rz) for y, rx, rz in _M0]  # 25% shorter, wider pads
+MUZ = [(-0.40 + (y + 0.40) * 0.70, rx * (1 + 0.36 * (-0.40 - y) / 0.97), rz) for y, rx, rz in _M0]  # 25% shorter, wider pads
 MUZ[-1] = (MUZ[-1][0], 0.17, 0.09)
 _JY = [-0.32, -0.55, -0.80, -0.95, -1.05, -1.10]
 _JZ = [.085, .085, .08, .075, .065, .045]
@@ -251,17 +252,17 @@ tube(bm, [f[0] for f in fr], [f[1] for f in fr], [f[2] for f in fr],
 def wedge(s, p0, L, ay, bz, ang=28):
     """Thick rounded fur tuft: elliptical loft from the cheek outward, swept back, blunt rounded tip."""
     b = bmesh.new(); d = V((s * math.cos(math.radians(ang)), math.sin(math.radians(ang)), 0)); A = V((-d.y * s, d.x * s, 0)).normalized()
-    N_ = 9; C = []; ra = []; rb = []
+    N_ = 12; C = []; ra = []; rb = []
     for k in range(N_):
-        t = k / (N_ - 1) * 0.97; f = (1 - t ** 2) ** 0.5 * (1 - 0.35 * t) + 0.04
+        t = k / (N_ - 1) * 0.97; f = (1 - t) ** 0.9 + 0.015
         C.append(V(p0) + d * (L * t)); ra.append(ay * f); rb.append(bz * f)
-    tube(b, C, [A] * N_, [Z] * N_, ra, rb, 2.0, 20)
+    tube(b, C, [A] * N_, [Z] * N_, ra, rb, 2.6, 20)
     bmesh.ops.recalc_face_normals(b, faces=b.faces[:])
     return b
 skinB = mk('skinB', bm, ['plush'], [('SUBSURF', dict(levels=3, render_levels=3))]); HEAD += [skinA, skinB]
 for s in (1, -1):
-    HEAD.append(mk('tuftU', wedge(s, (s * 0.34, -0.58, -0.10), 0.74, 0.24, 0.22), ['plush'], [BEV(0.02, 3), ('SUBSURF', dict(levels=3, render_levels=3))]))
-    HEAD.append(mk('tuftL', wedge(s, (s * 0.38, -0.52, -0.27), 0.56, 0.17, 0.16), ['plush'], [BEV(0.02, 3), ('SUBSURF', dict(levels=3, render_levels=3))]))
+    HEAD.append(mk('tuftU', wedge(s, (s * 0.34, -0.56, -0.08), 0.98, 0.13, 0.27, 24), ['plush'], [BEV(0.012, 3), ('SUBSURF', dict(levels=2, render_levels=2))]))
+    HEAD.append(mk('tuftL', wedge(s, (s * 0.38, -0.50, -0.27), 0.74, 0.10, 0.18, 24), ['plush'], [BEV(0.012, 3), ('SUBSURF', dict(levels=2, render_levels=2))]))
 bmq = bmesh.new(); bmq.from_mesh(skinA.data); bmq.from_mesh(skinB.data); bvh = BVHTree.FromBMesh(bmq); bmq.free()
 
 # ----------------------------------------------------------------------------- ears + hinge rods
@@ -277,18 +278,18 @@ def single(name, fn, mats, mods=()):
     b = bmesh.new(); fn(b); return mk(name, b, mats, mods)
 
 for s in (1, -1):
-    outer = single('earO', lambda b: leaf(b, .23, .76, .07, 0), ['plush'], [SUB])
-    cutter = single('earC', lambda b: leaf(b, .14, .55, .06, 0, yoff=-.07, zoff=.15), ['plush'], [SUB])
+    outer = single('earO', lambda b: leaf(b, .31, .78, .07, 0), ['plush'], [SUB])
+    cutter = single('earC', lambda b: leaf(b, .21, .56, .06, 0, yoff=-.07, zoff=.15), ['plush'], [SUB])
     md = outer.modifiers.new('cut', 'BOOLEAN'); md.object = cutter; md.operation = 'DIFFERENCE'; md.solver = 'EXACT'
     bake(outer); bpy.data.objects.remove(cutter)
-    inner = single('earI', lambda b: leaf(b, .13, .53, .035, 0, yoff=0.0, zoff=.155), ['pale'], [SUB])
+    inner = single('earI', lambda b: leaf(b, .20, .54, .035, 0, yoff=0.0, zoff=.155), ['pale'], [SUB])
     piv = V((s * 0.46, 0, 0.87)); Mx = M.Translation(piv) @ M.Rotation(math.radians(28 * s), 4, 'Y')
     for o in (outer, inner): o.data.transform(Mx); HEAD.append(o)
     b = bmesh.new()
     cyl(b, (s * 0.42, 0, 0.60), (s * 0.46, 0, 0.88), 0.055, 0)               # vertical hinge rod into skull
     cyl(b, piv + V((0, -0.13, 0)), piv + V((0, 0.13, 0)), 0.052, 0)          # hinge barrel through ear base
     cyl(b, (s * 0.38, -0.22, 0.00), (s * 0.38, -0.30, -0.34), 0.04, 0)       # inner jaw-mount bracket
-    HEAD.append(mk('rods%d' % s, b, ['steel']))
+    HEAD.append(mk('rods%d' % s, b, ['rod']))
 b = bmesh.new(); cyl(b, (-0.46, *PIV[1:]), (0.46, *PIV[1:]), 0.05, 0, 20)     # jaw hinge pin
 HEAD.append(mk('pin', b, ['steel']))
 
@@ -305,7 +306,7 @@ def rtri(cs, rho, k=8):
     return P
 poly = rtri([(0.13, -0.05), (-0.13, -0.05), (0, -0.16)], 0.065)
 b = bmesh.new()
-F = [b.verts.new((x, -1.19, z)) for x, z in poly]; Bk = [b.verts.new((x, -0.98, z)) for x, z in poly]
+F = [b.verts.new((x, -1.14, z)) for x, z in poly]; Bk = [b.verts.new((x, -0.93, z)) for x, z in poly]
 b.faces.new(F); b.faces.new(Bk)
 for i in range(len(F)):
     j = (i + 1) % len(F); b.faces.new((F[i], F[j], Bk[j], Bk[i]))
@@ -331,10 +332,10 @@ def patch_mesh(cx, cz, a, bb, th, n_r=7, n_s=40):
     for i in range(n_s):
         j = (i + 1) % n_s; b.faces.new((L[0][i], L[0][j], L[1][j], L[1][i]))
     return b
-HEAD.append(mk('patch', patch_mesh(-0.34, 0.28, 0.23, 0.18, math.radians(-8)), ['patch'], [SUB]))
+HEAD.append(mk('patch', patch_mesh(-0.34, 0.28, 0.27, 0.21, math.radians(-8)), ['patch'], [SUB]))
 b = bmesh.new(); rim = []
 for i in range(48):
-    t = 2 * math.pi * i / 48; u = 0.23 * 0.97 * math.cos(t); v = 0.18 * 0.97 * math.sin(t); th = math.radians(-8)
+    t = 2 * math.pi * i / 48; u = 0.27 * 0.97 * math.cos(t); v = 0.21 * 0.97 * math.sin(t); th = math.radians(-8)
     x = -0.34 + u * math.cos(th) - v * math.sin(th); z = 0.28 + u * math.sin(th) + v * math.cos(th)
     h, nn = proj(V((x, -0.78, z))); rim.append(h + nn * 0.014)
 for i in range(48):
@@ -347,8 +348,19 @@ for i in range(48):
 HEAD.append(mk('patchRim', bt, ['patch'], [SUB])); b.free()
 fr = surf_path([(-0.30, -0.80, 0.40), (0.0, -0.55, 0.78), (0.45, -0.15, 0.85)], 30, 0.012)
 b = bmesh.new()
-tube(b, [f[0] for f in fr], [f[1] for f in fr], [f[2] for f in fr], [0.0275] * len(fr), [0.0075] * len(fr), 4.0, 16, 0)
+tube(b, [f[0] for f in fr], [f[1] for f in fr], [f[2] for f in fr], [0.0375] * len(fr), [0.0075] * len(fr), 4.0, 16, 0)
 HEAD.append(mk('strap', b, ['patch'], [SUB]))
+
+# smooth matte-black bezel ring around the eye opening (cylinder links + joints, Subsurf 3)
+bb_ = bmesh.new(); ring = []
+for i in range(48):
+    t = 2 * math.pi * i / 48
+    h, nn = proj(V((0.34 + 0.155 * math.cos(t), -0.78, 0.22 + 0.155 * math.sin(t)))); ring.append(h + nn * 0.004)
+for i in range(48):
+    cyl(bb_, ring[i], ring[(i + 1) % 48], 0.03, 0, 12); ell(bb_, ring[i], (0.03,) * 3, 0, 12, 8)
+HEAD.append(mk('eyeBezel', bb_, ['bezel'], [('SUBSURF', dict(levels=3, render_levels=3))]))
+for o in HEAD[-1:]:
+    for pg in o.data.polygons: pg.use_smooth = True
 
 # ----------------------------------------------------------------------------- open eye (character left, +X): round pupil, eyelid, recessed in black cavity
 E = V((0.34, -0.66, 0.22)); R_EYE = 0.14
@@ -362,35 +374,36 @@ mza = N.new('ShaderNodeMath'); mza.operation = 'MULTIPLY'; L.new(sp.outputs[2], 
 ad = N.new('ShaderNodeMath'); ad.operation = 'ADD'; L.new(mxa.outputs[0], ad.inputs[0]); L.new(mza.outputs[0], ad.inputs[1])
 ad2 = N.new('ShaderNodeMath'); ad2.operation = 'SQRT'; L.new(ad.outputs[0], ad2.inputs[0])
 cr = N.new('ShaderNodeValToRGB'); cr.color_ramp.interpolation = 'LINEAR'
-cr.color_ramp.elements[0].position = 0.053; cr.color_ramp.elements[0].color = (0, 0, 0, 1)
-cr.color_ramp.elements[1].position = 0.057; cr.color_ramp.elements[1].color = hexc('#F0EBC8')
+cr.color_ramp.elements[0].position = 0.045; cr.color_ramp.elements[0].color = (0, 0, 0, 1)
+cr.color_ramp.elements[1].position = 0.049; cr.color_ramp.elements[1].color = hexc('#F2EBC2')
 L.new(ad2.outputs[0], cr.inputs['Fac']); L.new(cr.outputs['Color'], bs.inputs['Base Color'])
-bs.inputs['Coat Weight'].default_value = 1.0; bs.inputs['Coat Roughness'].default_value = 0.02
+bs.inputs['Coat Weight'].default_value = 1.0; bs.inputs['Coat Roughness'].default_value = 0.03
 MAT['eyeball'] = em
 for f in b.faces: f.smooth = True
 HEAD.append(mk('eyeball', b, ['eyeball']))
 b = bmesh.new(); ell(b, E, (0.175,) * 3, 0, 48, 24)
-bmesh.ops.bisect_plane(b, geom=list(b.verts) + list(b.edges) + list(b.faces), plane_co=(0, 0, E.z + 0.056),
+bmesh.ops.bisect_plane(b, geom=list(b.verts) + list(b.edges) + list(b.faces), plane_co=(0, 0, E.z + 0.098),
                        plane_no=(0, 0, 1), clear_outer=False, clear_inner=True)
 bmesh.ops.holes_fill(b, edges=[e for e in b.edges if e.is_boundary], sides=0)
 HEAD.append(mk('lid', b, ['mustard']))
 
 # ----------------------------------------------------------------------------- teeth (upper and lower share the same X/Y on the rim wall)
-TY = [-0.58, -0.70, -0.82, -0.92, -1.01]
+TS = [-0.55, -0.64, -0.73, -0.82, -0.91, -0.99]
 def teeth(jaw):
     b = bmesh.new()
-    for y in TY:
-        rxj, rzj = interp(y, JAWT)[:2]; x = 0.85 * rxj; rb = min(0.026, 0.08 * rxj)
-        for s in (1, -1):
+    pos = [(y, s, None) for y in TS for s in (1, -1)] + [(-1.04, 1, 0.0), (-1.04, 1, 0.085), (-1.04, -1, 0.085)]
+    for y, s, xo in pos:
+        rxj, rzj = interp(y, JAWT)[:2]; x = 0.85 * rxj if xo is None else xo; rb = min(0.022, 0.08 * rxj)
+        if True:
             if jaw:   # base buried in the rim wall, tip points up
-                zs = -0.35 + rzj * (1 - 0.88 ** 3) ** (1 / 3); zc = zs - 0.03 + 0.0425
+                zs = -0.35 + rzj * (1 - 0.88 ** 3) ** (1 / 3); zc = zs - 0.03 + 0.0375
                 bmesh.ops.create_cone(b, cap_ends=True, cap_tris=False, segments=10, radius1=rb, radius2=0.003,
-                                      depth=0.085, matrix=M.Translation((s * x, y, zc)))
+                                      depth=0.075, matrix=M.Translation((s * x, y, zc)))
             else:     # base buried in the muzzle, tip points down
                 rxm, rzm = interp(y, MUZ)[:2]
-                zs = (-0.25 + rzm) - rzm * (1 - min(0.99, x / rxm) ** 3) ** (1 / 3); zc = zs + 0.03 - 0.0425
+                zs = (-0.25 + rzm) - rzm * (1 - min(0.99, x / rxm) ** 3) ** (1 / 3); zc = zs + 0.03 - 0.0375
                 bmesh.ops.create_cone(b, cap_ends=True, cap_tris=False, segments=10, radius1=0.003, radius2=rb,
-                                      depth=0.085, matrix=M.Translation((s * x, y, zc)))
+                                      depth=0.075, matrix=M.Translation((s * x, y, zc)))
     return b
 HEAD.append(mk('teethU', teeth(False), ['tooth']))
 
@@ -461,10 +474,10 @@ sc.render.film_transparent = False
 sc.render.engine = 'CYCLES'; cy = sc.cycles
 cy.samples = SAMPLES; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; cy.sample_clamp_indirect = 2.0
 sc.render.resolution_x = sc.render.resolution_y = RES; sc.render.resolution_percentage = 100
-sc.render.filepath = os.path.join(OUT, 'fox_head_aaa_v2.png'); sc.render.image_settings.file_format = 'PNG'
+sc.render.filepath = os.path.join(OUT, 'fox_head_1to1.png'); sc.render.image_settings.file_format = 'PNG'
 
 meshes = [o.name for o in bpy.data.objects if o.type == 'MESH']
 print('MESH OBJECTS:', meshes, '| Head verts', len(head.data.vertices), '| Jaw verts', len(jaw.data.vertices))
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'fox_head_aaa_v2.blend'))
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'fox_head_1to1.blend'))
 bpy.ops.render.render(write_still=True)
 print('DONE', sc.render.filepath)
