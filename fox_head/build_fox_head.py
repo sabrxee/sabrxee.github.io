@@ -351,7 +351,7 @@ for i in range(48):
 HEAD.append(mk('patchRim', bt, ['patch'], [SUB])); b.free()
 fr = surf_path([(-0.30, -0.80, 0.40), (0.0, -0.55, 0.78), (0.45, -0.15, 0.85)], 30, 0.012)
 b = bmesh.new()
-tube(b, [f[0] for f in fr], [f[1] for f in fr], [f[2] for f in fr], [0.0375] * len(fr), [0.0075] * len(fr), 4.0, 16, 0)
+tube(b, [f[0] for f in fr], [f[1] for f in fr], [f[2] for f in fr], [0.04] * len(fr), [0.0075] * len(fr), 4.0, 16, 0)
 HEAD.append(mk('strap', b, ['patch'], [SUB]))
 
 # smooth matte-black bezel ring around the eye opening (cylinder links + joints, Subsurf 3)
@@ -360,7 +360,7 @@ for i in range(48):
     t = 2 * math.pi * i / 48
     h, nn = proj(V((0.34 + 0.16 * math.cos(t), -0.78, 0.22 + 0.16 * math.sin(t)))); ring.append(h + nn * 0.004)
 for i in range(48):
-    cyl(bb_, ring[i], ring[(i + 1) % 48], 0.03, 0, 12); ell(bb_, ring[i], (0.03,) * 3, 0, 12, 8)
+    cyl(bb_, ring[i], ring[(i + 1) % 48], 0.038, 0, 12); ell(bb_, ring[i], (0.038,) * 3, 0, 12, 8)
 HEAD.append(mk('eyeBezel', bb_, ['bezel'], [('SUBSURF', dict(levels=3, render_levels=3))]))
 for o in HEAD[-1:]:
     for pg in o.data.polygons: pg.use_smooth = True
