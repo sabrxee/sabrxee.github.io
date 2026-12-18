@@ -110,7 +110,7 @@ MAT = dict(
     steel=solid('Gunmetal', '#4A5058', 0.25, 0.95),
     patch=solid('Eyepatch_Purple', '#4E1A66', 0.58, 0.0, (300.0, 0.14, 6.0)),
     socket=solid('Socket_Black', '#050507', 0.9),
-    bezel=solid('Eye_Bezel', '#050507', 0.55),
+    bezel=solid('Eye_Bezel', '#050507', 0.8),
     rod=solid('Hinge_Rod', '#181A1E', 0.3, 0.90),
     iris=solid('Iris', '#ECE7C8', 0.3),
     pupil=solid('Pupil', '#000000', 0.2),
@@ -257,15 +257,15 @@ def wedge(s, p0, L, ay, bz, ang=28):
     b = bmesh.new(); d = V((s * math.cos(math.radians(ang)), math.sin(math.radians(ang)), 0)); A = V((-d.y * s, d.x * s, 0)).normalized()
     N_ = 12; C = []; ra = []; rb = []
     for k in range(N_):
-        t = k / (N_ - 1) * 0.97; f = (1 - t) ** 0.9 + 0.015
+        t = k / (N_ - 1) * 0.95; f = (1 - t) ** 0.9 + 0.035
         C.append(V(p0) + d * (L * t)); ra.append(ay * f); rb.append(bz * f)
     tube(b, C, [A] * N_, [Z] * N_, ra, rb, 2.6, 20)
     bmesh.ops.recalc_face_normals(b, faces=b.faces[:])
     return b
 skinB = mk('skinB', bm, ['plush'], [('SUBSURF', dict(levels=3, render_levels=3))]); HEAD += [skinA, skinB]
 for s in (1, -1):
-    HEAD.append(mk('tuftU', wedge(s, (s * 0.34, -0.56, -0.08), 0.98, 0.13, 0.27, 24), ['plush'], [BEV(0.012, 3), ('SUBSURF', dict(levels=2, render_levels=2))]))
-    HEAD.append(mk('tuftL', wedge(s, (s * 0.38, -0.50, -0.27), 0.74, 0.10, 0.18, 24), ['plush'], [BEV(0.012, 3), ('SUBSURF', dict(levels=2, render_levels=2))]))
+    HEAD.append(mk('tuftU', wedge(s, (s * 0.34, -0.56, -0.08), 0.83, 0.13, 0.27, 24), ['plush'], [BEV(0.02, 3), ('SUBSURF', dict(levels=2, render_levels=2))]))
+    HEAD.append(mk('tuftL', wedge(s, (s * 0.38, -0.50, -0.27), 0.63, 0.10, 0.18, 24), ['plush'], [BEV(0.02, 3), ('SUBSURF', dict(levels=2, render_levels=2))]))
 bmq = bmesh.new(); bmq.from_mesh(skinA.data); bmq.from_mesh(skinB.data); bvh = BVHTree.FromBMesh(bmq); bmq.free()
 
 # ----------------------------------------------------------------------------- ears + hinge rods
@@ -273,7 +273,7 @@ def leaf(bm, W, Ln, T, mat, yoff=0.0, zoff=0.0, rings=22, n=20):
     C = []; ra = []; rb = []
     for i in range(rings):
         t = i / (rings - 1) * 0.985
-        w = W * (1 - t) ** 0.75 * (0.85 + 0.15 * min(1, t * 4)) * (1 + 0.3 * math.sin(math.pi * t ** 0.7))
+        w = W * (1 - t) ** 0.75 * (0.85 + 0.15 * min(1, t * 4)) * (1 + 0.42 * math.sin(math.pi * t ** 0.7))
         C.append(V((0, yoff, zoff + Ln * t))); ra.append(max(w, 0.004)); rb.append(max(T * w / W, 0.004))
     tube(bm, C, [X] * rings, [Y] * rings, ra, rb, 2.4, n, mat)
 
@@ -281,11 +281,11 @@ def single(name, fn, mats, mods=()):
     b = bmesh.new(); fn(b); return mk(name, b, mats, mods)
 
 for s in (1, -1):
-    outer = single('earO', lambda b: leaf(b, .31, .78, .07, 0), ['plush'], [SUB])
-    cutter = single('earC', lambda b: leaf(b, .21, .56, .06, 0, yoff=-.07, zoff=.15), ['plush'], [SUB])
+    outer = single('earO', lambda b: leaf(b, .37, .78, .07, 0), ['plush'], [SUB])
+    cutter = single('earC', lambda b: leaf(b, .27, .56, .06, 0, yoff=-.07, zoff=.15), ['plush'], [SUB])
     md = outer.modifiers.new('cut', 'BOOLEAN'); md.object = cutter; md.operation = 'DIFFERENCE'; md.solver = 'EXACT'
     bake(outer); bpy.data.objects.remove(cutter)
-    inner = single('earI', lambda b: leaf(b, .20, .54, .035, 0, yoff=0.0, zoff=.155), ['pale'], [SUB])
+    inner = single('earI', lambda b: leaf(b, .26, .54, .035, 0, yoff=0.0, zoff=.155), ['pale'], [SUB])
     piv = V((s * 0.46, 0, 0.87)); Mx = M.Translation(piv) @ M.Rotation(math.radians(28 * s), 4, 'Y')
     for o in (outer, inner): o.data.transform(Mx); HEAD.append(o)
     b = bmesh.new()
@@ -355,12 +355,26 @@ tube(b, [f[0] for f in fr], [f[1] for f in fr], [f[2] for f in fr], [0.04] * len
 HEAD.append(mk('strap', b, ['patch'], [SUB]))
 
 # smooth matte-black bezel ring around the eye opening (cylinder links + joints, Subsurf 3)
-bb_ = bmesh.new(); ring = []
-for i in range(48):
-    t = 2 * math.pi * i / 48
-    h, nn = proj(V((0.34 + 0.16 * math.cos(t), -0.78, 0.22 + 0.16 * math.sin(t)))); ring.append(h + nn * 0.004)
-for i in range(48):
-    cyl(bb_, ring[i], ring[(i + 1) % 48], 0.038, 0, 12); ell(bb_, ring[i], (0.038,) * 3, 0, 12, 8)
+bb_ = bmesh.new(); NR = 64; NC = 16; RR = 0.17; TR = 0.036
+ec = V((0.34, 0, 0.22)); hy = []
+for i in range(NR):
+    t = 2 * math.pi * i / NR
+    hy.append(proj(V((0.34 + RR * math.cos(t), -0.78, 0.22 + RR * math.sin(t))))[0].y)
+for _ in range(6): hy = [(hy[i - 1] + 2 * hy[i] + hy[(i + 1) % NR]) / 4 for i in range(NR)]
+nz_ = proj(V((0.34, -0.78, 0.22)))[1].normalized()
+vv = []
+for i in range(NR):
+    t = 2 * math.pi * i / NR
+    rd = V((math.cos(t), 0, math.sin(t))); cpt = V((0.34 + RR * math.cos(t), hy[i] + 0.012, 0.22 + RR * math.sin(t)))
+    row = []
+    for j in range(NC):
+        ph = 2 * math.pi * j / NC
+        row.append(bb_.verts.new(cpt + (rd * math.cos(ph) + nz_ * math.sin(ph)) * TR))
+    vv.append(row)
+for i in range(NR):
+    for j in range(NC):
+        bb_.faces.new((vv[i][j], vv[i][(j + 1) % NC], vv[(i + 1) % NR][(j + 1) % NC], vv[(i + 1) % NR][j]))
+bmesh.ops.recalc_face_normals(bb_, faces=bb_.faces[:])
 HEAD.append(mk('eyeBezel', bb_, ['bezel'], [('SUBSURF', dict(levels=3, render_levels=3))]))
 for o in HEAD[-1:]:
     for pg in o.data.polygons: pg.use_smooth = True
@@ -384,17 +398,17 @@ bs.inputs['Coat Weight'].default_value = 1.0; bs.inputs['Coat Roughness'].defaul
 MAT['eyeball'] = em
 for f in b.faces: f.smooth = True
 HEAD.append(mk('eyeball', b, ['eyeball']))
-b = bmesh.new(); ell(b, E, (0.175,) * 3, 0, 48, 24)
-bmesh.ops.bisect_plane(b, geom=list(b.verts) + list(b.edges) + list(b.faces), plane_co=(0, 0, E.z + 0.112),
+b = bmesh.new(); ell(b, E, (0.162,) * 3, 0, 48, 24)
+bmesh.ops.bisect_plane(b, geom=list(b.verts) + list(b.edges) + list(b.faces), plane_co=(0, 0, E.z + 0.125),
                        plane_no=(0, 0, 1), clear_outer=False, clear_inner=True)
 bmesh.ops.holes_fill(b, edges=[e for e in b.edges if e.is_boundary], sides=0)
 HEAD.append(mk('lid', b, ['mustard']))
 
 # ----------------------------------------------------------------------------- teeth (upper and lower share the same X/Y on the rim wall)
-TS = [-0.55, -0.64, -0.73, -0.82, -0.91, -0.99]
+TS = [-0.50, -0.59, -0.68, -0.77, -0.86, -0.95]
 def teeth(jaw):
     b = bmesh.new()
-    pos = [(y, s, None) for y in TS for s in (1, -1)] + [(-1.04, 1, 0.05), (-1.04, -1, 0.05)]
+    pos = [(y, s, None) for y in TS for s in (1, -1)] + [(-1.03, 1, 0.06), (-1.03, -1, 0.06)]
     for y, s, xo in pos:
         rxj, rzj = interp(y, JAWT)[:2]; x = 0.85 * rxj if xo is None else xo; rb = min(0.022, 0.08 * rxj)
         if True:
@@ -477,10 +491,66 @@ sc.render.film_transparent = False
 sc.render.engine = 'CYCLES'; cy = sc.cycles
 cy.samples = SAMPLES; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; cy.sample_clamp_indirect = 2.0
 sc.render.resolution_x = sc.render.resolution_y = RES; sc.render.resolution_percentage = 100
-sc.view_settings.view_transform = 'Standard'; sc.render.filepath = os.path.join(OUT, 'fox_head_fixed.png'); sc.render.image_settings.file_format = 'PNG'
+sc.view_settings.view_transform = 'Standard'; sc.render.filepath = os.path.join(OUT, 'fox_head_final.png'); sc.render.image_settings.file_format = 'PNG'
 
 meshes = [o.name for o in bpy.data.objects if o.type == 'MESH']
 print('MESH OBJECTS:', meshes, '| Head verts', len(head.data.vertices), '| Jaw verts', len(jaw.data.vertices))
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'fox_head_fixed.blend'))
-bpy.ops.render.render(write_still=True)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'fox_head_final.blend'))
+if not os.environ.get('FOX_SKIPRENDER'): bpy.ops.render.render(write_still=True)
 print('DONE', sc.render.filepath)
+
+# ----------------------------------------------------------------------------- UV unwrap, 2K PBR bake, export
+if os.environ.get('FOX_EXPORT'):
+    import shutil, zipfile
+    EX = os.environ['FOX_EXPORT']; os.makedirs(EX, exist_ok=True); BK = 2048
+    sc.cycles.samples = 16; sc.cycles.use_denoising = False
+    for o in (head, jaw):
+        for m in list(o.modifiers): bpy.ops.object.select_all(action='DESELECT')
+    baked = {}
+    for o in (head, jaw):
+        for x in bpy.data.objects: x.select_set(False)
+        bpy.context.view_layer.objects.active = o; o.select_set(True)
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+        bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.003)
+        bpy.ops.object.mode_set(mode='OBJECT')
+        old = [sl.material for sl in o.material_slots]
+        imgs = {}
+        for kind in ('BaseColor', 'Roughness', 'Normal'):
+            im = bpy.data.images.new(o.name + '_' + kind, BK, BK, alpha=False)
+            im.colorspace_settings.name = 'sRGB' if kind == 'BaseColor' else 'Non-Color'; imgs[kind] = im
+        def bake(kind, typ, **kw):
+            for m in old:
+                tn = m.node_tree.nodes.new('ShaderNodeTexImage'); tn.image = imgs[kind]
+                m.node_tree.nodes.active = tn
+            for k, v in kw.items(): setattr(bpy.context.scene.render.bake, k, v)
+            bpy.ops.object.bake(type=typ, margin=8)
+            for m in old:
+                for tn in [n for n in m.node_tree.nodes if n.type == 'TEX_IMAGE']: m.node_tree.nodes.remove(tn)
+        bk = sc.render.bake
+        bk.use_pass_direct = False; bk.use_pass_indirect = False; bk.use_pass_color = True
+        bake('BaseColor', 'DIFFUSE'); bake('Roughness', 'ROUGHNESS'); bake('Normal', 'NORMAL')
+        for kind, im in imgs.items():
+            im.filepath_raw = os.path.join(EX, o.name + '_' + kind + '.png'); im.file_format = 'PNG'; im.save()
+        nm = bpy.data.materials.new(o.name + '_PBR'); nm.use_nodes = True; nt_ = nm.node_tree; bs_ = nt_.nodes['Principled BSDF']
+        t1 = nt_.nodes.new('ShaderNodeTexImage'); t1.image = imgs['BaseColor']; nt_.links.new(t1.outputs[0], bs_.inputs['Base Color'])
+        t2 = nt_.nodes.new('ShaderNodeTexImage'); t2.image = imgs['Roughness']; nt_.links.new(t2.outputs[0], bs_.inputs['Roughness'])
+        t3 = nt_.nodes.new('ShaderNodeTexImage'); t3.image = imgs['Normal']
+        nmn = nt_.nodes.new('ShaderNodeNormalMap'); nt_.links.new(t3.outputs[0], nmn.inputs['Color']); nt_.links.new(nmn.outputs[0], bs_.inputs['Normal'])
+        o.data.materials.clear(); o.data.materials.append(nm)
+        for pg in o.data.polygons: pg.material_index = 0
+        for im in imgs.values(): im.pack()
+    for o in (head, jaw): o.select_set(True)
+    for x in (cam,): x.select_set(False)
+    bpy.ops.object.select_all(action='DESELECT'); head.select_set(True); jaw.select_set(True)
+    bpy.context.view_layer.objects.active = head
+    bpy.ops.export_scene.fbx(filepath=os.path.join(EX, 'GoldenFox_Head.fbx'), use_selection=True, path_mode='COPY', embed_textures=True)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(EX, 'GoldenFox_Head.glb'), use_selection=True, export_format='GLB')
+    bpy.ops.wm.obj_export(filepath=os.path.join(EX, 'GoldenFox_Head.obj'), export_selected_objects=True, export_materials=True, path_mode='COPY')
+    bpy.ops.file.pack_all()
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(EX, 'GoldenFox_Head.blend'), compress=True)
+    shutil.copy(os.path.join(OUT, 'fox_head_final.png'), os.path.join(EX, 'fox_head_final.png'))
+    zp = os.path.join(OUT, 'GoldenFox_Head.zip')
+    with zipfile.ZipFile(zp, 'w', zipfile.ZIP_DEFLATED) as z:
+        for root, _, fs in os.walk(EX):
+            for f in fs: z.write(os.path.join(root, f), os.path.relpath(os.path.join(root, f), EX))
+    print('ZIP', zp, sorted(os.listdir(EX)))
