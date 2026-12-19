@@ -258,14 +258,14 @@ def wedge(s, p0, L, ay, bz, ang=28, dz=0.0):
     N_ = 12; C = []; ra = []; rb = []
     for k in range(N_):
         t = k / (N_ - 1) * 0.95; f = (1 - t ** 2.5) ** 0.55 + 0.12
-        C.append(V(p0) + d * (L * t) + Z * (-dz * t)); ra.append(ay * f); rb.append(bz * f)
+        C.append(V(p0) + d * (L * t) + Z * (-dz * t ** 1.5)); ra.append(ay * f); rb.append(bz * f)
     tube(b, C, [A] * N_, [Z] * N_, ra, rb, 2.6, 20)
     bmesh.ops.recalc_face_normals(b, faces=b.faces[:])
     return b
 _tx = bpy.data.textures.new('FurGrain', 'CLOUDS'); _tx.noise_scale = 0.06; _tx.noise_depth = 3
 skinB = mk('skinB', bm, ['plush'], [('SUBSURF', dict(levels=3, render_levels=3)), ('DISPLACE', dict(texture=_tx, strength=0.012, mid_level=0.5, direction='NORMAL'))]); HEAD += [skinA, skinB]
 for s in (1, -1):
-    HEAD.append(mk('tuft', wedge(s, (s * 0.30, -0.54, -0.12), 0.80, 0.26, 0.13, 6, 0.05), ['plush'], [BEV(0.02, 3), ('SUBSURF', dict(levels=2, render_levels=2))]))
+    HEAD.append(mk('tuft', wedge(s, (s * 0.30, -0.50, -0.08), 0.74, 0.24, 0.11, 16, 0.34), ['plush'], [BEV(0.02, 3), ('SUBSURF', dict(levels=2, render_levels=2))]))
 bmq = bmesh.new(); bmq.from_mesh(skinA.data); bmq.from_mesh(skinB.data); bvh = BVHTree.FromBMesh(bmq); bmq.free()
 
 # ----------------------------------------------------------------------------- ears + hinge rods
@@ -330,11 +330,11 @@ def patch_mesh(cx, cz, a, bb, th, n_r=7, n_s=40):
     for i in range(n_s):
         j = (i + 1) % n_s; b.faces.new((L[0][i], L[0][j], L[1][j], L[1][i]))
     return b
-HEAD.append(mk('patch', patch_mesh(-0.28, 0.30, 0.50, 0.21, math.radians(-26)), ['patch'], [SUB]))
+HEAD.append(mk('patch', patch_mesh(-0.20, 0.40, 0.58, 0.13, math.radians(-24)), ['patch'], [SUB]))
 fr = surf_path([(-0.30, -0.80, 0.42), (0.03, -0.46, 0.50), (0.36, -0.10, 0.52)], 30, 0.008)
 b = bmesh.new()
 tube(b, [f[0] for f in fr], [f[1] for f in fr], [f[2] for f in fr], [0.11 - 0.06 * i / (len(fr) - 1) for i in range(len(fr))], [0.006] * len(fr), 4.0, 16, 0)
-HEAD.append(mk('strap', b, ['patch'], [SUB]))
+
 
 
 # starred bandana texture (procedural image, object-space x/z mapping)
