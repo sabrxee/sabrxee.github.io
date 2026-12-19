@@ -103,10 +103,10 @@ def plush(name, stops):
 
 MAT = dict(
     black=solid('Mouth_Black', '#050507', 0.78),
-    plush=plush('Plush_Aged', [(0.30, '#2C1E08'), (0.48, '#6A4E16'), (0.68, '#9A7422')]),
-    pale=plush('Plush_PaleGold', [(0.25, '#6E521A'), (0.50, '#8C6C26'), (0.75, '#A8842E')]),
+    plush=plush('Plush_Aged', [(0.32, '#3A260C'), (0.50, '#8E6A12'), (0.68, '#C69A20'), (0.85, '#D8B030')]),
+    pale=plush('Plush_PaleGold', [(0.25, '#8A6A20'), (0.50, '#C09A30'), (0.75, '#DDB848')]),
     mustard=plush('Plush_Lid', [(0.25, '#6E4A10'), (0.55, '#B8801A'), (0.80, '#D89614')]),
-    nose=solid('Nose_Black', '#060608', 0.14),
+    nose=solid('Nose_Black', '#08080A', 0.5),
     steel=solid('Gunmetal', '#4A5058', 0.25, 0.95),
     patch=solid('Eyepatch_Purple', '#3E2266', 0.78, 0.0, (300.0, 0.22, 6.0)),
     socket=solid('Socket_Black', '#050507', 0.9),
@@ -194,20 +194,20 @@ BEV = lambda w, seg=3: ('BEVEL', dict(width=w, segments=seg, limit_method='ANGLE
 
 HEAD, JAW = [], []
 PIV = V((0, -0.30, -0.34))
-JROT = M.Translation(PIV) @ M.Rotation(math.radians(24), 4, 'X') @ M.Translation(-PIV)
+JROT = M.Translation(PIV) @ M.Rotation(math.radians(29), 4, 'X') @ M.Translation(-PIV)
 X, Y, Z = V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1))
 
 # ----------------------------------------------------------------------------- base skin
-_M0 = [(-0.40, .52, .20), (-0.70, .46, .18), (-1.00, .38, .16), (-1.20, .32, .14), (-1.31, .26, .115), (-1.37, .14, .07)]
+_M0 = [(-0.40, .46, .17), (-0.70, .40, .15), (-1.00, .33, .13), (-1.20, .28, .115), (-1.31, .23, .10), (-1.37, .14, .07)]
 MUZ = [(-0.40 + (y + 0.40) * 0.70, rx * (1 + 0.36 * (-0.40 - y) / 0.97), rz) for y, rx, rz in _M0]  # 25% shorter, wider pads
 MUZ[-1] = (MUZ[-1][0], 0.17, 0.09)
 _JY = [-0.32, -0.55, -0.80, -0.95, -1.05, -1.10]
-_JZ = [.085, .085, .08, .075, .065, .045]
-JAWT = [(y, 0.92 * interp(min(y, MUZ[0][0]), MUZ)[0], z) for y, z in zip(_JY, _JZ)]
+_JZ = [.07, .07, .066, .062, .054, .04]
+JAWT = [(y, 1.0 * interp(min(y, MUZ[0][0]), MUZ)[0], z) for y, z in zip(_JY, _JZ)]
 JAWT[-1] = (JAWT[-1][0], JAWT[-1][1] * 0.6, JAWT[-1][2])
 
 bm = bmesh.new()
-ell(bm, (0, -0.25, 0.13), (0.74, 0.44, 0.40), 0, 40, 20)                     # domed cranium
+ell(bm, (0, -0.25, 0.13), (0.60, 0.44, 0.47), 0, 40, 20)                     # domed cranium
 ell(bm, (0, -0.45, 0.06), (0.62, 0.45, 0.30), 0, 32, 16)                 # face plane (eyes/brow)
 ell(bm, (0, -0.04, -0.10), (0.74, 0.44, 0.34), 0, 32, 16)                 # cheek / lower skull
 tube(bm, [V((0, y, -0.25 + rz)) for y, rx, rz in MUZ], [X] * len(MUZ), [Z] * len(MUZ),
@@ -219,7 +219,7 @@ skinA = mk('skinA', bm, ['plush', 'pale', 'black'],
            [('SMOOTH', dict(factor=0.6, iterations=10)), SUB, ('SMOOTH', dict(factor=0.5, iterations=6))])
 bpy.data.objects.remove(ecut)
 for pg in skinA.data.polygons:
-    if pg.center.y < -0.55 and (pg.center.x - 0.34) ** 2 + (pg.center.z - 0.22) ** 2 < 0.13 ** 2:
+    if pg.center.y < -0.55 and (pg.center.x - 0.34) ** 2 + (pg.center.z - 0.22) ** 2 < 0.115 ** 2:
         pg.material_index = 2
 for pg in skinA.data.polygons:                                            # pitch-black mouth roof
     if pg.normal.z < -0.85 and pg.center.z < -0.2 and pg.center.y < -0.40 and abs(pg.center.x) < 0.45:
@@ -247,33 +247,32 @@ def surf_path(anchors, count, offset):
 # ----------------------------------------------------------------------------- brow + cheek tufts
 bm = bmesh.new()
 # ONE sculpted V-brow arch: wide, flat and sunk into the dome so it blends in; lowest at the nose bridge
-fr = surf_path([(-0.66, -0.30, 0.64), (0, -1.0, 0.43), (0.66, -0.30, 0.64)], 41, -0.04)
+fr = surf_path([(-0.66, -0.30, 0.64), (0, -1.0, 0.43), (0.66, -0.30, 0.64)], 41, -0.075)
 n = len(fr)
 tp = [0.3 + 0.7 * math.sin(math.pi * i / (n - 1)) ** 0.6 for i in range(n)]
 tube(bm, [f[0] for f in fr], [f[1] for f in fr], [f[2] for f in fr],
-     [0.11 * t for t in tp], [0.05 * t for t in tp], 2.0, 24)
-def wedge(s, p0, L, ay, bz, ang=28):
+     [0.05 * t for t in tp], [0.018 * t for t in tp], 2.0, 24)
+def wedge(s, p0, L, ay, bz, ang=28, dz=0.0):
     """Thick rounded fur tuft: elliptical loft from the cheek outward, swept back, blunt rounded tip."""
     b = bmesh.new(); d = V((s * math.cos(math.radians(ang)), math.sin(math.radians(ang)), 0)); A = V((-d.y * s, d.x * s, 0)).normalized()
     N_ = 12; C = []; ra = []; rb = []
     for k in range(N_):
         t = k / (N_ - 1) * 0.95; f = (1 - t) ** 0.9 + 0.035
-        C.append(V(p0) + d * (L * t)); ra.append(ay * f); rb.append(bz * f)
+        C.append(V(p0) + d * (L * t) + Z * (-dz * t)); ra.append(ay * f); rb.append(bz * f)
     tube(b, C, [A] * N_, [Z] * N_, ra, rb, 2.6, 20)
     bmesh.ops.recalc_face_normals(b, faces=b.faces[:])
     return b
 skinB = mk('skinB', bm, ['plush'], [('SUBSURF', dict(levels=3, render_levels=3))]); HEAD += [skinA, skinB]
 for s in (1, -1):
-    HEAD.append(mk('tuftU', wedge(s, (s * 0.34, -0.56, -0.08), 0.58, 0.13, 0.27, 30), ['plush'], [BEV(0.02, 3), ('SUBSURF', dict(levels=2, render_levels=2))]))
-    HEAD.append(mk('tuftL', wedge(s, (s * 0.38, -0.50, -0.27), 0.44, 0.10, 0.18, 30), ['plush'], [BEV(0.02, 3), ('SUBSURF', dict(levels=2, render_levels=2))]))
+    HEAD.append(mk('tuft', wedge(s, (s * 0.34, -0.54, -0.14), 0.66, 0.10, 0.15, 14, 0.10), ['plush'], [BEV(0.02, 3), ('SUBSURF', dict(levels=2, render_levels=2))]))
 bmq = bmesh.new(); bmq.from_mesh(skinA.data); bmq.from_mesh(skinB.data); bvh = BVHTree.FromBMesh(bmq); bmq.free()
 
 # ----------------------------------------------------------------------------- ears + hinge rods
 def leaf(bm, W, Ln, T, mat, yoff=0.0, zoff=0.0, rings=22, n=20):
     C = []; ra = []; rb = []
     for i in range(rings):
-        t = i / (rings - 1) * 0.985
-        w = W * (1 - t) ** 0.75 * (0.85 + 0.15 * min(1, t * 4)) * (1 + 0.42 * math.sin(math.pi * t ** 0.7))
+        t = i / (rings - 1) * 0.995
+        w = W * (1 + 0.30 * math.sin(math.pi * t ** 0.7)) * (1 - t ** 3.5) ** 0.5 * (0.7 + 0.3 * min(1, t * 4))
         C.append(V((0, yoff, zoff + Ln * t))); ra.append(max(w, 0.004)); rb.append(max(T * w / W, 0.004))
     tube(bm, C, [X] * rings, [Y] * rings, ra, rb, 2.4, n, mat)
 
@@ -281,15 +280,12 @@ def single(name, fn, mats, mods=()):
     b = bmesh.new(); fn(b); return mk(name, b, mats, mods)
 
 for s in (1, -1):
-    outer = single('earO', lambda b: leaf(b, .31, .78, .07, 0), ['plush'], [SUB])
-    cutter = single('earC', lambda b: leaf(b, .22, .56, .06, 0, yoff=-.07, zoff=.15), ['plush'], [SUB])
-    md = outer.modifiers.new('cut', 'BOOLEAN'); md.object = cutter; md.operation = 'DIFFERENCE'; md.solver = 'EXACT'
-    bake(outer); bpy.data.objects.remove(cutter)
-    inner = single('earI', lambda b: leaf(b, .21, .54, .035, 0, yoff=0.0, zoff=.155), ['pale'], [SUB])
-    piv = V((s * 0.38, -0.05, 0.47)); Mx = M.Translation(piv) @ M.Rotation(math.radians(28 * s), 4, 'Y')
+    outer = single('earO', lambda b: leaf(b, .20, .60, .07, 0), ['plush'], [SUB])
+    inner = single('earI', lambda b: leaf(b, .135, .46, .03, 0, yoff=-0.045, zoff=.07), ['pale'], [SUB])
+    piv = V((s * 0.36, -0.05, 0.53)); Mx = M.Translation(piv) @ M.Rotation(math.radians(45 * s), 4, 'Y')
     for o in (outer, inner): o.data.transform(Mx); HEAD.append(o)
     b = bmesh.new()
-    cyl(b, (s * 0.38, -0.22, 0.00), (s * 0.38, -0.30, -0.34), 0.04, 0)       # inner jaw-mount bracket
+    cyl(b, (s * 0.32, -0.05, 0.46), (s * 0.36, -0.05, 0.60), 0.04, 0)       # single short ear stem
     HEAD.append(mk('rods%d' % s, b, ['rod']))
 b = bmesh.new(); cyl(b, (-0.46, *PIV[1:]), (0.46, *PIV[1:]), 0.05, 0, 20)     # jaw hinge pin
 HEAD.append(mk('pin', b, ['steel']))
@@ -305,7 +301,7 @@ def rtri(cs, rho, k=8):
         for j in range(k):
             t = a0 + (a1 - a0) * j / (k - 1); P.append((cs[i][0] + rho * math.cos(t), cs[i][1] + rho * math.sin(t)))
     return P
-poly = rtri([(0.05, -0.04), (-0.05, -0.04), (0, -0.085)], 0.05)
+poly = rtri([(0.085, -0.025), (-0.085, -0.025), (-0.055, -0.065), (0.055, -0.065)], 0.03)
 b = bmesh.new()
 F = [b.verts.new((x, -1.14, z)) for x, z in poly]; Bk = [b.verts.new((x, -0.93, z)) for x, z in poly]
 b.faces.new(F); b.faces.new(Bk)
@@ -320,7 +316,7 @@ def patch_mesh(cx, cz, a, bb, th, n_r=7, n_s=40):
         u = a * r * math.cos(ang); v = bb * r * math.sin(ang)
         x = cx + u * math.cos(th) - v * math.sin(th); z = cz + u * math.sin(th) + v * math.cos(th)
         h, n = proj(V((x, -0.78, z)))
-        return h + n * (0.05 * max(0.0, 1 - r ** 4) ** 0.5 + 0.012 + off)
+        return h + n * (0.018 * max(0.0, 1 - r ** 4) ** 0.5 + 0.012 + off)
     L = []
     for off in (0.0, -0.04):
         c = b.verts.new(pt(0, 0, off))
@@ -333,27 +329,14 @@ def patch_mesh(cx, cz, a, bb, th, n_r=7, n_s=40):
     for i in range(n_s):
         j = (i + 1) % n_s; b.faces.new((L[0][i], L[0][j], L[1][j], L[1][i]))
     return b
-HEAD.append(mk('patch', patch_mesh(-0.34, 0.25, 0.27, 0.21, math.radians(-8)), ['patch'], [SUB]))
-b = bmesh.new(); rim = []
-for i in range(48):
-    t = 2 * math.pi * i / 48; u = 0.27 * 0.97 * math.cos(t); v = 0.21 * 0.97 * math.sin(t); th = math.radians(-8)
-    x = -0.34 + u * math.cos(th) - v * math.sin(th); z = 0.25 + u * math.sin(th) + v * math.cos(th)
-    h, nn = proj(V((x, -0.78, z))); rim.append(h + nn * 0.014)
-for i in range(48):
-    c = rim[i]; ang = 2 * math.pi * i / 48
-    if i % 2 == 0: ell(b, c, (0.011, 0.011, 0.011), 0, 8, 6)
-tt = [rim[i] for i in range(48)]
-bt = bmesh.new()
-for i in range(48):
-    cyl(bt, tt[i], tt[(i + 1) % 48], 0.0065, 0, 8)
-HEAD.append(mk('patchRim', bt, ['patch'], [SUB])); b.free()
-fr = surf_path([(-0.30, -0.80, 0.40), (0.0, -0.55, 0.78), (0.45, -0.15, 0.85)], 30, 0.012)
+HEAD.append(mk('patch', patch_mesh(-0.34, 0.25, 0.31, 0.21, math.radians(-8)), ['patch'], [SUB]))
+fr = surf_path([(-0.30, -0.80, 0.42), (0.03, -0.46, 0.50), (0.36, -0.10, 0.52)], 30, 0.008)
 b = bmesh.new()
-tube(b, [f[0] for f in fr], [f[1] for f in fr], [f[2] for f in fr], [0.04] * len(fr), [0.0075] * len(fr), 4.0, 16, 0)
+tube(b, [f[0] for f in fr], [f[1] for f in fr], [f[2] for f in fr], [0.045] * len(fr), [0.006] * len(fr), 4.0, 16, 0)
 HEAD.append(mk('strap', b, ['patch'], [SUB]))
 
 # smooth matte-black bezel ring around the eye opening (cylinder links + joints, Subsurf 3)
-bb_ = bmesh.new(); NR = 64; NC = 16; RR = 0.145; TR = 0.022
+bb_ = bmesh.new(); NR = 64; NC = 16; RR = 0.128; TR = 0.010
 ec = V((0.34, 0, 0.22)); hy = []
 for i in range(NR):
     t = 2 * math.pi * i / NR
@@ -389,26 +372,21 @@ mza = N.new('ShaderNodeMath'); mza.operation = 'MULTIPLY'; L.new(sp.outputs[2], 
 ad = N.new('ShaderNodeMath'); ad.operation = 'ADD'; L.new(mxa.outputs[0], ad.inputs[0]); L.new(mza.outputs[0], ad.inputs[1])
 ad2 = N.new('ShaderNodeMath'); ad2.operation = 'SQRT'; L.new(ad.outputs[0], ad2.inputs[0])
 cr = N.new('ShaderNodeValToRGB'); cr.color_ramp.interpolation = 'LINEAR'
-cr.color_ramp.elements[0].position = 0.036; cr.color_ramp.elements[0].color = (0, 0, 0, 1)
-cr.color_ramp.elements[1].position = 0.040; cr.color_ramp.elements[1].color = hexc('#E8DCA0')
+cr.color_ramp.elements[0].position = 0.028; cr.color_ramp.elements[0].color = (0, 0, 0, 1)
+cr.color_ramp.elements[1].position = 0.032; cr.color_ramp.elements[1].color = hexc('#F6F2E4')
 L.new(ad2.outputs[0], cr.inputs['Fac']); L.new(cr.outputs['Color'], bs.inputs['Base Color'])
 bs.inputs['Coat Weight'].default_value = 1.0; bs.inputs['Coat Roughness'].default_value = 0.03
 MAT['eyeball'] = em
 for f in b.faces: f.smooth = True
 HEAD.append(mk('eyeball', b, ['eyeball']))
-b = bmesh.new(); ell(b, E, (0.135,) * 3, 0, 48, 24)
-bmesh.ops.bisect_plane(b, geom=list(b.verts) + list(b.edges) + list(b.faces), plane_co=(0, 0, E.z + 0.10),
-                       plane_no=(0, 0, 1), clear_outer=False, clear_inner=True)
-bmesh.ops.holes_fill(b, edges=[e for e in b.edges if e.is_boundary], sides=0)
-HEAD.append(mk('lid', b, ['mustard']))
 
 # ----------------------------------------------------------------------------- teeth (upper and lower share the same X/Y on the rim wall)
-TS = [-0.48, -0.55, -0.62, -0.69, -0.76, -0.83, -0.90, -0.97]
+TS = [-0.46 - 0.034 * i for i in range(16)]
 def teeth(jaw):
     b = bmesh.new()
     pos = [(y, s, None) for y in TS for s in (1, -1)] + [(-1.03, 1, 0.06), (-1.03, -1, 0.06)]
     for y, s, xo in pos:
-        rxj, rzj = interp(y, JAWT)[:2]; x = 0.85 * rxj if xo is None else xo; rb = min(0.022, 0.08 * rxj); D = 0.08 if xo is None else 0.125
+        rxj, rzj = interp(y, JAWT)[:2]; x = 0.85 * rxj if xo is None else xo; rb = min(0.017, 0.07 * rxj); D = 0.058 if xo is None else 0.09
         if True:
             if jaw:   # base buried in the rim wall, tip points up
                 zs = -0.35 + rzj * (1 - 0.88 ** 3) ** (1 / 3); zc = zs - 0.03 + D / 2
@@ -426,7 +404,7 @@ HEAD.append(mk('teethU', teeth(False), ['tooth']))
 n_j = len(JAWT)
 b = bmesh.new()
 tube(b, [V((0, y, -0.35)) for y, rx, rz in JAWT], [X] * n_j, [Z] * n_j, [m[1] for m in JAWT], [m[2] for m in JAWT], 3.0, 28, 0)
-CJ = [(y + 0.05, rx * 0.78, rz) for y, rx, rz in JAWT[:-1]]
+CJ = [(y + 0.05, rx * 0.86, rz) for y, rx, rz in JAWT[:-1]]
 bc = bmesh.new()
 tube(bc, [V((0, c[0], -0.29)) for c in CJ], [X] * len(CJ), [Z] * len(CJ), [c[1] for c in CJ], [c[2] for c in CJ], 3.0, 28, 1)
 jcut = mk('jawcut', bc, ['plush', 'black'])
@@ -438,7 +416,7 @@ b = bmesh.new()
 for s in (1, -1):
     cyl(b, (s * 0.37, PIV.y, PIV.z), (s * 0.37, -0.56, -0.36), 0.035, 0)
     cyl(b, (s * 0.37, PIV.y, PIV.z), (s * 0.37, PIV.y + 0.002, PIV.z), 0.055, 0)
-JAW.append(mk('jawArms', b, ['steel'], (), JROT))
+b.free()
 b = bmesh.new()
 for s_ in (1, -1):
     cyl(b, (s_ * 0.31, -0.30, -0.33), (s_ * 0.31, -0.55, -0.31), 0.050, 0, 20)   # hydraulic piston sleeve
@@ -449,7 +427,7 @@ for s_ in (1, -1):
     cyl(b, (s_ * 0.40, -0.40, -0.40), (s_ * 0.30, -1.00, -0.40), 0.030, 0, 10)  # jaw bars along the floor
 arch = [(0.42 * math.cos(math.pi * k / 16), -0.40 - 0.50 * (abs(math.cos(math.pi * k / 16))) ** 0 * 0 - 0.5 * (1 - abs(math.cos(math.pi * k / 16))) ** 2, -0.40) for k in range(17)]
 for a_, b_ in zip(arch, arch[1:]): cyl(b, a_, b_, 0.030, 0, 10)
-JAW.append(mk('jawEndo', b, ['steel'], (), JROT))
+b.free()
 
 # ----------------------------------------------------------------------------- join into exactly 2 objects
 def join(objs, name):
