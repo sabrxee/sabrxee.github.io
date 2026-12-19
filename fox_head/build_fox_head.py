@@ -258,14 +258,14 @@ def wedge(s, p0, L, ay, bz, ang=28, dz=0.0):
     N_ = 12; C = []; ra = []; rb = []
     for k in range(N_):
         t = k / (N_ - 1) * 0.95; f = (1 - t ** 2.5) ** 0.55 + 0.12
-        C.append(V(p0) + d * (L * t) + Z * (-dz * t ** 1.5)); ra.append(ay * f); rb.append(bz * f)
+        C.append(V(p0) + d * (L * t) + Z * (-dz * t ** 2.2)); ra.append(ay * f); rb.append(bz * f)
     tube(b, C, [A] * N_, [Z] * N_, ra, rb, 2.6, 20)
     bmesh.ops.recalc_face_normals(b, faces=b.faces[:])
     return b
 _tx = bpy.data.textures.new('FurGrain', 'CLOUDS'); _tx.noise_scale = 0.06; _tx.noise_depth = 3
 skinB = mk('skinB', bm, ['plush'], [('SUBSURF', dict(levels=3, render_levels=3)), ('DISPLACE', dict(texture=_tx, strength=0.012, mid_level=0.5, direction='NORMAL'))]); HEAD += [skinA, skinB]
 for s in (1, -1):
-    HEAD.append(mk('tuft', wedge(s, (s * 0.30, -0.50, -0.08), 0.74, 0.24, 0.11, 16, 0.34), ['plush'], [BEV(0.02, 3), ('SUBSURF', dict(levels=2, render_levels=2))]))
+    HEAD.append(mk('tuft', wedge(s, (s * 0.30, -0.50, -0.08), 0.78, 0.26, 0.11, 10, 0.46), ['plush'], [BEV(0.02, 3), ('SUBSURF', dict(levels=2, render_levels=2))]))
 bmq = bmesh.new(); bmq.from_mesh(skinA.data); bmq.from_mesh(skinB.data); bvh = BVHTree.FromBMesh(bmq); bmq.free()
 
 # ----------------------------------------------------------------------------- ears + hinge rods
@@ -304,7 +304,7 @@ def rtri(cs, rho, k=8):
     return P
 poly = rtri([(0.085, -0.025), (-0.085, -0.025), (-0.055, -0.065), (0.055, -0.065)], 0.03)
 b = bmesh.new()
-F = [b.verts.new((x*0.8, -1.09, z*0.8-0.005)) for x, z in poly]; Bk = [b.verts.new((x*1.15, -0.95, z)) for x, z in poly]
+F = [b.verts.new((x*0.95, -1.14, z*1.5-0.06)) for x, z in poly]; Bk = [b.verts.new((x*1.45, -0.93, z*1.2+0.035)) for x, z in poly]
 b.faces.new(F); b.faces.new(Bk)
 for i in range(len(F)):
     j = (i + 1) % len(F); b.faces.new((F[i], F[j], Bk[j], Bk[i]))
@@ -384,6 +384,9 @@ for i in range(NR):
     for j in range(NC):
         bb_.faces.new((vv[i][j], vv[i][(j + 1) % NC], vv[(i + 1) % NR][(j + 1) % NC], vv[(i + 1) % NR][j]))
 bmesh.ops.recalc_face_normals(bb_, faces=bb_.faces[:])
+_lc = proj(V((0.34, -0.78, 0.335)))[0]
+bl = bmesh.new(); ell(bl, (0.34, _lc.y + 0.005, 0.335), (0.15, 0.035, 0.03), 0, 24, 12)
+HEAD.append(mk('eyelid', bl, ['plush'], [SUB]))
 HEAD.append(mk('eyeBezel', bb_, ['bezel'], [('SUBSURF', dict(levels=3, render_levels=3))]))
 for o in HEAD[-1:]:
     for pg in o.data.polygons: pg.use_smooth = True
