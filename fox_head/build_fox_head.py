@@ -60,8 +60,8 @@ def plush(name, stops):
     """Mottled vintage plush: Object-coord fractal noise -> ColorRamp x AO, matte, sheen, felt bump."""
     m, nt, bs = _base(name); I = bs.inputs; N = nt.nodes; L = nt.links
     nz = N.new('ShaderNodeTexNoise'); nz.noise_dimensions = '3D'
-    nz.inputs['Scale'].default_value = 9.0; nz.inputs['Detail'].default_value = 15.0
-    nz.inputs['Roughness'].default_value = 0.75; nz.inputs['Distortion'].default_value = 0.45
+    nz.inputs['Scale'].default_value = 16.0; nz.inputs['Detail'].default_value = 15.0
+    nz.inputs['Roughness'].default_value = 0.75; nz.inputs['Distortion'].default_value = 0.2
     L.new(_objcoord(nt), nz.inputs['Vector'])
     cr = N.new('ShaderNodeValToRGB'); e = cr.color_ramp.elements
     e[0].position, e[0].color = stops[0][0], hexc(stops[0][1])
@@ -108,7 +108,7 @@ MAT = dict(
     mustard=plush('Plush_Lid', [(0.25, '#6E4A10'), (0.55, '#B8801A'), (0.80, '#D89614')]),
     nose=solid('Nose_Black', '#060608', 0.14),
     steel=solid('Gunmetal', '#4A5058', 0.25, 0.95),
-    patch=solid('Eyepatch_Purple', '#4E1A66', 0.58, 0.0, (300.0, 0.14, 6.0)),
+    patch=solid('Eyepatch_Purple', '#4E1A66', 0.78, 0.0, (300.0, 0.22, 6.0)),
     socket=solid('Socket_Black', '#050507', 0.9),
     bezel=solid('Eye_Bezel', '#050507', 0.8),
     rod=solid('Hinge_Rod', '#181A1E', 0.3, 0.90),
@@ -207,7 +207,7 @@ JAWT = [(y, 0.92 * interp(min(y, MUZ[0][0]), MUZ)[0], z) for y, z in zip(_JY, _J
 JAWT[-1] = (JAWT[-1][0], JAWT[-1][1] * 0.6, JAWT[-1][2])
 
 bm = bmesh.new()
-ell(bm, (0, -0.17, 0.20), (0.84, 0.53, 0.62), 0, 40, 20)                     # domed cranium
+ell(bm, (0, -0.17, 0.18), (0.86, 0.53, 0.56), 0, 40, 20)                     # domed cranium
 ell(bm, (0, -0.45, 0.06), (0.62, 0.45, 0.30), 0, 32, 16)                 # face plane (eyes/brow)
 ell(bm, (0, -0.04, -0.10), (0.74, 0.44, 0.34), 0, 32, 16)                 # cheek / lower skull
 tube(bm, [V((0, y, -0.25 + rz)) for y, rx, rz in MUZ], [X] * len(MUZ), [Z] * len(MUZ),
@@ -286,10 +286,10 @@ for s in (1, -1):
     md = outer.modifiers.new('cut', 'BOOLEAN'); md.object = cutter; md.operation = 'DIFFERENCE'; md.solver = 'EXACT'
     bake(outer); bpy.data.objects.remove(cutter)
     inner = single('earI', lambda b: leaf(b, .26, .54, .035, 0, yoff=0.0, zoff=.155), ['pale'], [SUB])
-    piv = V((s * 0.46, 0, 0.87)); Mx = M.Translation(piv) @ M.Rotation(math.radians(28 * s), 4, 'Y')
+    piv = V((s * 0.46, 0, 0.82)); Mx = M.Translation(piv) @ M.Rotation(math.radians(28 * s), 4, 'Y')
     for o in (outer, inner): o.data.transform(Mx); HEAD.append(o)
     b = bmesh.new()
-    cyl(b, (s * 0.42, 0, 0.60), (s * 0.46, 0, 0.88), 0.055, 0)               # vertical hinge rod into skull
+    cyl(b, (s * 0.40, 0, 0.35), (s * 0.46, 0, 0.82), 0.055, 0)               # vertical hinge rod into skull
     cyl(b, piv + V((0, -0.13, 0)), piv + V((0, 0.13, 0)), 0.052, 0)          # hinge barrel through ear base
     cyl(b, (s * 0.38, -0.22, 0.00), (s * 0.38, -0.30, -0.34), 0.04, 0)       # inner jaw-mount bracket
     HEAD.append(mk('rods%d' % s, b, ['rod']))
@@ -307,7 +307,7 @@ def rtri(cs, rho, k=8):
         for j in range(k):
             t = a0 + (a1 - a0) * j / (k - 1); P.append((cs[i][0] + rho * math.cos(t), cs[i][1] + rho * math.sin(t)))
     return P
-poly = rtri([(0.13, -0.05), (-0.13, -0.05), (0, -0.16)], 0.065)
+poly = rtri([(0.10, -0.05), (-0.10, -0.05), (0, -0.13)], 0.05)
 b = bmesh.new()
 F = [b.verts.new((x, -1.14, z)) for x, z in poly]; Bk = [b.verts.new((x, -0.93, z)) for x, z in poly]
 b.faces.new(F); b.faces.new(Bk)
@@ -410,17 +410,17 @@ def teeth(jaw):
     b = bmesh.new()
     pos = [(y, s, None) for y in TS for s in (1, -1)] + [(-1.03, 1, 0.06), (-1.03, -1, 0.06)]
     for y, s, xo in pos:
-        rxj, rzj = interp(y, JAWT)[:2]; x = 0.85 * rxj if xo is None else xo; rb = min(0.022, 0.08 * rxj)
+        rxj, rzj = interp(y, JAWT)[:2]; x = 0.85 * rxj if xo is None else xo; rb = min(0.028, 0.10 * rxj); D = 0.10 if xo is None else 0.125
         if True:
             if jaw:   # base buried in the rim wall, tip points up
-                zs = -0.35 + rzj * (1 - 0.88 ** 3) ** (1 / 3); zc = zs - 0.03 + 0.0375
+                zs = -0.35 + rzj * (1 - 0.88 ** 3) ** (1 / 3); zc = zs - 0.03 + D / 2
                 bmesh.ops.create_cone(b, cap_ends=True, cap_tris=False, segments=10, radius1=rb, radius2=0.003,
-                                      depth=0.075, matrix=M.Translation((s * x, y, zc)))
+                                      depth=D, matrix=M.Translation((s * x, y, zc)))
             else:     # base buried in the muzzle, tip points down
                 rxm, rzm = interp(y, MUZ)[:2]
-                zs = (-0.25 + rzm) - rzm * (1 - min(0.99, x / rxm) ** 3) ** (1 / 3); zc = zs + 0.03 - 0.0375
+                zs = (-0.25 + rzm) - rzm * (1 - min(0.99, x / rxm) ** 3) ** (1 / 3); zc = zs + 0.03 - D / 2
                 bmesh.ops.create_cone(b, cap_ends=True, cap_tris=False, segments=10, radius1=0.003, radius2=rb,
-                                      depth=0.075, matrix=M.Translation((s * x, y, zc)))
+                                      depth=D, matrix=M.Translation((s * x, y, zc)))
     return b
 HEAD.append(mk('teethU', teeth(False), ['tooth']))
 
@@ -465,25 +465,25 @@ head = join(HEAD, 'Head'); jaw = join(JAW, 'Jaw')
 
 # ----------------------------------------------------------------------------- camera / lights / render
 cam = bpy.data.objects.new('Camera', bpy.data.cameras.new('Camera')); COL.objects.link(cam)
-cam.location = (1.6, -3.2, 0.45); cam.data.lens = 32
+cam.location = (1.6, -3.2, 0.45); cam.data.lens = 39
 cam.rotation_euler = (V((0, -0.3, 0.1)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
 sc.camera = cam
 def light(name, loc, energy, color, size):
     l = bpy.data.lights.new(name, 'AREA'); l.energy = energy; l.color = color; l.size = size
     o = bpy.data.objects.new(name, l); COL.objects.link(o); o.location = loc
     o.rotation_euler = (V((0, -0.3, 0.3)) - V(loc)).to_track_quat('-Z', 'Y').to_euler()
-light('Key', (2.2, -1.4, 4.2), 1100, (1.0, 0.84, 0.66), 1.2)
-light('Fill', (-3.5, -2.5, 0.8), 25, (0.60, 0.74, 1.0), 3.0)
-light('Rim', (2.6, 2.2, 1.2), 1500, (0.45, 0.65, 1.0), 1.0)
-light('Rim2', (-2.6, 2.0, 1.6), 900, (0.45, 0.65, 1.0), 1.0)
+light('Key', (2.2, -1.4, 4.2), 1150, (1.0, 0.84, 0.66), 1.2)
+light('Fill', (-3.5, -2.5, 0.8), 12, (0.60, 0.74, 1.0), 3.0)
+light('Rim', (2.6, 2.2, 1.2), 900, (0.45, 0.65, 1.0), 1.0)
+light('Rim2', (-2.6, 2.0, 1.6), 500, (0.45, 0.65, 1.0), 1.0)
 w = bpy.data.worlds.new('W'); w.use_nodes = True; sc.world = w
 wn = w.node_tree; WN = wn.nodes; WL = wn.links; bg = WN['Background']
 tc = WN.new('ShaderNodeTexCoord'); gd = WN.new('ShaderNodeTexGradient'); gd.gradient_type = 'SPHERICAL'
 mp2 = WN.new('ShaderNodeMapping'); mp2.inputs['Location'].default_value = (0, 0, 0)
 WL.new(tc.outputs['Window'], mp2.inputs['Vector']); WL.new(mp2.outputs[0], gd.inputs['Vector'])
 mp2.inputs['Location'].default_value = (-0.5, -0.5, -0.5); mp2.inputs['Scale'].default_value = (1.0, 1.0, 1.0)
-rr = WN.new('ShaderNodeValToRGB'); rr.color_ramp.elements[0].position = 0.0; rr.color_ramp.elements[0].color = hexc('#0C0D10')
-rr.color_ramp.elements[1].position = 0.9; rr.color_ramp.elements[1].color = hexc('#2A303A')
+rr = WN.new('ShaderNodeValToRGB'); rr.color_ramp.elements[0].position = 0.0; rr.color_ramp.elements[0].color = hexc('#08090B')
+rr.color_ramp.elements[1].position = 0.9; rr.color_ramp.elements[1].color = hexc('#1C2027')
 WL.new(gd.outputs['Fac'], rr.inputs['Fac']); WL.new(rr.outputs['Color'], bg.inputs['Color'])
 bg.inputs['Strength'].default_value = 0.7
 # camera-facing backdrop (#121418 soft radial gradient), shadow-catching studio cyc is not an extra Outliner mesh: world only
