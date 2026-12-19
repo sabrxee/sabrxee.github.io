@@ -286,11 +286,9 @@ for s in (1, -1):
     md = outer.modifiers.new('cut', 'BOOLEAN'); md.object = cutter; md.operation = 'DIFFERENCE'; md.solver = 'EXACT'
     bake(outer); bpy.data.objects.remove(cutter)
     inner = single('earI', lambda b: leaf(b, .21, .54, .035, 0, yoff=0.0, zoff=.155), ['pale'], [SUB])
-    piv = V((s * 0.40, 0, 0.70)); Mx = M.Translation(piv) @ M.Rotation(math.radians(28 * s), 4, 'Y')
+    piv = V((s * 0.38, -0.05, 0.47)); Mx = M.Translation(piv) @ M.Rotation(math.radians(28 * s), 4, 'Y')
     for o in (outer, inner): o.data.transform(Mx); HEAD.append(o)
     b = bmesh.new()
-    cyl(b, (s * 0.38, 0, 0.35), (s * 0.44, 0, 0.75), 0.055, 0)               # vertical hinge rod into skull
-    cyl(b, piv + V((0, -0.13, 0)), piv + V((0, 0.13, 0)), 0.052, 0)          # hinge barrel through ear base
     cyl(b, (s * 0.38, -0.22, 0.00), (s * 0.38, -0.30, -0.34), 0.04, 0)       # inner jaw-mount bracket
     HEAD.append(mk('rods%d' % s, b, ['rod']))
 b = bmesh.new(); cyl(b, (-0.46, *PIV[1:]), (0.46, *PIV[1:]), 0.05, 0, 20)     # jaw hinge pin
