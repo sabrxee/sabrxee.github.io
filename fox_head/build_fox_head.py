@@ -304,7 +304,7 @@ def rtri(cs, rho, k=8):
     return P
 poly = rtri([(0.085, -0.025), (-0.085, -0.025), (-0.055, -0.065), (0.055, -0.065)], 0.03)
 b = bmesh.new()
-F = [b.verts.new((x, -1.14, z)) for x, z in poly]; Bk = [b.verts.new((x, -0.93, z)) for x, z in poly]
+F = [b.verts.new((x*0.8, -1.09, z*0.8-0.005)) for x, z in poly]; Bk = [b.verts.new((x*1.15, -0.95, z)) for x, z in poly]
 b.faces.new(F); b.faces.new(Bk)
 for i in range(len(F)):
     j = (i + 1) % len(F); b.faces.new((F[i], F[j], Bk[j], Bk[i]))
