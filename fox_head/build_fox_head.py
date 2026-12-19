@@ -103,15 +103,15 @@ def plush(name, stops):
 
 MAT = dict(
     black=solid('Mouth_Black', '#050507', 0.78),
-    plush=plush('Plush_Aged', [(0.30, '#21180A'), (0.50, '#6A5410'), (0.68, '#9C7C1C'), (0.85, '#B8982A')]),
-    pale=plush('Plush_PaleGold', [(0.25, '#4A3810'), (0.50, '#7A6218'), (0.75, '#9C8028')]),
+    plush=plush('Plush_Aged', [(0.30, '#26270C'), (0.50, '#66661A'), (0.68, '#8A8A26'), (0.85, '#A09C30')]),
+    pale=plush('Plush_PaleGold', [(0.25, '#16170A'), (0.50, '#2C2D0E'), (0.75, '#44461A')]),
     mustard=plush('Plush_Lid', [(0.25, '#6E4A10'), (0.55, '#B8801A'), (0.80, '#D89614')]),
-    nose=solid('Nose_Black', '#08080A', 0.5),
+    nose=solid('Nose_Black', '#08080A', 0.16),
     steel=solid('Gunmetal', '#4A5058', 0.25, 0.95),
     patch=solid('Eyepatch_Purple', '#3E2266', 0.78, 0.0, (300.0, 0.22, 6.0)),
     socket=solid('Socket_Black', '#050507', 0.9),
     bezel=solid('Eye_Bezel', '#1A0F08', 0.8),
-    rod=solid('Hinge_Rod', '#181A1E', 0.3, 0.90),
+    rod=solid('Hinge_Rod', '#B4B8C2', 0.3, 0.90),
     iris=solid('Iris', '#DDD4A0', 0.3),
     pupil=solid('Pupil', '#000000', 0.2),
     tooth=solid('Teeth_Ivory', '#EAE4D2', 0.35),
@@ -264,7 +264,7 @@ def wedge(s, p0, L, ay, bz, ang=28, dz=0.0):
     return b
 skinB = mk('skinB', bm, ['plush'], [('SUBSURF', dict(levels=3, render_levels=3))]); HEAD += [skinA, skinB]
 for s in (1, -1):
-    HEAD.append(mk('tuft', wedge(s, (s * 0.34, -0.54, -0.14), 0.50, 0.10, 0.12, 8, 0.04), ['plush'], [BEV(0.02, 3), ('SUBSURF', dict(levels=2, render_levels=2))]))
+    HEAD.append(mk('tuft', wedge(s, (s * 0.30, -0.54, -0.12), 0.80, 0.20, 0.075, 6, 0.05), ['plush'], [BEV(0.02, 3), ('SUBSURF', dict(levels=2, render_levels=2))]))
 bmq = bmesh.new(); bmq.from_mesh(skinA.data); bmq.from_mesh(skinB.data); bvh = BVHTree.FromBMesh(bmq); bmq.free()
 
 # ----------------------------------------------------------------------------- ears + hinge rods
@@ -281,7 +281,7 @@ def single(name, fn, mats, mods=()):
 
 for s in (1, -1):
     outer = single('earO', lambda b: leaf(b, .20, .60, .07, 0), ['plush'], [SUB])
-    inner = single('earI', lambda b: leaf(b, .135, .46, .03, 0, yoff=-0.045, zoff=.07), ['pale'], [SUB])
+    inner = single('earI', lambda b: leaf(b, .155, .50, .03, 0, yoff=-0.050, zoff=.05), ['pale'], [SUB])
     piv = V((s * 0.36, -0.05, 0.53)); Mx = M.Translation(piv) @ M.Rotation(math.radians(45 * s), 4, 'Y')
     for o in (outer, inner): o.data.transform(Mx); HEAD.append(o)
     b = bmesh.new()
@@ -329,11 +329,38 @@ def patch_mesh(cx, cz, a, bb, th, n_r=7, n_s=40):
     for i in range(n_s):
         j = (i + 1) % n_s; b.faces.new((L[0][i], L[0][j], L[1][j], L[1][i]))
     return b
-HEAD.append(mk('patch', patch_mesh(-0.34, 0.25, 0.31, 0.21, math.radians(-8)), ['patch'], [SUB]))
+HEAD.append(mk('patch', patch_mesh(-0.28, 0.30, 0.50, 0.21, math.radians(-26)), ['patch'], [SUB]))
 fr = surf_path([(-0.30, -0.80, 0.42), (0.03, -0.46, 0.50), (0.36, -0.10, 0.52)], 30, 0.008)
 b = bmesh.new()
-tube(b, [f[0] for f in fr], [f[1] for f in fr], [f[2] for f in fr], [0.045] * len(fr), [0.006] * len(fr), 4.0, 16, 0)
+tube(b, [f[0] for f in fr], [f[1] for f in fr], [f[2] for f in fr], [0.11 - 0.06 * i / (len(fr) - 1) for i in range(len(fr))], [0.006] * len(fr), 4.0, 16, 0)
 HEAD.append(mk('strap', b, ['patch'], [SUB]))
+
+
+# starred bandana texture (procedural image, object-space x/z mapping)
+import numpy as np
+_n = 256; _img = np.zeros((_n, _n, 4), dtype=np.float32); _img[..., :] = (0.20, 0.09, 0.42, 1)
+def _star(cx, cy, R, r):
+    pts = [(cx + (R if k % 2 == 0 else r) * math.sin(math.pi * k / 5), cy + (R if k % 2 == 0 else r) * math.cos(math.pi * k / 5)) for k in range(10)]
+    for k in range(10):
+        (x0, y0), (x1, y1) = pts[k], pts[(k + 1) % 10]
+        for t in np.linspace(0, 1, 60):
+            x = int((x0 + (x1 - x0) * t) % _n); y = int((y0 + (y1 - y0) * t) % _n)
+            for dx in (0, 1):
+                for dy in (0, 1): _img[(y + dy) % _n, (x + dx) % _n] = (0.72, 0.62, 0.86, 1)
+_star(64, 64, 40, 17); _star(192, 192, 40, 17); _star(192, 60, 18, 8); _star(60, 196, 18, 8)
+_im = bpy.data.images.new('StarTex', _n, _n); _im.pixels.foreach_set(_img.ravel()); _im.pack()
+_nt = MAT['patch'].node_tree; _bs = [n for n in _nt.nodes if n.type == 'BSDF_PRINCIPLED'][0]
+_tc = _nt.nodes.new('ShaderNodeTexCoord'); _sp = _nt.nodes.new('ShaderNodeSeparateXYZ'); _cb = _nt.nodes.new('ShaderNodeCombineXYZ')
+_mp = _nt.nodes.new('ShaderNodeMapping'); _mp.inputs['Scale'].default_value = (2.6, 2.6, 1.0)
+_it = _nt.nodes.new('ShaderNodeTexImage'); _it.image = _im; _it.extension = 'REPEAT'
+_nt.links.new(_tc.outputs['Object'], _sp.inputs[0]); _nt.links.new(_sp.outputs['X'], _cb.inputs['X']); _nt.links.new(_sp.outputs['Z'], _cb.inputs['Y'])
+_nt.links.new(_cb.outputs[0], _mp.inputs['Vector']); _nt.links.new(_mp.outputs[0], _it.inputs['Vector']); _nt.links.new(_it.outputs['Color'], _bs.inputs['Base Color'])
+# whisker dots on the muzzle
+b = bmesh.new()
+for sx in (1, -1):
+    for (x, z) in ((0.11, 0.16), (0.19, 0.13), (0.15, 0.06), (0.24, 0.07)):
+        h, n = proj(V((sx * x * 0.9, -1.0, z - 0.03))); ell(b, h + n * 0.002, (0.014, 0.014, 0.014), 0, 10, 6)
+HEAD.append(mk('whiskers', b, ['nose']))
 
 # smooth matte-black bezel ring around the eye opening (cylinder links + joints, Subsurf 3)
 bb_ = bmesh.new(); NR = 64; NC = 16; RR = 0.128; TR = 0.010
@@ -372,8 +399,11 @@ mza = N.new('ShaderNodeMath'); mza.operation = 'MULTIPLY'; L.new(sp.outputs[2], 
 ad = N.new('ShaderNodeMath'); ad.operation = 'ADD'; L.new(mxa.outputs[0], ad.inputs[0]); L.new(mza.outputs[0], ad.inputs[1])
 ad2 = N.new('ShaderNodeMath'); ad2.operation = 'SQRT'; L.new(ad.outputs[0], ad2.inputs[0])
 cr = N.new('ShaderNodeValToRGB'); cr.color_ramp.interpolation = 'LINEAR'
-cr.color_ramp.elements[0].position = 0.028; cr.color_ramp.elements[0].color = (0, 0, 0, 1)
-cr.color_ramp.elements[1].position = 0.032; cr.color_ramp.elements[1].color = hexc('#F6F2E4')
+_e = cr.color_ramp.elements
+_e[0].position = 0.022; _e[0].color = (0, 0, 0, 1)
+_e[1].position = 0.025; _e[1].color = hexc('#C9A83E')
+_x = _e.new(0.052); _x.color = hexc('#8A6A20')
+_x = _e.new(0.056); _x.color = hexc('#DCD6B8')
 L.new(ad2.outputs[0], cr.inputs['Fac']); L.new(cr.outputs['Color'], bs.inputs['Base Color'])
 bs.inputs['Coat Weight'].default_value = 1.0; bs.inputs['Coat Roughness'].default_value = 0.03
 MAT['eyeball'] = em
@@ -386,7 +416,7 @@ def teeth(jaw):
     b = bmesh.new()
     pos = [(y, s, None) for y in TS for s in (1, -1)] + [(-1.03, 1, 0.06), (-1.03, -1, 0.06)]
     for y, s, xo in pos:
-        rxj, rzj = interp(y, JAWT)[:2]; x = 0.85 * rxj if xo is None else xo; rb = min(0.024, 0.10 * rxj); D = 0.058 if xo is None else 0.09
+        rxj, rzj = interp(y, JAWT)[:2]; x = 0.85 * rxj if xo is None else xo; rb = min(0.030, 0.12 * rxj); D = 0.072 if xo is None else 0.09
         if True:
             if jaw:   # base buried in the rim wall, tip points up
                 zs = -0.35 + rzj * (1 - 0.88 ** 3) ** (1 / 3); zc = zs - 0.03 + D / 2
