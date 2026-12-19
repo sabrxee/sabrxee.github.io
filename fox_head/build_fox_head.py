@@ -103,8 +103,8 @@ def plush(name, stops):
 
 MAT = dict(
     black=solid('Mouth_Black', '#050507', 0.78),
-    plush=plush('Plush_Aged', [(0.32, '#3A260C'), (0.50, '#8E6A12'), (0.68, '#C69A20'), (0.85, '#D8B030')]),
-    pale=plush('Plush_PaleGold', [(0.25, '#8A6A20'), (0.50, '#C09A30'), (0.75, '#DDB848')]),
+    plush=plush('Plush_Aged', [(0.30, '#21180A'), (0.50, '#6A5410'), (0.68, '#9C7C1C'), (0.85, '#B8982A')]),
+    pale=plush('Plush_PaleGold', [(0.25, '#4A3810'), (0.50, '#7A6218'), (0.75, '#9C8028')]),
     mustard=plush('Plush_Lid', [(0.25, '#6E4A10'), (0.55, '#B8801A'), (0.80, '#D89614')]),
     nose=solid('Nose_Black', '#08080A', 0.5),
     steel=solid('Gunmetal', '#4A5058', 0.25, 0.95),
@@ -219,7 +219,7 @@ skinA = mk('skinA', bm, ['plush', 'pale', 'black'],
            [('SMOOTH', dict(factor=0.6, iterations=10)), SUB, ('SMOOTH', dict(factor=0.5, iterations=6))])
 bpy.data.objects.remove(ecut)
 for pg in skinA.data.polygons:
-    if pg.center.y < -0.55 and (pg.center.x - 0.34) ** 2 + (pg.center.z - 0.22) ** 2 < 0.115 ** 2:
+    if False:
         pg.material_index = 2
 for pg in skinA.data.polygons:                                            # pitch-black mouth roof
     if pg.normal.z < -0.85 and pg.center.z < -0.2 and pg.center.y < -0.40 and abs(pg.center.x) < 0.45:
@@ -264,7 +264,7 @@ def wedge(s, p0, L, ay, bz, ang=28, dz=0.0):
     return b
 skinB = mk('skinB', bm, ['plush'], [('SUBSURF', dict(levels=3, render_levels=3))]); HEAD += [skinA, skinB]
 for s in (1, -1):
-    HEAD.append(mk('tuft', wedge(s, (s * 0.34, -0.54, -0.14), 0.66, 0.10, 0.15, 14, 0.10), ['plush'], [BEV(0.02, 3), ('SUBSURF', dict(levels=2, render_levels=2))]))
+    HEAD.append(mk('tuft', wedge(s, (s * 0.34, -0.54, -0.14), 0.50, 0.10, 0.12, 8, 0.04), ['plush'], [BEV(0.02, 3), ('SUBSURF', dict(levels=2, render_levels=2))]))
 bmq = bmesh.new(); bmq.from_mesh(skinA.data); bmq.from_mesh(skinB.data); bvh = BVHTree.FromBMesh(bmq); bmq.free()
 
 # ----------------------------------------------------------------------------- ears + hinge rods
@@ -386,7 +386,7 @@ def teeth(jaw):
     b = bmesh.new()
     pos = [(y, s, None) for y in TS for s in (1, -1)] + [(-1.03, 1, 0.06), (-1.03, -1, 0.06)]
     for y, s, xo in pos:
-        rxj, rzj = interp(y, JAWT)[:2]; x = 0.85 * rxj if xo is None else xo; rb = min(0.017, 0.07 * rxj); D = 0.058 if xo is None else 0.09
+        rxj, rzj = interp(y, JAWT)[:2]; x = 0.85 * rxj if xo is None else xo; rb = min(0.024, 0.10 * rxj); D = 0.058 if xo is None else 0.09
         if True:
             if jaw:   # base buried in the rim wall, tip points up
                 zs = -0.35 + rzj * (1 - 0.88 ** 3) ** (1 / 3); zc = zs - 0.03 + D / 2
