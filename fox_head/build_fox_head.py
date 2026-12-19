@@ -208,8 +208,8 @@ JAWT[-1] = (JAWT[-1][0], JAWT[-1][1] * 0.6, JAWT[-1][2])
 
 bm = bmesh.new()
 ell(bm, (0, -0.25, 0.13), (0.60, 0.44, 0.47), 0, 40, 20)                     # domed cranium
-ell(bm, (0, -0.45, 0.06), (0.62, 0.45, 0.30), 0, 32, 16)                 # face plane (eyes/brow)
-ell(bm, (0, -0.04, -0.10), (0.74, 0.44, 0.34), 0, 32, 16)                 # cheek / lower skull
+ell(bm, (0, -0.45, 0.10), (0.58, 0.42, 0.22), 0, 32, 16)                 # face plane (eyes/brow)
+ell(bm, (0, -0.04, -0.14), (0.64, 0.42, 0.26), 0, 32, 16)                 # cheek / lower skull
 tube(bm, [V((0, y, -0.25 + rz)) for y, rx, rz in MUZ], [X] * len(MUZ), [Z] * len(MUZ),
      [m[1] for m in MUZ], [m[2] for m in MUZ], 3.0, 28, 1)               # compact pale muzzle, flat underside
 EC = V((0.34, -0.74, 0.22))                                               # recessed eye cavity (boolean, black walls)
