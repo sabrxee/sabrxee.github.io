@@ -257,14 +257,15 @@ def wedge(s, p0, L, ay, bz, ang=28, dz=0.0):
     b = bmesh.new(); d = V((s * math.cos(math.radians(ang)), math.sin(math.radians(ang)), 0)); A = V((-d.y * s, d.x * s, 0)).normalized()
     N_ = 12; C = []; ra = []; rb = []
     for k in range(N_):
-        t = k / (N_ - 1) * 0.95; f = (1 - t) ** 0.9 + 0.035
+        t = k / (N_ - 1) * 0.95; f = (1 - t ** 2.5) ** 0.55 + 0.12
         C.append(V(p0) + d * (L * t) + Z * (-dz * t)); ra.append(ay * f); rb.append(bz * f)
     tube(b, C, [A] * N_, [Z] * N_, ra, rb, 2.6, 20)
     bmesh.ops.recalc_face_normals(b, faces=b.faces[:])
     return b
-skinB = mk('skinB', bm, ['plush'], [('SUBSURF', dict(levels=3, render_levels=3))]); HEAD += [skinA, skinB]
+_tx = bpy.data.textures.new('FurGrain', 'CLOUDS'); _tx.noise_scale = 0.06; _tx.noise_depth = 3
+skinB = mk('skinB', bm, ['plush'], [('SUBSURF', dict(levels=3, render_levels=3)), ('DISPLACE', dict(texture=_tx, strength=0.012, mid_level=0.5, direction='NORMAL'))]); HEAD += [skinA, skinB]
 for s in (1, -1):
-    HEAD.append(mk('tuft', wedge(s, (s * 0.30, -0.54, -0.12), 0.80, 0.20, 0.075, 6, 0.05), ['plush'], [BEV(0.02, 3), ('SUBSURF', dict(levels=2, render_levels=2))]))
+    HEAD.append(mk('tuft', wedge(s, (s * 0.30, -0.54, -0.12), 0.80, 0.26, 0.13, 6, 0.05), ['plush'], [BEV(0.02, 3), ('SUBSURF', dict(levels=2, render_levels=2))]))
 bmq = bmesh.new(); bmq.from_mesh(skinA.data); bmq.from_mesh(skinB.data); bvh = BVHTree.FromBMesh(bmq); bmq.free()
 
 # ----------------------------------------------------------------------------- ears + hinge rods
@@ -411,21 +412,21 @@ for f in b.faces: f.smooth = True
 HEAD.append(mk('eyeball', b, ['eyeball']))
 
 # ----------------------------------------------------------------------------- teeth (upper and lower share the same X/Y on the rim wall)
-TS = [-0.46 - 0.034 * i for i in range(16)]
+TS = [-0.46 - 0.085 * i for i in range(6)]
 def teeth(jaw):
     b = bmesh.new()
     pos = [(y, s, None) for y in TS for s in (1, -1)] + [(-1.03, 1, 0.06), (-1.03, -1, 0.06)]
     for y, s, xo in pos:
-        rxj, rzj = interp(y, JAWT)[:2]; x = 0.85 * rxj if xo is None else xo; rb = min(0.030, 0.12 * rxj); D = 0.072 if xo is None else 0.09
+        rxj, rzj = interp(y, JAWT)[:2]; x = 0.85 * rxj if xo is None else xo; rb = min(0.046, 0.17 * rxj); D = 0.115 if xo is None else 0.13
         if True:
             if jaw:   # base buried in the rim wall, tip points up
                 zs = -0.35 + rzj * (1 - 0.88 ** 3) ** (1 / 3); zc = zs - 0.03 + D / 2
-                bmesh.ops.create_cone(b, cap_ends=True, cap_tris=False, segments=10, radius1=rb, radius2=0.003,
+                bmesh.ops.create_cone(b, cap_ends=True, cap_tris=False, segments=10, radius1=rb, radius2=0.016,
                                       depth=D, matrix=M.Translation((s * x, y, zc)))
             else:     # base buried in the muzzle, tip points down
                 rxm, rzm = interp(y, MUZ)[:2]
                 zs = (-0.25 + rzm) - rzm * (1 - min(0.99, x / rxm) ** 3) ** (1 / 3); zc = zs + 0.03 - D / 2
-                bmesh.ops.create_cone(b, cap_ends=True, cap_tris=False, segments=10, radius1=0.003, radius2=rb,
+                bmesh.ops.create_cone(b, cap_ends=True, cap_tris=False, segments=10, radius1=0.008, radius2=rb,
                                       depth=D, matrix=M.Translation((s * x, y, zc)))
     return b
 HEAD.append(mk('teethU', teeth(False), ['tooth']))
