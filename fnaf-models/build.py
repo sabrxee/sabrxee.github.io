@@ -37,19 +37,19 @@ def mat(name, col, rough=0.8, metal=0.0, grime=0.0, bump=0.0, emit=None, scale=6
 M = {}
 def make_mats():
     gold = (0.56, 0.36, 0.09, 1)
-    M['fur'] = mat('fur', gold, 0.95, grime=0.5, bump=0.25, scale=3)
+    M['fur'] = mat('fur', gold, 0.95, grime=0.85, bump=0.3, scale=2.2)
     M['belly'] = mat('belly', (0.86, 0.60, 0.20, 1), 0.95, grime=0.3, bump=0.12, scale=2)
-    M['brown'] = mat('brown', (0.22, 0.10, 0.03, 1), 0.95, grime=0.5, bump=0.25, scale=3)
+    M['brown'] = mat('brown', (0.22, 0.10, 0.03, 1), 0.95, grime=0.85, bump=0.3, scale=2.2)
     M['dkfur'] = mat('dkfur', (0.30, 0.14, 0.03, 1), 0.9, grime=0.9, bump=0.2, scale=5)
     M['purple'] = mat('purple', (0.30, 0.06, 0.45, 1), 0.6, grime=0.5, bump=0.1)
     M['black'] = mat('black', (0.012, 0.01, 0.01, 1), 0.5)
     M['inside'] = mat('inside', (0.004, 0.002, 0.002, 1), 0.9)
     M['teeth'] = mat('teeth', (0.72, 0.66, 0.5, 1), 0.35, grime=1.0, scale=12)
     M['metal'] = mat('metal', (0.55, 0.56, 0.6, 1), 0.32, metal=1.0, grime=0.7, scale=10)
-    M['rubber'] = mat('rubber', (0.03, 0.03, 0.035, 1), 0.6)
-    M['eye'] = mat('eye', (0.8, 0.85, 0.7, 1), 0.2)
-    M['eyeg'] = mat('eyeg', (0.55, 0.9, 0.25, 1), 0.3, emit=(0.5, 0.9, 0.2, 1))
-    M['eyey'] = mat('eyey', (0.95, 0.75, 0.15, 1), 0.3, emit=(1, 0.7, 0.1, 1))
+    M['rubber'] = mat('rubber', (0.09, 0.085, 0.085, 1), 0.55, grime=0.6, scale=6)
+    M['eye'] = mat('eye', (0.55, 0.5, 0.38, 1), 0.3)
+    M['eyeg'] = mat('eyeg', (0.22, 0.3, 0.1, 1), 0.4, emit=(0.3, 0.5, 0.1, 1))
+    M['eyey'] = mat('eyey', (0.45, 0.3, 0.06, 1), 0.4, emit=(0.6, 0.35, 0.05, 1))
     M['earin'] = mat('earin', (0.30, 0.16, 0.05, 1), 0.9, grime=0.15, bump=0.1)
 
 # ---------------------------------------------------------------- geometry helpers
@@ -133,9 +133,9 @@ def eye(side, cx, cy, cz, r, ring_m, iris_m, lidcol=None, tilt=0.0):
     sphere('eyeball', (x, cy - 0.04, cz), (r * 0.62, r * 0.45, r * 0.62), iris_m)
     sphere('iris', (x, cy - 0.07, cz - r * 0.04), (r * 0.3, r * 0.15, r * 0.3), ring_m)
     sphere('pupil', (x, cy - 0.085, cz - r * 0.04), (r * 0.12, r * 0.08, r * 0.16), M['black'])
-    sphere('browr', (x, cy - 0.015, cz + r * 1.15), (r * 1.5, r * 0.75, r * 0.5), lidcol or M['fur'], rot=(0.0, side * 0.35, 0), sub=0)
+    sphere('browr', (x, cy - 0.015, cz + r * 1.15), (r * 1.5, r * 0.75, r * 0.5), lidcol or M['fur'], rot=(0.0, 0, 0), sub=0)
     # heavy brow lid
-    lathe('brow', (x - side * r * 1.35, cy - 0.01, cz + r * 0.55 + r * 0.45), (x + side * r * 1.35, cy - 0.01, cz + r * (0.55 + tilt * side - 0.7 * side * 0)), [(0, r * .6), (0.5, r * .75), (1, r * .5)], lidcol or M['fur'], ysc=0.8, up=(0, -1, 0), sub=1, e=0.2)
+    lathe('brow', (x - side * r * 1.35, cy - 0.01, cz + r * 0.7), (x + side * r * 1.35, cy - 0.01, cz + r * 1.5), [(0, r * .6), (0.5, r * .75), (1, r * .5)], lidcol or M['fur'], ysc=0.8, up=(0, -1, 0), sub=1, e=0.2)
 
 def bow(cx, cy, cz, s=1.0):
     for sd in (-1, 1):
@@ -183,7 +183,7 @@ def body(kind):
     if kind == 'foxy':
         pass
     # neck exposed endo
-    limb('neck', (0, 0, 1.95), (0, 0, 2.3), 0.075, 0.075, M['metal'], bulge=0, seg=20)
+    limb('neck', (0, 0, 1.95), (0, 0, 2.3), 0.11, 0.11, M['metal'], bulge=0, seg=20)
     for z in (2.02, 2.1, 2.18):
         lathe('neckring', (0, 0, z), (0, 0, z + 0.025), [(0, 0.09), (1, 0.09)], M['rubber'], seg=20, e=0.3, n=6)
     # shoulders / arms
@@ -220,8 +220,8 @@ def body(kind):
 def head_bunny():
     z = 1.97
     sphere('head', (0, 0.0, z), (0.27, 0.28, 0.31), M['fur'], seg=48, rings=32, sub=1, disp=0.01)
-    lathe('muzzle', (0, -0.06, z - 0.05), (0, -0.55, z - 0.12), [(0, 0.20), (0.5, 0.16), (1, 0.12)], M['belly'], ysc=0.72, seg=40, sub=2, disp=0.006)
-    sphere('nose', (0, -0.57, z - 0.04), (0.055, 0.035, 0.04), M['black'])
+    lathe('muzzle', (0, -0.06, z - 0.05), (0, -0.62, z - 0.13), [(0, 0.19), (0.5, 0.14), (1, 0.10)], M['belly'], ysc=0.72, seg=40, sub=2, disp=0.006)
+    sphere('nose', (0, -0.64, z - 0.05), (0.055, 0.035, 0.04), M['black'])
     sphere('cavity', (0, -0.26, z - 0.24), (0.12, 0.25, 0.08), M['inside'], sub=0)
     lathe('jaw', (0, -0.02, z - 0.31), (0, -0.50, z - 0.42), [(0, 0.17), (0.6, 0.13), (1, 0.09)], M['belly'], ysc=0.45, seg=36, sub=2, disp=0.006)
     teeth('tu', 0, -0.22, z - 0.17, 0.11, 0.25, 9, 0.2, math.pi - 0.2, 0.11, False, M['teeth'])
@@ -238,18 +238,18 @@ def head_bunny():
 def head_fox():
     z = 1.97
     sphere('head', (0, 0.0, z), (0.31, 0.32, 0.27), M['fur'], seg=48, rings=32, sub=1, disp=0.01)
-    lathe('snout', (0, -0.06, z - 0.03), (0, -0.80, z - 0.14), [(0, 0.16), (0.5, 0.11), (1, 0.07)], M['fur'], ysc=0.66, seg=40, sub=2, disp=0.006)
-    sphere('nose', (0, -0.82, z - 0.11), (0.05, 0.04, 0.04), M['black'])
+    lathe('snout', (0, -0.06, z - 0.03), (0, -0.98, z - 0.15), [(0, 0.17), (0.5, 0.11), (1, 0.06)], M['fur'], ysc=0.66, seg=40, sub=2, disp=0.006)
+    sphere('nose', (0, -1.0, z - 0.12), (0.05, 0.04, 0.04), M['black'])
     sphere('cavity', (0, -0.26, z - 0.27), (0.11, 0.22, 0.12), M['inside'], sub=0)
-    lathe('jaw', (0, -0.02, z - 0.30), (0, -0.72, z - 0.46), [(0, 0.15), (0.6, 0.11), (1, 0.07)], M['belly'], ysc=0.45, seg=36, sub=2, disp=0.006)
+    lathe('jaw', (0, -0.02, z - 0.30), (0, -0.70, z - 0.40), [(0, 0.16), (0.6, 0.12), (1, 0.07)], M['fur'], ysc=0.45, seg=36, sub=2, disp=0.006)
     sphere('tongue', (0, -0.28, z - 0.37), (0.06, 0.15, 0.025), mat('tongue', (0.25, 0.03, 0.04, 1), 0.5), sub=0)
     teeth('tu', 0, -0.20, z - 0.15, 0.085, 0.27, 9, 0.25, math.pi - 0.25, 0.11, False, M['teeth'])
     teeth('tl', 0, -0.15, z - 0.38, 0.075, 0.22, 8, 0.25, math.pi - 0.25, 0.09, True, M['teeth'])
     for sd in (-1, 1):
         eye(sd, 0.12, -0.27, z + 0.06, 0.065, M['eye'], M['eyey'], tilt=-0.3)
         ex = sd * 0.13
-        lathe('ear', V((sd * 0.10, 0.04, z + 0.12)), V((sd * 0.22, 0.04, z + 0.45)), [(0, 0.17), (0.35, 0.14), (1, 0.02)], M['fur'], ysc=0.4, up=(0, -1, 0), sub=2, e=0.04, disp=0.008)
-        lathe('earin', V((sd * 0.11, 0.0, z + 0.18)), V((sd * 0.21, 0.0, z + 0.41)), [(0, 0.09), (0.4, 0.075), (1, 0.006)], M['earin'], ysc=0.15, up=(0, -1, 0), sub=1, e=0.04)
+        lathe('ear', V((sd * 0.12, 0.04, z + 0.18)), V((sd * 0.27, 0.04, z + 0.62)), [(0, 0.17), (0.35, 0.14), (1, 0.02)], M['fur'], ysc=0.4, up=(0, -1, 0), sub=2, e=0.04, disp=0.008)
+        lathe('earin', V((sd * 0.13, 0.0, z + 0.24)), V((sd * 0.26, 0.0, z + 0.57)), [(0, 0.09), (0.4, 0.075), (1, 0.006)], M['earin'], ysc=0.15, up=(0, -1, 0), sub=1, e=0.04)
     # purple eye patch (character's right eye = -x)
     sphere('patch', (-0.12, -0.25, z + 0.065), (0.15, 0.07, 0.15), M['purple'], sub=0, disp=0.004)
     sphere('eye_r', (-0.12, -0.315, z + 0.06), (0.05, 0.03, 0.05), M['eyey'], sub=0)
@@ -263,15 +263,15 @@ def head_fred():
     sphere('nose', (0, -0.41, z - 0.0), (0.07, 0.04, 0.05), M['black'])
     sphere('cavity', (0, -0.2, z - 0.27), (0.27, 0.19, 0.12), M['inside'], sub=0)
     lathe('jaw', (0, -0.02, z - 0.35), (0, -0.36, z - 0.45), [(0, 0.24), (0.6, 0.20), (1, 0.14)], M['belly'], xsc=1.05, ysc=0.42, seg=36, sub=2, disp=0.006)
-    teeth('tu', 0, -0.16, z - 0.19, 0.19, 0.2, 12, 0.1, math.pi - 0.1, 0.12, False, M['teeth'])
-    teeth('tl', 0, -0.14, z - 0.38, 0.16, 0.19, 10, 0.15, math.pi - 0.15, 0.09, True, M['teeth'])
+    teeth('tu', 0, -0.16, z - 0.19, 0.19, 0.2, 10, 0.1, math.pi - 0.1, 0.17, False, M['teeth'])
+    teeth('tl', 0, -0.14, z - 0.38, 0.16, 0.19, 8, 0.15, math.pi - 0.15, 0.13, True, M['teeth'])
     for sd in (-1, 1):
         eye(sd, 0.15, -0.265, z + 0.08, 0.075, M['eye'], M['eyey'], tilt=-0.3)
         sphere('ear', (sd * 0.36, 0.03, z + 0.28), (0.2, 0.11, 0.2), M['fur'], sub=0, disp=0.008)
         sphere('earin', (sd * 0.36, -0.04, z + 0.28), (0.13, 0.07, 0.13), M['earin'], sub=0)
     # tiny top hat
-    lathe('hat', (0, 0.04, z + 0.3), (0, 0.04, z + 0.58), [(0, 0.27), (0.08, 0.27), (0.1, 0.18), (1, 0.17)], M['black'], seg=40, sub=1, e=0.02, n=14)
-    lathe('hatband', (0, 0.04, z + 0.35), (0, 0.04, z + 0.44), [(0, 0.185), (1, 0.185)], M['purple'], seg=40, sub=0, e=0.3, n=5)
+    lathe('hat', (0, 0.04, z + 0.27), (0.03, 0.04, z + 0.65), [(0, 0.30), (0.08, 0.30), (0.1, 0.2), (1, 0.19)], M['black'], seg=40, sub=1, e=0.02, n=14)
+    lathe('hatband', (0.006, 0.04, z + 0.33), (0.012, 0.04, z + 0.45), [(0, 0.205), (1, 0.205)], M['purple'], seg=40, sub=0, e=0.3, n=5)
     return z
 
 # ---------------------------------------------------------------- scene
