@@ -72,26 +72,26 @@ def mat(name, col, rough=0.8, metal=0.0, grime=0.0, bump=0.0, emit=None, scale=6
         L.new(n2.outputs['Fac'], add.inputs[0]); L.new(vo2.outputs['Distance'], add.inputs[1])
         L.new(add.outputs[0], bp.inputs['Height']); L.new(bp.outputs['Normal'], bs.inputs['Normal'])
     if emit:
-        bs.inputs['Emission Color'].default_value = emit; bs.inputs['Emission Strength'].default_value = 1.3
+        bs.inputs['Emission Color'].default_value = emit; bs.inputs['Emission Strength'].default_value = 0.5
     L.new(bs.outputs[0], out.inputs[0])
     return m
 
 M = {}
 def make_mats():
-    gold = (0.55, 0.28, 0.03, 1)
-    M['fur'] = mat('fur', gold, 0.95, grime=0.8, bump=0.3, scale=2.2)
+    gold = (0.40, 0.29, 0.09, 1)
+    M['fur'] = mat('fur', gold, 1.0, grime=1.4, bump=0.3, scale=2.2)
     M['belly'] = mat('belly', (0.62, 0.44, 0.16, 1), 0.95, grime=0.9, bump=0.12, scale=2)
     M['brown'] = mat('brown', (0.22, 0.10, 0.03, 1), 0.95, grime=0.85, bump=0.3, scale=2.2)
     M['dkfur'] = mat('dkfur', (0.30, 0.14, 0.03, 1), 0.9, grime=0.9, bump=0.2, scale=5)
-    M['purple'] = mat('purple', (0.2, 0.06, 0.3, 1), 0.65, grime=0.5, bump=0.1)
+    M['purple'] = mat('purple', (0.14, 0.05, 0.22, 1), 0.65, grime=0.5, bump=0.1)
     M['black'] = mat('black', (0.012, 0.01, 0.01, 1), 0.5)
     M['inside'] = mat('inside', (0.004, 0.002, 0.002, 1), 0.9)
     M['teeth'] = mat('teeth', (0.5, 0.38, 0.17, 1), 0.4, grime=1.0, scale=12)
-    M['metal'] = mat('metal', (0.55, 0.56, 0.6, 1), 0.32, metal=1.0, grime=0.7, scale=10)
+    M['metal'] = mat('metal', (0.3, 0.3, 0.32, 1), 0.5, metal=1.0, grime=0.7, scale=10)
     M['rubber'] = mat('rubber', (0.09, 0.085, 0.085, 1), 0.55, grime=0.6, scale=6)
     M['eye'] = mat('eye', (0.55, 0.5, 0.38, 1), 0.3)
     M['eyeg'] = mat('eyeg', (0.22, 0.3, 0.1, 1), 0.4, emit=(0.3, 0.5, 0.1, 1))
-    M['eyey'] = mat('eyey', (0.7, 0.62, 0.35, 1), 0.3, emit=(0.8, 0.65, 0.3, 1))
+    M['eyey'] = mat('eyey', (0.35, 0.12, 0.01, 1), 0.3, emit=(1.0, 0.3, 0.02, 1))
     M['eyed'] = mat('eyed', (0.02, 0.015, 0.01, 1), 0.6)
     M['earin'] = mat('earin', (0.30, 0.16, 0.05, 1), 0.9, grime=0.15, bump=0.1)
 
@@ -231,7 +231,7 @@ def body(kind):
     if kind == 'foxy':
         pass
     # neck exposed endo
-    limb('neck', (0, 0, 1.95), (0, 0, 2.3), 0.11, 0.11, M['metal'], bulge=0, seg=20)
+    limb('neck', (0, 0, 1.95), (0, 0, 2.3), 0.14, 0.14, M['metal'], bulge=0, seg=20)
     for z in (2.02, 2.1, 2.18):
         lathe('neckring', (0, 0, z), (0, 0, z + 0.025), [(0, 0.09), (1, 0.09)], M['rubber'], seg=20, e=0.3, n=6)
     # shoulders / arms
@@ -244,22 +244,22 @@ def body(kind):
                      'R': ((-0.56, 0, 1.86), (-0.76, -0.03, 1.36), (-0.80, -0.16, 0.86))},
     }[kind]
     for s, (sh, el, wr) in arms.items():
-        sphere('shoulder', sh, (0.125, 0.125, 0.125), M['fur'], sub=0, disp=0.008)
+        sphere('shoulder', sh, (0.15, 0.15, 0.15), M['fur'], sub=0, disp=0.008)
         joint(V(sh) + V((0.0, 0, -0.02)), 0.0001)
         du = (V(el) - V(sh)).normalized(); dl = (V(wr) - V(el)).normalized()
-        limb('uarm', sh, V(el) - du * 0.115, 0.14, 0.115, M['fur'], seg=32, disp=0.01)
-        joint(el, 0.1)
+        limb('uarm', sh, V(el) - du * 0.08, 0.14, 0.115, M['fur'], seg=32, disp=0.01)
+        joint(el, 0.075)
         if False: lathe('ering', V(el) + du*0.05*k - du*0.0, V(el) + du*0.07*k, [(0,0.12),(1,0.12)], M['rubber'], seg=20, sub=0, e=0.3, n=4)
-        limb('larm', V(el) + dl * 0.115, wr, 0.115, 0.09, M['fur'], seg=32, disp=0.01)
+        limb('larm', V(el) + dl * 0.08, wr, 0.115, 0.09, M['fur'], seg=32, disp=0.01)
         sphere('cuff', wr, (0.11, 0.11, 0.11), M['rubber'], sub=0)
         d = V(wr) - V(el)
         hand(wr, d, spread=1.0, s=1.1)
     # legs
     for sx in (-1, 1):
         hip = (sx * 0.19 * W, 0, 1.18); kn = (sx * 0.21 * W, -0.03, 0.68); an = (sx * 0.21 * W, 0.0, 0.17)
-        limb('thigh', hip, V(kn) + V((0, 0, 0.115)), 0.17, 0.14, legc, seg=32, disp=0.01)
-        joint(kn, 0.125)
-        limb('shin', V(kn) - V((0, 0, 0.115)), an, 0.125, 0.1, legc, seg=32, disp=0.01)
+        limb('thigh', hip, V(kn) + V((0, 0, 0.08)), 0.17, 0.14, legc, seg=32, disp=0.01)
+        joint(kn, 0.09)
+        limb('shin', V(kn) - V((0, 0, 0.08)), an, 0.125, 0.1, legc, seg=32, disp=0.01)
         lathe('foot', (sx * 0.21 * W, 0.16, 0.09), (sx * 0.21 * W, -0.36, 0.085), [(0, 0.18), (0.4, 0.21), (0.8, 0.18), (1, 0.13)], M['fur'], ysc=0.62, up=(0, 0, 1), seg=36, sub=2, disp=0.008, e=0.1)
         for tx in (-0.07, 0, 0.07):
             sphere('toe', (sx * 0.21 * W + tx, -0.38, 0.085), (0.052, 0.07, 0.05), M['fur'], sub=0)
@@ -314,16 +314,16 @@ def head_fred():
     sphere('nose', (0, -0.41, z + 0.03), (0.08, 0.04, 0.055), M['black'])
     sphere('cavity', (0, -0.2, z - 0.3), (0.42, 0.2, 0.16), M['inside'], sub=0)
     lathe('jaw', (0, -0.02, z - 0.44), (0, -0.36, z - 0.5), [(0, 0.3), (0.6, 0.25), (1, 0.18)], M['fur'], xsc=1.25, ysc=0.4, seg=36, sub=2, disp=0.008)
-    teeth('tu', 0, -0.18, z - 0.2, 0.34, 0.21, 12, 0.08, math.pi - 0.08, 0.2, False, M['teeth'], 0.05)
-    teeth('tl', 0, -0.16, z - 0.42, 0.3, 0.2, 11, 0.1, math.pi - 0.1, 0.15, True, M['teeth'], 0.045)
+    teeth('tu', 0, -0.18, z - 0.2, 0.34, 0.21, 14, 0.12, math.pi - 0.12, 0.14, False, M['teeth'], 0.05)
+    teeth('tl', 0, -0.16, z - 0.42, 0.3, 0.2, 12, 0.15, math.pi - 0.15, 0.11, True, M['teeth'], 0.045)
     for sd in (-1, 1):
         sphere('sock', (sd * 0.2, -0.28, z + 0.1), (0.18, 0.07, 0.15), M['inside'], sub=0)
         eye(sd, 0.2, -0.3, z + 0.1, 0.1, M['eyey'], M['eyed'], tilt=-0.35)
         sphere('ear', (sd * 0.46, 0.03, z + 0.26), (0.16, 0.1, 0.16), M['fur'], sub=0, disp=0.01)
         sphere('earin', (sd * 0.46, -0.04, z + 0.26), (0.1, 0.06, 0.1), M['earin'], sub=0)
-    lathe('hat', (0.03, 0.04, z + 0.33), (0.18, 0.04, z + 0.82), [(0, 0.23), (0.06, 0.24), (0.1, 0.17), (0.9, 0.15), (1, 0.17)], M['black'], seg=40, sub=1, e=0.02, n=14)
+    lathe('hat', (0.03, 0.04, z + 0.33), (0.18, 0.04, z + 0.72), [(0, 0.23), (0.06, 0.24), (0.1, 0.17), (0.9, 0.15), (1, 0.17)], M['black'], seg=40, sub=1, e=0.02, n=14)
     lathe('hatbrim', (0.03, 0.04, z + 0.33), (0.036, 0.04, z + 0.355), [(0, 0.3), (1, 0.24)], M['black'], seg=48, sub=1, e=0.3, n=6)
-    lathe('hatband', (0.036, 0.04, z + 0.38), (0.06, 0.04, z + 0.5), [(0, 0.175), (1, 0.175)], M['purple'], seg=40, sub=0, e=0.3, n=5)
+    lathe('hatband', (0.036, 0.04, z + 0.38), (0.07, 0.04, z + 0.54), [(0, 0.175), (1, 0.175)], M['purple'], seg=40, sub=0, e=0.3, n=5)
     return z
 
 # ---------------------------------------------------------------- scene
@@ -347,7 +347,7 @@ def setup(res, samples, out):
     area((-2.5, -3.5, 4.8), 400, (1, 0.58, 0.28), 1.0)
     area((3.5, -4, 2.0), 3, (0.8, 0.85, 1.0), 3)
     area((-3.5, 3, 3.5), 350, (0.7, 0.6, 1.0), 2.5)
-    area((3.5, 3, 3.5), 500, (0.3, 0.7, 0.6), 2.5)
+    area((3.5, 3, 3.5), 150, (0.55, 0.62, 0.75), 2.5)
     area((0, -3, 0.4), 6, (1, 0.7, 0.4), 3)
 
 def camera(kind, view):
@@ -373,12 +373,12 @@ def main():
     before = set(bpy.data.objects)
     {'springbonnie': head_bunny, 'foxy': head_fox, 'fredbear': head_fred}[kind]()
     emp = bpy.data.objects.new('headpivot', None); bpy.context.collection.objects.link(emp)
-    emp.location = (0, 0, 1.72); hs = {'springbonnie': 0.95, 'foxy': 0.95, 'fredbear': 0.74}[kind]; emp.scale = (hs, hs, hs); bpy.context.view_layer.update()
+    emp.location = (0, 0, 1.72); hs = {'springbonnie': 0.95, 'foxy': 0.95, 'fredbear': 0.68}[kind]; emp.scale = (hs, hs, hs); bpy.context.view_layer.update()
     for o in set(bpy.data.objects) - before - {emp}:
         o.parent = emp; o.matrix_parent_inverse = emp.matrix_world.inverted()
     emp.location.z += 2.45 - (1.72 + 0.25 * hs)
     emp.rotation_euler = ({'springbonnie': 0.08, 'foxy': 0.05, 'fredbear': 0.04}[kind], 0, {'springbonnie': 0.1, 'foxy': -0.12, 'fredbear': 0.0}[kind])
-    bow(0, -0.26 if kind != 'fredbear' else -0.37, 2.0 if kind != 'fredbear' else 1.88, 1.1 if kind != 'fredbear' else 1.2)
+    bow(0, -0.26 if kind != 'fredbear' else -0.37, 2.0 if kind != 'fredbear' else 1.88, 1.1 if kind != 'fredbear' else 1.6)
     setup(res, samples, out)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, f'{kind}.blend'))
     if '--glb' in sys.argv:
