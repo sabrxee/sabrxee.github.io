@@ -172,12 +172,17 @@ def teeth(name, cx, cy, cz, rx, ry, n, a0, a1, size, up, m, w=0.022):
         tilt = V((math.cos(a) * 0.15, -math.sin(a) * 0.15, 0))
         lathe(f'{name}{i}', p, p + (d + tilt) * s, [(0, w*random.uniform(0.8,1.3)), (1, w*0.3)], m, seg=8, sub=1, e=0.2, n=6, up=(0, 1, 0), disp=0)
 
-def eye(side, cx, cy, cz, r, ring_m, iris_m, lidcol=None, tilt=0.0):
+def eye(side, cx, cy, cz, r, ring_m, iris_m, lidcol=None, tilt=0.0, nobrow=False):
     x = side * cx
-    sphere('socket', (x, cy + 0.03, cz), (r * 1.3, r * 0.8, r * 1.2), M['inside'], sub=0)
+    if not nobrow:
+        sphere('socket', (x, cy + 0.03, cz), (r * 1.3, r * 0.8, r * 1.2), M['inside'], sub=0)
     sphere('eyeball', (x, cy - 0.04, cz), (r * 0.62, r * 0.45, r * 0.62), iris_m)
     sphere('iris', (x, cy - 0.085, cz - r * 0.04), (r * 0.42, r * 0.2, r * 0.42), ring_m)
     sphere('pupil', (x, cy - 0.085, cz - r * 0.04), (r * 0.12, r * 0.08, r * 0.16), M['black'])
+    if nobrow:
+        sphere('eyeball', (x, cy - 0.06, cz), (r * 0.78, r * 0.5, r * 0.78), M['eyed'], sub=1)
+        sphere('catch', (x - side * r * 0.3, cy - 0.105, cz + r * 0.35), (r * 0.2, r * 0.08, r * 0.2), M['teeth'], sub=0)
+        return
     sphere('browr', (x, cy - 0.015, cz + r * 1.15), (r * 1.9, r * 0.85, r * 0.65), lidcol or M['fur'], rot=(0.0, 0, 0), sub=0)
     # heavy brow lid
     lathe('brow', (x - side * r * 1.35, cy - 0.01, cz + r * 0.7), (x + side * r * 1.35, cy - 0.01, cz + r * 1.5), [(0, r * .6), (0.5, r * .75), (1, r * .5)], lidcol or M['fur'], ysc=0.8, up=(0, -1, 0), sub=1, e=0.2)
@@ -223,7 +228,7 @@ def body(kind):
     if False:
         lathe('pants', (0, 0, 0.84), (0, 0, 1.12), [(0, 0.27), (0.6, 0.32), (1, 0.32)], M['brown'], xsc=W, ysc=0.82, seg=48, sub=2, disp=0.01, e=0.06)
     if False: pass
-    sphere('belly', (0, -0.235, 1.6+DZ), (0.27 * W, 0.1, 0.3), M['belly'], sub=1)
+    sphere('belly', (0, -0.235, 1.62+DZ), (0.34 * W, 0.1, 0.42) if DZ else (0.27 * W, 0.1, 0.3), M['belly'], sub=1)
     for i, z in enumerate((1.68+DZ, 1.5+DZ) if kind == 'fredbear' else (1.93, 1.83)):
         sphere('btn', (0, -0.36, z), (0.075, 0.03, 0.075) if kind == 'fredbear' else (0.026, 0.014, 0.026), M['black'], sub=0)
     def patch(name, loc, sc):
@@ -248,7 +253,7 @@ def body(kind):
                      'R': ((-0.62, 0, 1.8+DZ), (-0.78, -0.03, 1.36+DZ), (-0.8, -0.14, 0.9+DZ*0.5))},
     }[kind]
     for s, (sh, el, wr) in arms.items():
-        sphere('shoulder', sh, (0.19, 0.19, 0.19) if DZ else (0.16,0.16,0.16), M['fur'], sub=0, disp=0.008)
+        sphere('shoulder', sh, (0.16, 0.16, 0.16) if DZ else (0.16,0.16,0.16), M['fur'], sub=0, disp=0.008)
         joint(V(sh) + V((0.0, 0, -0.02)), 0.0001)
         du = (V(el) - V(sh)).normalized(); dl = (V(wr) - V(el)).normalized()
         limb('uarm', sh, V(el) - du * 0.08, 0.15, 0.125, M['fur'], seg=32, disp=0.01)
@@ -261,7 +266,7 @@ def body(kind):
     # legs
     for sx in (-1, 1):
         hip = (sx * 0.19 * W, 0, 1.18+DZ); kn = (sx * 0.21 * W, -0.03, 0.68+DZ*0.5); an = (sx * 0.21 * W, 0.0, 0.17)
-        limb('thigh', hip, V(kn) + V((0, 0, 0.08)), 0.2 if kind=='fredbear' else 0.24, 0.14 if kind=='fredbear' else 0.19, legc, seg=32, disp=0.01)
+        limb('thigh', hip, V(kn) + V((0, 0, 0.08)), 0.22 if kind=='fredbear' else 0.24, 0.17 if kind=='fredbear' else 0.19, legc, seg=32, disp=0.01)
         joint(kn, 0.09 if not DZ else 0.115)
         limb('shin', V(kn) - V((0, 0, 0.08)), an, 0.15, 0.12, legc, seg=32, disp=0.01)
         lathe('foot', (sx * 0.21 * W, 0.16, 0.09), (sx * 0.21 * W, -0.36, 0.085), [(0, 0.18), (0.4, 0.21), (0.8, 0.18), (1, 0.13)], M['fur'], ysc=0.95, up=(0, 0, 1), seg=36, sub=2, disp=0.008, e=0.1)
@@ -316,13 +321,12 @@ def head_fred():
     sphere('cheekr', (0.3, -0.18, z - 0.12), (0.15, 0.15, 0.15), M['fur'], sub=1, disp=0.01)
     lathe('muzzle', (0, -0.1, z - 0.06), (0, -0.40, z - 0.1), [(0, 0.26), (0.5, 0.27), (1, 0.22)], M['belly'], xsc=1.1, ysc=0.9, seg=40, sub=2, disp=0.006)
     sphere('nose', (0, -0.41, z + 0.03), (0.08, 0.04, 0.055), M['black'])
-    sphere('cavity', (0, -0.24, z - 0.27), (0.44, 0.13, 0.075), M['inside'], sub=0)
+    sphere('cavity', (0, -0.24, z - 0.27), (0.45, 0.16, 0.11), M['inside'], sub=0)
     sphere('jaw', (0, -0.1, z - 0.36), (0.38, 0.3, 0.14), M['fur'], seg=40, rings=24, sub=1, disp=0.008)
-    teeth('tu', 0, -0.22, z - 0.2, 0.34, 0.2, 18, 0.05, math.pi - 0.12, 0.06, False, M['teeth'], 0.03)
-    teeth('tl', 0, -0.2, z - 0.36, 0.3, 0.19, 16, 0.055, math.pi - 0.15, 0.05, True, M['teeth'], 0.03)
+    teeth('tu', 0, -0.22, z - 0.2, 0.34, 0.2, 20, 0.05, math.pi - 0.12, 0.04, False, M['teeth'], 0.03)
+    teeth('tl', 0, -0.2, z - 0.36, 0.3, 0.19, 18, 0.055, math.pi - 0.15, 0.035, True, M['teeth'], 0.03)
     for sd in (-1, 1):
-        sphere('sock', (sd * 0.2, -0.28, z + 0.1), (0.18, 0.07, 0.15), M['inside'], sub=0)
-        eye(sd, 0.2, -0.3, z + 0.1, 0.1, M['eyey'], M['eyed'], tilt=-0.35)
+        eye(sd, 0.2, -0.3, z + 0.1, 0.1, M['eyey'], M['eyed'], tilt=-0.35, nobrow=True)
         sphere('ear', (sd * 0.46, 0.03, z + 0.26), (0.16, 0.1, 0.16), M['fur'], sub=0, disp=0.01)
         sphere('earin', (sd * 0.46, -0.04, z + 0.26), (0.1, 0.06, 0.1), M['earin'], sub=0)
     lathe('hat', (0.03, 0.04, z + 0.33), (0.18, 0.04, z + 0.5), [(0, 0.17), (0.06, 0.18), (0.1, 0.13), (0.9, 0.12), (1, 0.13)], M['black'], seg=40, sub=1, e=0.02, n=14)
