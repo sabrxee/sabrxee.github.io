@@ -1,0 +1,1 @@
+Verdict: CONDITIONAL (stylized organic character head). One obvious target, strong silhouette, materials visible, hidden back inferable by bilateral symmetry. Stylized approximation accepted; fur texture is procedural noise; exact mesh fidelity not required. Scope per user: head only (body, hook, shoulders excluded).

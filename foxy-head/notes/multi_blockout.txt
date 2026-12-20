@@ -1,0 +1,5 @@
+reference area fraction: 0.2217
+collapse ratio threshold: 0.15
+  [ok] render/v_side.png area=0.2676 ratio=1.2071
+  [ok] render/v_back.png area=0.1803 ratio=0.8134
+verdict: no degenerate view

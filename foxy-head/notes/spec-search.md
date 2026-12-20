@@ -1,0 +1,2 @@
+Query 1 (of 2 max): "organic head shell lofted ellipsoid deformation" -> 2 hits.
+Decision: core.topology-intent applied as METHOD only: classify head as "organic deformed mesh" (non-uniformly scaled/vertex-displaced spheres + lofted wedge snout), not hard-surface. core.procedural.fastener-seat REJECTED (no fasteners). Discriminating check: silhouette width/height ratio vs reference at the locked 3/4 view.

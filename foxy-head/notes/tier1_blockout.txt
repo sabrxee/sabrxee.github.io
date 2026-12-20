@@ -1,0 +1,124 @@
+STATUS pass=blockout completed=0 blocked=blockout requires a browser screenshot and self-correction review before structural-pass unlocks next=diagnose_render.py
+{
+  "passed": false,
+  "checks": {
+    "silhouetteIoU": 0.2664,
+    "aspectRatioDelta": 0.2202,
+    "scaleDelta": 0.7111,
+    "bilateralSymmetryError": 0.0542,
+    "colorDelta": {
+      "checked": 24,
+      "maxDeltaE": 60.07,
+      "perComponent": [
+        {
+          "componentId": null,
+          "deltaE": 56.6
+        },
+        {
+          "componentId": null,
+          "deltaE": 56.6
+        },
+        {
+          "componentId": null,
+          "deltaE": 56.6
+        },
+        {
+          "componentId": null,
+          "deltaE": 56.6
+        },
+        {
+          "componentId": null,
+          "deltaE": 56.6
+        },
+        {
+          "componentId": null,
+          "deltaE": 60.07
+        },
+        {
+          "componentId": null,
+          "deltaE": 16.52
+        },
+        {
+          "componentId": null,
+          "deltaE": 21.55
+        },
+        {
+          "componentId": null,
+          "deltaE": 56.6
+        },
+        {
+          "componentId": null,
+          "deltaE": 56.6
+        },
+        {
+          "componentId": null,
+          "deltaE": 7.01
+        },
+        {
+          "componentId": null,
+          "deltaE": 7.01
+        },
+        {
+          "componentId": null,
+          "deltaE": 26.71
+        },
+        {
+          "componentId": null,
+          "deltaE": 9.28
+        },
+        {
+          "componentId": null,
+          "deltaE": 9.28
+        },
+        {
+          "componentId": null,
+          "deltaE": 7.01
+        },
+        {
+          "componentId": null,
+          "deltaE": 46.56
+        },
+        {
+          "componentId": null,
+          "deltaE": 44.37
+        },
+        {
+          "componentId": null,
+          "deltaE": 12.95
+        },
+        {
+          "componentId": null,
+          "deltaE": 60.07
+        },
+        {
+          "componentId": null,
+          "deltaE": 12.95
+        },
+        {
+          "componentId": null,
+          "deltaE": 56.6
+        },
+        {
+          "componentId": null,
+          "deltaE": 56.6
+        },
+        {
+          "componentId": null,
+          "deltaE": 56.6
+        }
+      ],
+      "gated": false
+    }
+  },
+  "failures": [
+    "silhouette IoU 0.266 is below threshold 0.85",
+    "aspect-ratio delta 0.220 exceeds threshold 0.05",
+    "scale delta 0.711 exceeds threshold 0.08"
+  ],
+  "maskWarnings": [
+    "render: 27.9% of foreground cells lie outside the largest connected blob and were excluded from the bounding box; if the subject really has separated parts in this projection, they are not being measured"
+  ],
+  "renderHash": "67a8b5a84f9ea8dd",
+  "passId": "blockout",
+  "mapStrippedRender": "render/v_threeq.png"
+}

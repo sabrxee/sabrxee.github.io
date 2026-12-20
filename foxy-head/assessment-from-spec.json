@@ -1,0 +1,274 @@
+{
+ "objectClass": {
+  "primaryType": "stylized animatronic fox head",
+  "primaryDomain": "object",
+  "formLanguage": [
+   "organic",
+   "bilateral",
+   "stylized"
+  ],
+  "structureKind": [
+   "shell",
+   "hinged-jaw",
+   "rod-mounted-ears"
+  ],
+  "motionPotential": [
+   "jaw-hinge",
+   "ear-tilt"
+  ],
+  "materialFamilies": [
+   "worn-fur-cloth",
+   "glossy-plastic",
+   "brushed-metal",
+   "printed-cloth"
+  ],
+  "notes": "Head only (user scope). Treated as object not humanoid: stylized prop head."
+ },
+ "complexity": {
+  "tier": "complex",
+  "scores": {
+   "silhouetteComplexity": 3,
+   "componentCount": 3,
+   "hierarchyDepth": 3,
+   "repetitionDensity": 3,
+   "materialLayerCount": 3,
+   "localDetailDensity": 3,
+   "occlusionRisk": 3,
+   "actionReadinessNeed": 2
+  },
+  "estimatedCounts": {
+   "macroComponents": 5,
+   "mesoComponents": 10,
+   "microFeatureGroups": 6,
+   "materialLayers": 5,
+   "repetitionSystems": 2
+  },
+  "reasoning": [
+   "Many distinct parts (ears, jaw, teeth rows, eye, patch, collar), repeated teeth and whisker dots, 4+ material families."
+  ]
+ },
+ "specDepthDecision": {
+  "requiredDepth": "complex",
+  "minimumComponentLevels": [
+   "macro",
+   "meso",
+   "micro"
+  ],
+  "needsRepetitionSystems": true,
+  "needsMaterialLocalOverrides": true,
+  "needsMultipleReviewViews": true,
+  "needsActionReadyHierarchy": true,
+  "rationale": "Choose simple/moderate/complex/ultra-complex from observed structure, not from a hardcoded domain."
+ },
+ "unknownsToResolveBeforeImplementation": [],
+ "detailInventory": {
+  "scanMethod": "component-zones",
+  "targetMinDetails": 10,
+  "note": "Enumerate every identity-defining small detail before authoring the spec. Each detail must map to a component.localFeatures entry or material.localOverrides entry, never prose only. Use forge/stage1_intake/build_detail_inventory.py to scan zones.",
+  "details": [
+   {
+    "id": "purple-star-eyepatch",
+    "name": "purple star eyepatch",
+    "realization": "geometry",
+    "kind": "linework",
+    "mapsTo": {
+     "ref": "purple-star-eyepatch"
+    },
+    "confidence": 0.7,
+    "description": "purple star eyepatch"
+   },
+   {
+    "id": "left-round-ear-disc",
+    "name": "left round ear disc",
+    "realization": "geometry",
+    "kind": "contour",
+    "mapsTo": {
+     "ref": "left-round-ear-disc"
+    },
+    "confidence": 0.7,
+    "description": "left round ear disc"
+   },
+   {
+    "id": "right-round-ear-disc",
+    "name": "right round ear disc",
+    "realization": "geometry",
+    "kind": "contour",
+    "mapsTo": {
+     "ref": "right-round-ear-disc"
+    },
+    "confidence": 0.7,
+    "description": "right round ear disc"
+   },
+   {
+    "id": "ear-support-rods",
+    "name": "ear support rods",
+    "realization": "geometry",
+    "kind": "fastener",
+    "mapsTo": {
+     "ref": "ear-support-rods"
+    },
+    "confidence": 0.7,
+    "description": "ear support rods"
+   },
+   {
+    "id": "amber-iris-+-black-pupil",
+    "name": "amber iris + black pupil",
+    "realization": "geometry",
+    "kind": "gloss",
+    "mapsTo": {
+     "ref": "amber-iris-+-black-pupil"
+    },
+    "confidence": 0.7,
+    "description": "amber iris + black pupil"
+   },
+   {
+    "id": "glossy-black-nose",
+    "name": "glossy black nose",
+    "realization": "geometry",
+    "kind": "gloss",
+    "mapsTo": {
+     "ref": "glossy-black-nose"
+    },
+    "confidence": 0.7,
+    "description": "glossy black nose"
+   },
+   {
+    "id": "whisker-dot-cluster-viewer-right",
+    "name": "whisker dot cluster viewer-right",
+    "realization": "geometry",
+    "kind": "decal",
+    "mapsTo": {
+     "ref": "whisker-dot-cluster-viewer-right"
+    },
+    "confidence": 0.7,
+    "description": "whisker dot cluster viewer-right"
+   },
+   {
+    "id": "whisker-dot-cluster-viewer-left",
+    "name": "whisker dot cluster viewer-left",
+    "realization": "geometry",
+    "kind": "decal",
+    "mapsTo": {
+     "ref": "whisker-dot-cluster-viewer-left"
+    },
+    "confidence": 0.7,
+    "description": "whisker dot cluster viewer-left"
+   },
+   {
+    "id": "upper-teeth-row",
+    "name": "upper teeth row",
+    "realization": "geometry",
+    "kind": "gloss",
+    "mapsTo": {
+     "ref": "upper-teeth-row"
+    },
+    "confidence": 0.7,
+    "description": "upper teeth row"
+   },
+   {
+    "id": "lower-teeth-row",
+    "name": "lower teeth row",
+    "realization": "geometry",
+    "kind": "gloss",
+    "mapsTo": {
+     "ref": "lower-teeth-row"
+    },
+    "confidence": 0.7,
+    "description": "lower teeth row"
+   },
+   {
+    "id": "mouth-endoskeleton-ribs",
+    "name": "mouth endoskeleton ribs",
+    "realization": "geometry",
+    "kind": "groove",
+    "mapsTo": {
+     "ref": "mouth-endoskeleton-ribs"
+    },
+    "confidence": 0.7,
+    "description": "mouth endoskeleton ribs"
+   },
+   {
+    "id": "cheek-flap-viewer-left",
+    "name": "cheek flap viewer-left",
+    "realization": "geometry",
+    "kind": "contour",
+    "mapsTo": {
+     "ref": "cheek-flap-viewer-left"
+    },
+    "confidence": 0.7,
+    "description": "cheek flap viewer-left"
+   },
+   {
+    "id": "cheek-flap-viewer-right",
+    "name": "cheek flap viewer-right",
+    "realization": "geometry",
+    "kind": "contour",
+    "mapsTo": {
+     "ref": "cheek-flap-viewer-right"
+    },
+    "confidence": 0.7,
+    "description": "cheek flap viewer-right"
+   },
+   {
+    "id": "collar-ring",
+    "name": "collar ring",
+    "realization": "geometry",
+    "kind": "ridge",
+    "mapsTo": {
+     "ref": "collar-ring"
+    },
+    "confidence": 0.7,
+    "description": "collar ring"
+   },
+   {
+    "id": "purple-bow-tie",
+    "name": "purple bow tie",
+    "realization": "geometry",
+    "kind": "contour",
+    "mapsTo": {
+     "ref": "purple-bow-tie"
+    },
+    "confidence": 0.7,
+    "description": "purple bow tie"
+   },
+   {
+    "id": "brow-ridge-above-visible-eye",
+    "name": "brow ridge above visible eye",
+    "realization": "geometry",
+    "kind": "ridge",
+    "mapsTo": {
+     "ref": "brow-ridge-above-visible-eye"
+    },
+    "confidence": 0.7,
+    "description": "brow ridge above visible eye"
+   }
+  ]
+ },
+ "anatomy": {
+  "applies": false,
+  "styleHeads": 0.0,
+  "proportions": {
+   "headUnit": 0.0,
+   "torso": 0.0,
+   "legs": 0.0,
+   "shoulderWidth": 0.0,
+   "hipWidth": 0.0
+  },
+  "pose": {
+   "type": "unassessed",
+   "jointAngles": {}
+  },
+  "faceLandmarks": {
+   "eyeLine": 0.0,
+   "eyeSpacing": 0.0,
+   "noseBase": 0.0,
+   "mouthLine": 0.0,
+   "hairline": 0.0
+  },
+  "features": [],
+  "confidence": 0.0,
+  "note": "Only meaningful when objectClass.primaryDomain is character or hybrid. Set applies=true and fill from forge/stage1_intake/extract_landmarks.py. See grimoire/character/reconstruction.md and grimoire/character/likeness_maximization.md."
+ },
+ "sourceImage": "reference.png",
+ "resolvedUnknowns": []
+}
