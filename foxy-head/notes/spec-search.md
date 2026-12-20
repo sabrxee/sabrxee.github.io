@@ -1,0 +1,3 @@
+Discriminating check: is any part a true revolve/axial fit, or is it organic blend needing station sections? Query 1 (of 12): "tapered ellipsoid organic head shell lathe cone teeth instancing" collection core_3d.
+Hits: core.procedural.axial-fit -> ABSTAIN (head is asymmetric/tapered, doc itself says a lathe revolve would invent symmetry; no coaxial rims measured). core.procedural.fastener-seat -> REJECT (no fasteners). core.shader-mapping-conegeometry-tapered-tips -> ESTIMATE as method only: cones for teeth/ear tips; no dimensions taken from it.
+Decision: build organic parts as scaled ellipsoids/tapered lofts, teeth as instanced cones, band as offset partial spherical shell with canvas star texture. All dimensions come from my own pixel measurements of reference.png.

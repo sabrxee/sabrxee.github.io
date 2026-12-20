@@ -1,0 +1,1 @@
+Suitability: CONDITIONAL-PASS (stylized organic). One obvious object (detached head), fills frame, strong silhouette, materials visible, hidden side inferable by bilateral symmetry, approximable with primitives (ellipsoids, cones, lathe, torus, instanced teeth). Stylization accepted; hidden back/underside/other eye are inferred. Standalone lane: no extra refs/catalogue.

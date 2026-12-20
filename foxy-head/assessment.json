@@ -1,0 +1,531 @@
+{
+ "targetName": "Stylized fox animatronic head",
+ "sourceImage": "reference.png",
+ "preSpecAssessment": {
+  "objectClass": {
+   "primaryType": "stylized animatronic fox head",
+   "primaryDomain": "object",
+   "formLanguage": [
+    "organic ellipsoid",
+    "tapered snout",
+    "pointed ears",
+    "conical teeth"
+   ],
+   "structureKind": [
+    "detached head shell",
+    "open jaw"
+   ],
+   "motionPotential": [
+    "jaw open/close",
+    "ear tilt"
+   ],
+   "materialFamilies": [
+    "olive satin plastic",
+    "glossy black nose",
+    "off-white teeth",
+    "lavender star band",
+    "dark mouth interior"
+   ],
+   "notes": "Inspected directly from reference.png."
+  },
+  "complexity": {
+   "tier": "complex",
+   "scores": {
+    "silhouetteComplexity": 3,
+    "componentCount": 4,
+    "hierarchyDepth": 3,
+    "repetitionDensity": 4,
+    "materialLayerCount": 4,
+    "localDetailDensity": 4,
+    "occlusionRisk": 3,
+    "actionReadinessNeed": 2
+   },
+   "estimatedCounts": {
+    "macroComponents": 3,
+    "mesoComponents": 8,
+    "microFeatureGroups": 5,
+    "materialLayers": 5,
+    "repetitionSystems": 2
+   },
+   "reasoning": [
+    "Organic head with ears, fins, jaw, 30 teeth, star band, eye, nose."
+   ]
+  },
+  "specDepthDecision": {
+   "requiredDepth": "complex",
+   "minimumComponentLevels": [
+    "macro",
+    "meso",
+    "micro"
+   ],
+   "needsRepetitionSystems": true,
+   "needsMaterialLocalOverrides": true,
+   "needsMultipleReviewViews": true,
+   "needsActionReadyHierarchy": true,
+   "rationale": "Choose simple/moderate/complex/ultra-complex from observed structure, not from a hardcoded domain."
+  },
+  "unknownsToResolveBeforeImplementation": [
+   "other eye (mirror)",
+   "back of head",
+   "underside",
+   "mouth throat",
+   "jaw hinge",
+   "band far end",
+   "ear backs"
+  ],
+  "detailInventory": {
+   "scanMethod": "component-zones",
+   "targetMinDetails": 10,
+   "note": "Enumerate every identity-defining small detail before authoring the spec. Each detail must map to a component.localFeatures entry or material.localOverrides entry, never prose only. Use forge/stage1_intake/build_detail_inventory.py to scan zones.",
+   "details": [
+    {
+     "id": "star-band",
+     "kind": "decal",
+     "description": "lavender band with lighter outlined stars",
+     "region": {
+      "x": 0.3,
+      "y": 0.2,
+      "width": 0.4,
+      "height": 0.2,
+      "units": "normalized"
+     },
+     "scale": "meso",
+     "affects": "material",
+     "mapsTo": {
+      "type": "material.localOverrides",
+      "ref": "band-stars"
+     },
+     "evidenceRef": "reference.png",
+     "confidence": 0.8
+    },
+    {
+     "id": "nose-gloss",
+     "kind": "gloss",
+     "description": "glossy black nose highlight",
+     "region": {
+      "x": 0.3,
+      "y": 0.5,
+      "width": 0.1,
+      "height": 0.1,
+      "units": "normalized"
+     },
+     "scale": "micro",
+     "affects": "material",
+     "mapsTo": {
+      "type": "material.localOverrides",
+      "ref": "nose-gloss"
+     },
+     "evidenceRef": "reference.png",
+     "confidence": 0.8
+    },
+    {
+     "id": "whisker-dots",
+     "kind": "bump",
+     "description": "6 whisker dots on muzzle",
+     "region": {
+      "x": 0.2,
+      "y": 0.5,
+      "width": 0.15,
+      "height": 0.1,
+      "units": "normalized"
+     },
+     "scale": "micro",
+     "affects": "geometry",
+     "mapsTo": {
+      "type": "component.localFeatures",
+      "ref": "whisker-dots"
+     },
+     "evidenceRef": "reference.png",
+     "confidence": 0.7
+    },
+    {
+     "id": "upper-teeth",
+     "kind": "spike",
+     "description": "conical upper teeth row ~14",
+     "region": {
+      "x": 0.1,
+      "y": 0.6,
+      "width": 0.5,
+      "height": 0.1,
+      "units": "normalized"
+     },
+     "scale": "meso",
+     "affects": "geometry",
+     "mapsTo": {
+      "type": "component.localFeatures",
+      "ref": "upper-teeth"
+     },
+     "evidenceRef": "reference.png",
+     "confidence": 0.8
+    },
+    {
+     "id": "lower-teeth",
+     "kind": "spike",
+     "description": "conical lower teeth row ~16",
+     "region": {
+      "x": 0.1,
+      "y": 0.7,
+      "width": 0.55,
+      "height": 0.1,
+      "units": "normalized"
+     },
+     "scale": "meso",
+     "affects": "geometry",
+     "mapsTo": {
+      "type": "component.localFeatures",
+      "ref": "lower-teeth"
+     },
+     "evidenceRef": "reference.png",
+     "confidence": 0.8
+    },
+    {
+     "id": "ear-recess",
+     "kind": "groove",
+     "description": "lighter recessed inner ear",
+     "region": {
+      "x": 0.2,
+      "y": 0.2,
+      "width": 0.3,
+      "height": 0.15,
+      "units": "normalized"
+     },
+     "scale": "meso",
+     "affects": "geometry",
+     "mapsTo": {
+      "type": "component.localFeatures",
+      "ref": "ear-inner"
+     },
+     "evidenceRef": "reference.png",
+     "confidence": 0.8
+    },
+    {
+     "id": "cheek-fin",
+     "kind": "ridge",
+     "description": "flared cheek fins",
+     "region": {
+      "x": 0.55,
+      "y": 0.5,
+      "width": 0.15,
+      "height": 0.2,
+      "units": "normalized"
+     },
+     "scale": "meso",
+     "affects": "geometry",
+     "mapsTo": {
+      "type": "component.localFeatures",
+      "ref": "cheek-fins"
+     },
+     "evidenceRef": "reference.png",
+     "confidence": 0.7
+    },
+    {
+     "id": "eye-lid",
+     "kind": "hole",
+     "description": "half-lidded eye with pupil",
+     "region": {
+      "x": 0.55,
+      "y": 0.5,
+      "width": 0.1,
+      "height": 0.1,
+      "units": "normalized"
+     },
+     "scale": "micro",
+     "affects": "geometry",
+     "mapsTo": {
+      "type": "component.localFeatures",
+      "ref": "eye"
+     },
+     "evidenceRef": "reference.png",
+     "confidence": 0.8
+    },
+    {
+     "id": "mouth-interior",
+     "kind": "stain",
+     "description": "dark mouth interior",
+     "region": {
+      "x": 0.2,
+      "y": 0.55,
+      "width": 0.4,
+      "height": 0.2,
+      "units": "normalized"
+     },
+     "scale": "meso",
+     "affects": "material",
+     "mapsTo": {
+      "type": "material.localOverrides",
+      "ref": "mouth-dark"
+     },
+     "evidenceRef": "reference.png",
+     "confidence": 0.7
+    },
+    {
+     "id": "body-shade",
+     "kind": "stain",
+     "description": "olive cranium shading lit-to-shade",
+     "region": {
+      "x": 0.3,
+      "y": 0.3,
+      "width": 0.4,
+      "height": 0.3,
+      "units": "normalized"
+     },
+     "scale": "macro",
+     "affects": "material",
+     "mapsTo": {
+      "type": "material.localOverrides",
+      "ref": "body-shade"
+     },
+     "evidenceRef": "reference.png",
+     "confidence": 0.7
+    }
+   ]
+  },
+  "anatomy": {
+   "applies": false,
+   "styleHeads": 0.0,
+   "proportions": {
+    "headUnit": 0.0,
+    "torso": 0.0,
+    "legs": 0.0,
+    "shoulderWidth": 0.0,
+    "hipWidth": 0.0
+   },
+   "pose": {
+    "type": "unassessed",
+    "jointAngles": {}
+   },
+   "faceLandmarks": {
+    "eyeLine": 0.0,
+    "eyeSpacing": 0.0,
+    "noseBase": 0.0,
+    "mouthLine": 0.0,
+    "hairline": 0.0
+   },
+   "features": [],
+   "confidence": 0.0,
+   "note": "Only meaningful when objectClass.primaryDomain is character or hybrid. Set applies=true and fill from forge/stage1_intake/extract_landmarks.py. See grimoire/character/reconstruction.md and grimoire/character/likeness_maximization.md."
+  },
+  "sourceImage": "reference.png"
+ },
+ "qualityContract": {
+  "qualityBar": "complex",
+  "definitionOfDone": [
+   "The rendered model matches the reference silhouette, primary proportions, visible component hierarchy, material response, and most recognizable local features for the selected fidelity tier."
+  ],
+  "minimumSpecDepth": {
+   "macroComponents": 3,
+   "mesoComponents": 8,
+   "microFeatureGroups": 5,
+   "materialLayers": 3,
+   "repetitionSystems": 1,
+   "reviewViewpoints": 4
+  },
+  "featureGroups": [
+   {
+    "id": "overall-silhouette",
+    "name": "Overall silhouette and proportions",
+    "required": true,
+    "qualityCriteria": [
+     "Bounding shape, dominant curves, negative spaces, and scale relationships are explicitly described."
+    ],
+    "evidenceRefs": [
+     "full-object"
+    ],
+    "failureModes": [
+     "model reads as a generic placeholder instead of the reference object",
+     "major proportions are guessed without evidence"
+    ]
+   },
+   {
+    "id": "primary-structure",
+    "name": "Primary structure and hierarchy",
+    "required": true,
+    "qualityCriteria": [
+     "Major parts, joints, seams, contact points, and parent-child relationships are named before code generation."
+    ],
+    "evidenceRefs": [
+     "full-object"
+    ],
+    "failureModes": [
+     "large visible parts are merged into one mesh",
+     "component hierarchy is too shallow for the observed complexity"
+    ]
+   },
+   {
+    "id": "attachment-joint-correctness",
+    "name": "Attachment and joint correctness",
+    "required": true,
+    "qualityCriteria": [
+     "Every visible child appendage, branch, limb, handle, connector, tube, cable, horn, wing, leg, or hinged part has an attachment contract with parent socket, localStart/localEnd, contact type, embed/overlap, and gap tolerance."
+    ],
+    "evidenceRefs": [
+     "full-object"
+    ],
+    "failureModes": [
+     "child part root floats away from the parent",
+     "branch/limb/tube is centered in space instead of pivoting from its root",
+     "parent-child transform mixes world and local coordinates"
+    ]
+   },
+   {
+    "id": "surface-material-response",
+    "name": "Surface material response",
+    "required": true,
+    "qualityCriteria": [
+     "Albedo zones, roughness, normal/bump/displacement intent, cavity dirt, edge wear, and local overrides are specified where visible.",
+     "Important materials define independent albedo, roughness, height/normal, and AO responses instead of reusing one texture for unrelated PBR channels.",
+     "Surface response is decomposed into macro, meso, and micro frequency bands with scale and amplitude tied to object scale."
+    ],
+    "evidenceRefs": [
+     "full-object"
+    ],
+    "failureModes": [
+     "surface looks like flat plastic",
+     "local material variation is missing or not tied to image evidence"
+    ]
+   },
+   {
+    "id": "reference-lookdev",
+    "name": "Reference color, material, and lighting response",
+    "required": true,
+    "qualityCriteria": [
+     "Material-pass names the reference-derived albedo palette, roughness variation, tactile normal/bump/displacement response, and local masks.",
+     "When a source image is available, run reference PBR extraction and require confidence >= 0.7 before treating maps as implementation-ready.",
+     "Lighting-pass names key/fill/rim or environment light, exposure, tone mapping, background, and contact shadow behavior.",
+     "Neutral, grazing-angle, and reference-matched renders prove that surface relief survives relighting and is not painted into albedo."
+    ],
+    "evidenceRefs": [
+     "full-object"
+    ],
+    "failureModes": [
+     "model has acceptable shape but reads as flat shaded or plastic",
+     "colors are a generic average instead of reference-observed local color zones",
+     "lighting is evenly ambient and cannot reproduce the source value range"
+    ]
+   }
+  ],
+  "visualDeltaChecks": [
+   "silhouette and negative-space delta",
+   "component hierarchy depth delta",
+   "repetition density and distribution delta",
+   "material albedo/roughness/normal response delta",
+   "local feature placement and scale delta"
+  ],
+  "antiShallowSpecRules": [
+   "Do not proceed to code if qualityContract.qualityBar is unassessed.",
+   "Do not proceed to code if the spec only contains a root component for a moderate or complex object.",
+   "Do not proceed to code if required featureGroups are not represented by componentTree, materials, or repetitionSystems.",
+   "Do not proceed to code if visible local features are described only in prose and not attached to components/materials/evidenceRefs.",
+   "Do not proceed past structural-pass if attached child parts lack attachment.parentSocket, localStart, localEnd, embedDepth/overlap, and gapTolerance.",
+   "Do not pass material look-dev when albedo is reused as roughness, height, normal, or AO.",
+   "Do not pass material look-dev without macro, meso, and micro surface frequency bands for close-up materials.",
+   "Do not pass reference-fidelity material look-dev from a source image without usable referencePbr maps or an explicit documented limitation.",
+   "Do not patch a spec with extracted PBR maps when extraction confidence is below the target threshold unless the user explicitly accepts lower fidelity.",
+   "Do not place adjacent separate-geometry parts below 0.02 world-unit seam overlap (source: grimoire/build/geometry_patterns.md).",
+   "Do not satisfy raised or recessed relief, fasteners, or grip structure with a map alone when the feature affects form; use geometry or displacement (source: grimoire/build/geometry_patterns.md)."
+  ]
+ },
+ "authoringInstruction": "Fill observed object class, complexity reasoning, featureGroups, visualDeltaChecks, and unknowns before generating or implementing ObjectSculptSpec.",
+ "localSpecSearch": {
+  "collection": "core_3d",
+  "query": "Stylized fox animatronic head organic head ellipsoid ears cone teeth star pattern canvas texture band",
+  "index": {
+   "status": "hit",
+   "reason": "current",
+   "fingerprint": "53d8d61faf97fb7ed231cd55ab6b314f1e5db8bc39e84c0e8cb68810caadfb3e"
+  },
+  "matches": [
+   {
+    "record_id": "core.procedural.fastener-seat",
+    "file_path": "grimoire/build/mechanical_fits.md",
+    "heading": "Fastener seat registration",
+    "key_path": null,
+    "score": 5.721946791462,
+    "snippets": [
+     "Use when a screw head, bolt or retaining ring sits high, crooked or off-centre in its seat. On the exported world geometry compare the fastener and bore axes, radial offset and axial seat, and place both against an independent host datum such as ..."
+    ],
+    "source_refs": [
+     {
+      "path": "grimoire/build/mechanical_fits.md",
+      "heading": "Fastener seat registration",
+      "key_path": null
+     },
+     {
+      "path": "grimoire/readiness/joint_attachment.md",
+      "heading": "Attachment Contract",
+      "key_path": null
+     },
+     {
+      "path": "grimoire/intake/detail_inventory.md",
+      "heading": null,
+      "key_path": null
+     }
+    ],
+    "evidence_refs": [
+     {
+      "kind": "source",
+      "ref": "grimoire/build/mechanical_fits.md",
+      "note": "Method section this card summarises."
+     },
+     {
+      "kind": "tool",
+      "ref": "runtime/scripts/export_mesh_geometry.mjs",
+      "note": "Executable entry point or measuring aid named by the section."
+     }
+    ]
+   },
+   {
+    "record_id": "core.topology-intent",
+    "file_path": "grimoire/glossary/3d_vocabulary.md",
+    "heading": "Geometry And Topology",
+    "key_path": null,
+    "score": 5.419667975866,
+    "snippets": [
+     "Topology intent classifies a surface as hard-surface blockout, subdivision-ready, low-poly prop, organic deformed mesh, or alpha-card cluster."
+    ],
+    "source_refs": [
+     {
+      "path": "grimoire/glossary/3d_vocabulary.md",
+      "heading": "Geometry And Topology",
+      "key_path": null
+     }
+    ],
+    "evidence_refs": [
+     {
+      "kind": "source",
+      "ref": "grimoire/glossary/3d_vocabulary.md"
+     },
+     {
+      "kind": "notebooklm-research",
+      "ref": "notebooklm:4b03c2f9-8393-411f-b5b4-039ab9532843",
+      "note": "Validated generic schema vocabulary; numeric claims remain backed by local source_refs."
+     }
+    ]
+   },
+   {
+    "record_id": "core.pbr-hand-painted-vs-pbr-texture",
+    "file_path": "docs/raw/img2threejs-skill-dataset.json",
+    "heading": null,
+    "key_path": "categories.material_pbr[12]",
+    "score": 3.783084048508,
+    "snippets": [
+     "Distinguishes textures with lighting baked directly into color (static, stylized) from textures that respond dynamically to scene lighting via separate PBR channels. Ph\u00e2n bi\u1ec7t k\u1ebft c\u1ea5u c\u00f3 \u00e1nh s\u00e1ng \u0111\u01b0\u1ee3c n\u01b0\u1edbng tr\u1ef1c ti\u1ebfp v\u00e0o m\u00e0u (t\u0129nh, c\u00e1ch \u0111i\u1ec7u) ..."
+    ],
+    "source_refs": [
+     {
+      "path": "docs/raw/img2threejs-skill-dataset.json",
+      "heading": null,
+      "key_path": "categories.material_pbr[12]"
+     }
+    ],
+    "evidence_refs": [
+     {
+      "kind": "source",
+      "ref": "docs/raw/img2threejs-skill-dataset.json",
+      "note": "img2threejs NotebookLM research distillation"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,14 @@
+{
+  "admitted": true,
+  "reasons": [],
+  "provenance": {
+    "viewpoint": "reference",
+    "sourcePath": "/home/user/sabrxee.github.io/foxy-head/reference.png",
+    "width": 736,
+    "height": 1000,
+    "foregroundCoverage": 0.2625,
+    "largestComponentFraction": 1.0,
+    "pHash": 13237102619933715497,
+    "duplicateOfHash": null
+  }
+}

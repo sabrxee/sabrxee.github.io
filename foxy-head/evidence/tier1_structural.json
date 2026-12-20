@@ -1,0 +1,176 @@
+{
+  "passed": true,
+  "checks": {
+    "silhouetteIoU": 0.8569,
+    "aspectRatioDelta": 0.0366,
+    "scaleDelta": 0.0051,
+    "bilateralSymmetryError": 0.1375,
+    "colorDelta": {
+      "checked": 39,
+      "maxDeltaE": 46.54,
+      "perComponent": [
+        {
+          "componentId": null,
+          "deltaE": 42.54
+        },
+        {
+          "componentId": null,
+          "deltaE": 42.54
+        },
+        {
+          "componentId": null,
+          "deltaE": 43.4
+        },
+        {
+          "componentId": null,
+          "deltaE": 42.54
+        },
+        {
+          "componentId": null,
+          "deltaE": 11.97
+        },
+        {
+          "componentId": null,
+          "deltaE": 19.04
+        },
+        {
+          "componentId": null,
+          "deltaE": 33.0
+        },
+        {
+          "componentId": null,
+          "deltaE": 42.8
+        },
+        {
+          "componentId": null,
+          "deltaE": 43.05
+        },
+        {
+          "componentId": null,
+          "deltaE": 19.12
+        },
+        {
+          "componentId": null,
+          "deltaE": 6.13
+        },
+        {
+          "componentId": null,
+          "deltaE": 46.54
+        },
+        {
+          "componentId": null,
+          "deltaE": 33.0
+        },
+        {
+          "componentId": null,
+          "deltaE": 42.8
+        },
+        {
+          "componentId": null,
+          "deltaE": 43.05
+        },
+        {
+          "componentId": null,
+          "deltaE": 19.12
+        },
+        {
+          "componentId": null,
+          "deltaE": 6.13
+        },
+        {
+          "componentId": null,
+          "deltaE": 46.54
+        },
+        {
+          "componentId": null,
+          "deltaE": 43.03
+        },
+        {
+          "componentId": null,
+          "deltaE": 3.75
+        },
+        {
+          "componentId": null,
+          "deltaE": 3.75
+        },
+        {
+          "componentId": null,
+          "deltaE": 3.75
+        },
+        {
+          "componentId": null,
+          "deltaE": 3.75
+        },
+        {
+          "componentId": null,
+          "deltaE": 3.75
+        },
+        {
+          "componentId": null,
+          "deltaE": 3.75
+        },
+        {
+          "componentId": null,
+          "deltaE": 3.75
+        },
+        {
+          "componentId": null,
+          "deltaE": 3.75
+        },
+        {
+          "componentId": null,
+          "deltaE": 3.75
+        },
+        {
+          "componentId": null,
+          "deltaE": 3.75
+        },
+        {
+          "componentId": null,
+          "deltaE": 3.75
+        },
+        {
+          "componentId": null,
+          "deltaE": 3.75
+        },
+        {
+          "componentId": null,
+          "deltaE": 3.75
+        },
+        {
+          "componentId": null,
+          "deltaE": 3.75
+        },
+        {
+          "componentId": null,
+          "deltaE": 3.75
+        },
+        {
+          "componentId": null,
+          "deltaE": 3.75
+        },
+        {
+          "componentId": null,
+          "deltaE": 3.75
+        },
+        {
+          "componentId": null,
+          "deltaE": 3.75
+        },
+        {
+          "componentId": null,
+          "deltaE": 3.75
+        },
+        {
+          "componentId": null,
+          "deltaE": 3.75
+        }
+      ],
+      "gated": false
+    }
+  },
+  "failures": [],
+  "maskWarnings": [],
+  "renderHash": "6db3e81e1ebb1e98",
+  "passId": "structural-pass"
+}

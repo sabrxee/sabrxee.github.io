@@ -1,0 +1,85 @@
+{
+  "ok": true,
+  "verdict": "pass",
+  "confidence": 0.86,
+  "estimatedFidelity": 0.86,
+  "targetThreshold": 0.7,
+  "materialId": "base",
+  "sourceImage": "/home/user/sabrxee.github.io/foxy-head/reference.png",
+  "outDir": "/home/user/sabrxee.github.io/foxy-head/evidence/pbr",
+  "palette": [
+    "#959041",
+    "#A7A14E",
+    "#767334",
+    "#B9A2CC",
+    "#323031"
+  ],
+  "maps": {
+    "albedo": {
+      "path": "/home/user/sabrxee.github.io/foxy-head/evidence/pbr/base_albedo.png",
+      "url": "base_albedo.png",
+      "channel": "albedo",
+      "source": "reference-pixel-extraction"
+    },
+    "roughness": {
+      "path": "/home/user/sabrxee.github.io/foxy-head/evidence/pbr/base_roughness.png",
+      "url": "base_roughness.png",
+      "channel": "roughness",
+      "source": "reference-pixel-extraction"
+    },
+    "height": {
+      "path": "/home/user/sabrxee.github.io/foxy-head/evidence/pbr/base_height.png",
+      "url": "base_height.png",
+      "channel": "height",
+      "source": "reference-pixel-extraction"
+    },
+    "normal": {
+      "path": "/home/user/sabrxee.github.io/foxy-head/evidence/pbr/base_normal.png",
+      "url": "base_normal.png",
+      "channel": "normal",
+      "source": "reference-pixel-extraction"
+    },
+    "ao": {
+      "path": "/home/user/sabrxee.github.io/foxy-head/evidence/pbr/base_ao.png",
+      "url": "base_ao.png",
+      "channel": "ao",
+      "source": "reference-pixel-extraction"
+    }
+  },
+  "diagnostics": {
+    "sourceWidth": 736,
+    "sourceHeight": 1000,
+    "mapSize": 1024,
+    "cropBBoxPixels": {
+      "x": 42,
+      "y": 199,
+      "width": 652,
+      "height": 602
+    },
+    "mask": {
+      "backgroundColor": "#FFFFFF",
+      "backgroundNoise": 0.0,
+      "transparentPixelFraction": 0.0,
+      "foregroundCoverage": 0.2625
+    },
+    "mapStats": {
+      "valueRange": 0.5764,
+      "heightP90Gradient": 0.03614,
+      "roughnessBase": 0.681,
+      "roughnessVariation": 0.053,
+      "normalStrength": 0.199,
+      "blurRadius": 21
+    },
+    "palette": [
+      "#959041",
+      "#A7A14E",
+      "#767334",
+      "#B9A2CC",
+      "#323031"
+    ]
+  },
+  "warnings": [
+    "single-image inverse rendering cannot prove true physical PBR; confidence is capped"
+  ],
+  "limitation": "single-image PBR extraction is an estimate; 70%+ extraction confidence still needs render screenshot review"
+}

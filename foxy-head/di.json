@@ -1,0 +1,209 @@
+{
+ "detailInventory": {
+  "scanMethod": "component-zones",
+  "targetMinDetails": 10,
+  "note": "Enumerate every identity-defining small detail before authoring the spec. Each detail must map to a component.localFeatures entry or material.localOverrides entry, never prose only. Use forge/stage1_intake/build_detail_inventory.py to scan zones.",
+  "details": [
+   {
+    "id": "star-band",
+    "kind": "decal",
+    "description": "lavender band with lighter outlined stars",
+    "region": {
+     "x": 0.3,
+     "y": 0.2,
+     "width": 0.4,
+     "height": 0.2,
+     "units": "normalized"
+    },
+    "scale": "meso",
+    "affects": "material",
+    "mapsTo": {
+     "type": "material.localOverrides",
+     "ref": "band-stars"
+    },
+    "evidenceRef": "reference.png",
+    "confidence": 0.8
+   },
+   {
+    "id": "nose-gloss",
+    "kind": "gloss",
+    "description": "glossy black nose highlight",
+    "region": {
+     "x": 0.3,
+     "y": 0.5,
+     "width": 0.1,
+     "height": 0.1,
+     "units": "normalized"
+    },
+    "scale": "micro",
+    "affects": "material",
+    "mapsTo": {
+     "type": "material.localOverrides",
+     "ref": "nose-gloss"
+    },
+    "evidenceRef": "reference.png",
+    "confidence": 0.8
+   },
+   {
+    "id": "whisker-dots",
+    "kind": "bump",
+    "description": "6 whisker dots on muzzle",
+    "region": {
+     "x": 0.2,
+     "y": 0.5,
+     "width": 0.15,
+     "height": 0.1,
+     "units": "normalized"
+    },
+    "scale": "micro",
+    "affects": "geometry",
+    "mapsTo": {
+     "type": "component.localFeatures",
+     "ref": "whisker-dots"
+    },
+    "evidenceRef": "reference.png",
+    "confidence": 0.7
+   },
+   {
+    "id": "upper-teeth",
+    "kind": "spike",
+    "description": "conical upper teeth row ~14",
+    "region": {
+     "x": 0.1,
+     "y": 0.6,
+     "width": 0.5,
+     "height": 0.1,
+     "units": "normalized"
+    },
+    "scale": "meso",
+    "affects": "geometry",
+    "mapsTo": {
+     "type": "component.localFeatures",
+     "ref": "upper-teeth"
+    },
+    "evidenceRef": "reference.png",
+    "confidence": 0.8
+   },
+   {
+    "id": "lower-teeth",
+    "kind": "spike",
+    "description": "conical lower teeth row ~16",
+    "region": {
+     "x": 0.1,
+     "y": 0.7,
+     "width": 0.55,
+     "height": 0.1,
+     "units": "normalized"
+    },
+    "scale": "meso",
+    "affects": "geometry",
+    "mapsTo": {
+     "type": "component.localFeatures",
+     "ref": "lower-teeth"
+    },
+    "evidenceRef": "reference.png",
+    "confidence": 0.8
+   },
+   {
+    "id": "ear-recess",
+    "kind": "groove",
+    "description": "lighter recessed inner ear",
+    "region": {
+     "x": 0.2,
+     "y": 0.2,
+     "width": 0.3,
+     "height": 0.15,
+     "units": "normalized"
+    },
+    "scale": "meso",
+    "affects": "geometry",
+    "mapsTo": {
+     "type": "component.localFeatures",
+     "ref": "ear-inner"
+    },
+    "evidenceRef": "reference.png",
+    "confidence": 0.8
+   },
+   {
+    "id": "cheek-fin",
+    "kind": "ridge",
+    "description": "flared cheek fins",
+    "region": {
+     "x": 0.55,
+     "y": 0.5,
+     "width": 0.15,
+     "height": 0.2,
+     "units": "normalized"
+    },
+    "scale": "meso",
+    "affects": "geometry",
+    "mapsTo": {
+     "type": "component.localFeatures",
+     "ref": "cheek-fins"
+    },
+    "evidenceRef": "reference.png",
+    "confidence": 0.7
+   },
+   {
+    "id": "eye-lid",
+    "kind": "hole",
+    "description": "half-lidded eye with pupil",
+    "region": {
+     "x": 0.55,
+     "y": 0.5,
+     "width": 0.1,
+     "height": 0.1,
+     "units": "normalized"
+    },
+    "scale": "micro",
+    "affects": "geometry",
+    "mapsTo": {
+     "type": "component.localFeatures",
+     "ref": "eye"
+    },
+    "evidenceRef": "reference.png",
+    "confidence": 0.8
+   },
+   {
+    "id": "mouth-interior",
+    "kind": "stain",
+    "description": "dark mouth interior",
+    "region": {
+     "x": 0.2,
+     "y": 0.55,
+     "width": 0.4,
+     "height": 0.2,
+     "units": "normalized"
+    },
+    "scale": "meso",
+    "affects": "material",
+    "mapsTo": {
+     "type": "material.localOverrides",
+     "ref": "mouth-dark"
+    },
+    "evidenceRef": "reference.png",
+    "confidence": 0.7
+   },
+   {
+    "id": "body-shade",
+    "kind": "stain",
+    "description": "olive cranium shading lit-to-shade",
+    "region": {
+     "x": 0.3,
+     "y": 0.3,
+     "width": 0.4,
+     "height": 0.3,
+     "units": "normalized"
+    },
+    "scale": "macro",
+    "affects": "material",
+    "mapsTo": {
+     "type": "material.localOverrides",
+     "ref": "body-shade"
+    },
+    "evidenceRef": "reference.png",
+    "confidence": 0.7
+   }
+  ]
+ }
+}

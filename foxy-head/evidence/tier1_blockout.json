@@ -1,0 +1,113 @@
+{
+  "passed": true,
+  "checks": {
+    "silhouetteIoU": 0.8671,
+    "aspectRatioDelta": 0.0366,
+    "scaleDelta": 0.0051,
+    "bilateralSymmetryError": 0.1351,
+    "colorDelta": {
+      "checked": 23,
+      "maxDeltaE": 46.48,
+      "perComponent": [
+        {
+          "componentId": null,
+          "deltaE": 42.53
+        },
+        {
+          "componentId": null,
+          "deltaE": 42.53
+        },
+        {
+          "componentId": null,
+          "deltaE": 43.43
+        },
+        {
+          "componentId": null,
+          "deltaE": 42.53
+        },
+        {
+          "componentId": null,
+          "deltaE": 10.13
+        },
+        {
+          "componentId": null,
+          "deltaE": 17.14
+        },
+        {
+          "componentId": null,
+          "deltaE": 32.98
+        },
+        {
+          "componentId": null,
+          "deltaE": 42.77
+        },
+        {
+          "componentId": null,
+          "deltaE": 43.04
+        },
+        {
+          "componentId": null,
+          "deltaE": 18.84
+        },
+        {
+          "componentId": null,
+          "deltaE": 5.42
+        },
+        {
+          "componentId": null,
+          "deltaE": 46.48
+        },
+        {
+          "componentId": null,
+          "deltaE": 32.98
+        },
+        {
+          "componentId": null,
+          "deltaE": 42.77
+        },
+        {
+          "componentId": null,
+          "deltaE": 43.04
+        },
+        {
+          "componentId": null,
+          "deltaE": 18.84
+        },
+        {
+          "componentId": null,
+          "deltaE": 5.42
+        },
+        {
+          "componentId": null,
+          "deltaE": 46.48
+        },
+        {
+          "componentId": null,
+          "deltaE": 43.04
+        },
+        {
+          "componentId": null,
+          "deltaE": 3.97
+        },
+        {
+          "componentId": null,
+          "deltaE": 3.97
+        },
+        {
+          "componentId": null,
+          "deltaE": 3.97
+        },
+        {
+          "componentId": null,
+          "deltaE": 3.97
+        }
+      ],
+      "gated": false
+    }
+  },
+  "failures": [],
+  "maskWarnings": [],
+  "renderHash": "5650f3fe5c999081",
+  "passId": "blockout",
+  "mapStrippedRender": "renders/ref3q_nomaps.png"
+}

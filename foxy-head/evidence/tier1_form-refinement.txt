@@ -1,0 +1,177 @@
+STATUS pass=form-refinement completed=2 blocked=none next=diagnose_render.py
+{
+  "passed": true,
+  "checks": {
+    "silhouetteIoU": 0.8606,
+    "aspectRatioDelta": 0.026,
+    "scaleDelta": 0.0051,
+    "bilateralSymmetryError": 0.1248,
+    "colorDelta": {
+      "checked": 39,
+      "maxDeltaE": 39.93,
+      "perComponent": [
+        {
+          "componentId": null,
+          "deltaE": 10.99
+        },
+        {
+          "componentId": null,
+          "deltaE": 10.99
+        },
+        {
+          "componentId": null,
+          "deltaE": 12.2
+        },
+        {
+          "componentId": null,
+          "deltaE": 10.99
+        },
+        {
+          "componentId": null,
+          "deltaE": 29.64
+        },
+        {
+          "componentId": null,
+          "deltaE": 34.76
+        },
+        {
+          "componentId": null,
+          "deltaE": 4.88
+        },
+        {
+          "componentId": null,
+          "deltaE": 8.97
+        },
+        {
+          "componentId": null,
+          "deltaE": 11.5
+        },
+        {
+          "componentId": null,
+          "deltaE": 17.3
+        },
+        {
+          "componentId": null,
+          "deltaE": 18.7
+        },
+        {
+          "componentId": null,
+          "deltaE": 12.49
+        },
+        {
+          "componentId": null,
+          "deltaE": 4.88
+        },
+        {
+          "componentId": null,
+          "deltaE": 8.97
+        },
+        {
+          "componentId": null,
+          "deltaE": 11.5
+        },
+        {
+          "componentId": null,
+          "deltaE": 17.3
+        },
+        {
+          "componentId": null,
+          "deltaE": 18.7
+        },
+        {
+          "componentId": null,
+          "deltaE": 12.49
+        },
+        {
+          "componentId": null,
+          "deltaE": 39.93
+        },
+        {
+          "componentId": null,
+          "deltaE": 19.2
+        },
+        {
+          "componentId": null,
+          "deltaE": 19.2
+        },
+        {
+          "componentId": null,
+          "deltaE": 19.2
+        },
+        {
+          "componentId": null,
+          "deltaE": 19.2
+        },
+        {
+          "componentId": null,
+          "deltaE": 19.2
+        },
+        {
+          "componentId": null,
+          "deltaE": 19.2
+        },
+        {
+          "componentId": null,
+          "deltaE": 19.2
+        },
+        {
+          "componentId": null,
+          "deltaE": 19.2
+        },
+        {
+          "componentId": null,
+          "deltaE": 19.2
+        },
+        {
+          "componentId": null,
+          "deltaE": 19.2
+        },
+        {
+          "componentId": null,
+          "deltaE": 19.2
+        },
+        {
+          "componentId": null,
+          "deltaE": 19.2
+        },
+        {
+          "componentId": null,
+          "deltaE": 19.2
+        },
+        {
+          "componentId": null,
+          "deltaE": 19.2
+        },
+        {
+          "componentId": null,
+          "deltaE": 19.2
+        },
+        {
+          "componentId": null,
+          "deltaE": 19.2
+        },
+        {
+          "componentId": null,
+          "deltaE": 19.2
+        },
+        {
+          "componentId": null,
+          "deltaE": 19.2
+        },
+        {
+          "componentId": null,
+          "deltaE": 19.2
+        },
+        {
+          "componentId": null,
+          "deltaE": 19.2
+        }
+      ],
+      "gated": false
+    }
+  },
+  "failures": [],
+  "maskWarnings": [],
+  "renderHash": "d2f009a30a4d12d1",
+  "passId": "form-refinement"
+}

@@ -1,0 +1,20 @@
+{
+  "referenceAreaFraction": 0.27003260869565215,
+  "angles": [
+    {
+      "path": "renders/front.png",
+      "areaFraction": 0.24039266304347826,
+      "ratio": 0.890235680070845,
+      "degenerate": false
+    },
+    {
+      "path": "renders/top.png",
+      "areaFraction": 0.2571929347826087,
+      "ratio": 0.9524513947590871,
+      "degenerate": false
+    }
+  ],
+  "degenerate": false,
+  "collapseRatio": 0.15,
+  "note": "deterministic; zero token; a flat-plane-faking-a-volume collapses in silhouette area when orbited"
+}
