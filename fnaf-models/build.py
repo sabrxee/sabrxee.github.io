@@ -78,7 +78,7 @@ def mat(name, col, rough=0.8, metal=0.0, grime=0.0, bump=0.0, emit=None, scale=6
 
 M = {}
 def make_mats():
-    gold = (0.72, 0.40, 0.05, 1)
+    gold = (0.68, 0.34, 0.025, 1)
     M['fur'] = mat('fur', gold, 0.95, grime=0.8, bump=0.3, scale=2.2)
     M['belly'] = mat('belly', (0.62, 0.44, 0.16, 1), 0.95, grime=0.9, bump=0.12, scale=2)
     M['brown'] = mat('brown', (0.22, 0.10, 0.03, 1), 0.95, grime=0.85, bump=0.3, scale=2.2)
@@ -86,12 +86,12 @@ def make_mats():
     M['purple'] = mat('purple', (0.30, 0.06, 0.45, 1), 0.6, grime=0.5, bump=0.1)
     M['black'] = mat('black', (0.012, 0.01, 0.01, 1), 0.5)
     M['inside'] = mat('inside', (0.004, 0.002, 0.002, 1), 0.9)
-    M['teeth'] = mat('teeth', (0.55, 0.46, 0.28, 1), 0.35, grime=1.0, scale=12)
+    M['teeth'] = mat('teeth', (0.62, 0.5, 0.26, 1), 0.4, grime=1.0, scale=12)
     M['metal'] = mat('metal', (0.55, 0.56, 0.6, 1), 0.32, metal=1.0, grime=0.7, scale=10)
     M['rubber'] = mat('rubber', (0.09, 0.085, 0.085, 1), 0.55, grime=0.6, scale=6)
     M['eye'] = mat('eye', (0.55, 0.5, 0.38, 1), 0.3)
     M['eyeg'] = mat('eyeg', (0.22, 0.3, 0.1, 1), 0.4, emit=(0.3, 0.5, 0.1, 1))
-    M['eyey'] = mat('eyey', (0.45, 0.3, 0.06, 1), 0.4, emit=(0.6, 0.35, 0.05, 1))
+    M['eyey'] = mat('eyey', (0.9, 0.8, 0.5, 1), 0.3, emit=(1.0, 0.85, 0.45, 1))
     M['eyed'] = mat('eyed', (0.02, 0.015, 0.01, 1), 0.6)
     M['earin'] = mat('earin', (0.30, 0.16, 0.05, 1), 0.9, grime=0.15, bump=0.1)
 
@@ -175,7 +175,7 @@ def eye(side, cx, cy, cz, r, ring_m, iris_m, lidcol=None, tilt=0.0):
     x = side * cx
     sphere('socket', (x, cy + 0.03, cz), (r * 1.3, r * 0.8, r * 1.2), M['inside'], sub=0)
     sphere('eyeball', (x, cy - 0.04, cz), (r * 0.62, r * 0.45, r * 0.62), iris_m)
-    sphere('iris', (x, cy - 0.07, cz - r * 0.04), (r * 0.3, r * 0.15, r * 0.3), ring_m)
+    sphere('iris', (x, cy - 0.085, cz - r * 0.04), (r * 0.42, r * 0.2, r * 0.42), ring_m)
     sphere('pupil', (x, cy - 0.085, cz - r * 0.04), (r * 0.12, r * 0.08, r * 0.16), M['black'])
     sphere('browr', (x, cy - 0.015, cz + r * 1.15), (r * 1.5, r * 0.75, r * 0.5), lidcol or M['fur'], rot=(0.0, 0, 0), sub=0)
     # heavy brow lid
@@ -211,7 +211,7 @@ def body(kind):
     lower = M['brown'] if kind == 'foxy' else M['fur']
     legc = M['brown'] if kind == 'foxy' else M['fur']
     # torso
-    ct = [(0, 0.15), (0.2, 0.26), (0.55, 0.42), (0.85, 0.47), (1, 0.28)]
+    ct = [(0, 0.15), (0.2, 0.3), (0.5, 0.47), (0.8, 0.46), (1, 0.28)]
     lathe('torso', (0, 0, 1.25), (0, 0, 2.0), ct, M['fur'], xsc=W, ysc=0.80, seg=48, n=24, sub=2, disp=0.012, e=0.1)
     lathe('waist', (0, 0, 1.2), (0, 0, 1.28), [(0, 0.1), (1, 0.1)], M['rubber'], xsc=W, ysc=0.8, seg=40, e=0.1, n=6)
     lathe('pelvis', (0, 0, 0.98), (0, 0, 1.28), [(0, 0.17), (0.5, 0.22), (1, 0.22)], lower, xsc=W*1.0, ysc=0.82, seg=40, sub=2, disp=0.01, e=0.12)
@@ -314,8 +314,8 @@ def head_fred():
     teeth('tu', 0, -0.18, z - 0.2, 0.34, 0.21, 12, 0.08, math.pi - 0.08, 0.2, False, M['teeth'], 0.05)
     teeth('tl', 0, -0.16, z - 0.42, 0.3, 0.2, 11, 0.1, math.pi - 0.1, 0.15, True, M['teeth'], 0.045)
     for sd in (-1, 1):
-        sphere('sock', (sd * 0.2, -0.28, z + 0.1), (0.14, 0.06, 0.11), M['inside'], sub=0)
-        eye(sd, 0.2, -0.3, z + 0.1, 0.1, M['eyey'], M['eyed'], tilt=-0.35)
+        sphere('sock', (sd * 0.2, -0.28, z + 0.1), (0.18, 0.07, 0.15), M['inside'], sub=0)
+        eye(sd, 0.2, -0.3, z + 0.1, 0.115, M['eyey'], M['eyed'], tilt=-0.35)
         sphere('ear', (sd * 0.46, 0.03, z + 0.26), (0.16, 0.1, 0.16), M['fur'], sub=0, disp=0.01)
         sphere('earin', (sd * 0.46, -0.04, z + 0.26), (0.1, 0.06, 0.1), M['earin'], sub=0)
     lathe('hat', (0.03, 0.04, z + 0.33), (0.18, 0.04, z + 0.9), [(0, 0.23), (0.06, 0.24), (0.1, 0.17), (0.9, 0.15), (1, 0.17)], M['black'], seg=40, sub=1, e=0.02, n=14)
@@ -341,9 +341,9 @@ def setup(res, samples, out):
         bpy.ops.object.light_add(type='AREA', location=loc); l = bpy.context.object
         l.data.energy = energy; l.data.color = col; l.data.size = size
         d = V(target) - V(loc); l.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
-    area((-2.2, -4, 5), 620, (1, 0.7, 0.4), 1.2)
+    area((-1.5, -4, 4.2), 480, (1, 0.62, 0.3), 1.0)
     area((3.5, -4, 2.0), 8, (0.8, 0.85, 1.0), 3)
-    area((-3.5, 3, 3.5), 600, (0.55, 0.4, 1.0), 2.5)
+    area((-3.5, 3, 3.5), 350, (0.7, 0.6, 1.0), 2.5)
     area((3.5, 3, 3.5), 500, (0.3, 0.7, 0.6), 2.5)
     area((0, -3, 0.4), 6, (1, 0.7, 0.4), 3)
 
