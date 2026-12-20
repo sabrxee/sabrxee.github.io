@@ -78,20 +78,20 @@ def mat(name, col, rough=0.8, metal=0.0, grime=0.0, bump=0.0, emit=None, scale=6
 
 M = {}
 def make_mats():
-    gold = (0.68, 0.34, 0.025, 1)
+    gold = (0.55, 0.28, 0.03, 1)
     M['fur'] = mat('fur', gold, 0.95, grime=0.8, bump=0.3, scale=2.2)
     M['belly'] = mat('belly', (0.62, 0.44, 0.16, 1), 0.95, grime=0.9, bump=0.12, scale=2)
     M['brown'] = mat('brown', (0.22, 0.10, 0.03, 1), 0.95, grime=0.85, bump=0.3, scale=2.2)
     M['dkfur'] = mat('dkfur', (0.30, 0.14, 0.03, 1), 0.9, grime=0.9, bump=0.2, scale=5)
-    M['purple'] = mat('purple', (0.30, 0.06, 0.45, 1), 0.6, grime=0.5, bump=0.1)
+    M['purple'] = mat('purple', (0.2, 0.06, 0.3, 1), 0.65, grime=0.5, bump=0.1)
     M['black'] = mat('black', (0.012, 0.01, 0.01, 1), 0.5)
     M['inside'] = mat('inside', (0.004, 0.002, 0.002, 1), 0.9)
-    M['teeth'] = mat('teeth', (0.62, 0.5, 0.26, 1), 0.4, grime=1.0, scale=12)
+    M['teeth'] = mat('teeth', (0.5, 0.38, 0.17, 1), 0.4, grime=1.0, scale=12)
     M['metal'] = mat('metal', (0.55, 0.56, 0.6, 1), 0.32, metal=1.0, grime=0.7, scale=10)
     M['rubber'] = mat('rubber', (0.09, 0.085, 0.085, 1), 0.55, grime=0.6, scale=6)
     M['eye'] = mat('eye', (0.55, 0.5, 0.38, 1), 0.3)
     M['eyeg'] = mat('eyeg', (0.22, 0.3, 0.1, 1), 0.4, emit=(0.3, 0.5, 0.1, 1))
-    M['eyey'] = mat('eyey', (0.9, 0.8, 0.5, 1), 0.3, emit=(1.0, 0.85, 0.45, 1))
+    M['eyey'] = mat('eyey', (0.7, 0.62, 0.35, 1), 0.3, emit=(0.8, 0.65, 0.3, 1))
     M['eyed'] = mat('eyed', (0.02, 0.015, 0.01, 1), 0.6)
     M['earin'] = mat('earin', (0.30, 0.16, 0.05, 1), 0.9, grime=0.15, bump=0.1)
 
@@ -315,10 +315,10 @@ def head_fred():
     teeth('tl', 0, -0.16, z - 0.42, 0.3, 0.2, 11, 0.1, math.pi - 0.1, 0.15, True, M['teeth'], 0.045)
     for sd in (-1, 1):
         sphere('sock', (sd * 0.2, -0.28, z + 0.1), (0.18, 0.07, 0.15), M['inside'], sub=0)
-        eye(sd, 0.2, -0.3, z + 0.1, 0.115, M['eyey'], M['eyed'], tilt=-0.35)
+        eye(sd, 0.2, -0.3, z + 0.1, 0.1, M['eyey'], M['eyed'], tilt=-0.35)
         sphere('ear', (sd * 0.46, 0.03, z + 0.26), (0.16, 0.1, 0.16), M['fur'], sub=0, disp=0.01)
         sphere('earin', (sd * 0.46, -0.04, z + 0.26), (0.1, 0.06, 0.1), M['earin'], sub=0)
-    lathe('hat', (0.03, 0.04, z + 0.33), (0.18, 0.04, z + 0.9), [(0, 0.23), (0.06, 0.24), (0.1, 0.17), (0.9, 0.15), (1, 0.17)], M['black'], seg=40, sub=1, e=0.02, n=14)
+    lathe('hat', (0.03, 0.04, z + 0.33), (0.18, 0.04, z + 0.82), [(0, 0.23), (0.06, 0.24), (0.1, 0.17), (0.9, 0.15), (1, 0.17)], M['black'], seg=40, sub=1, e=0.02, n=14)
     lathe('hatbrim', (0.03, 0.04, z + 0.33), (0.036, 0.04, z + 0.355), [(0, 0.3), (1, 0.24)], M['black'], seg=48, sub=1, e=0.3, n=6)
     lathe('hatband', (0.036, 0.04, z + 0.38), (0.06, 0.04, z + 0.5), [(0, 0.175), (1, 0.175)], M['purple'], seg=40, sub=0, e=0.3, n=5)
     return z
@@ -341,8 +341,8 @@ def setup(res, samples, out):
         bpy.ops.object.light_add(type='AREA', location=loc); l = bpy.context.object
         l.data.energy = energy; l.data.color = col; l.data.size = size
         d = V(target) - V(loc); l.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
-    area((-1.5, -4, 4.2), 480, (1, 0.62, 0.3), 1.0)
-    area((3.5, -4, 2.0), 8, (0.8, 0.85, 1.0), 3)
+    area((-2.5, -3.5, 4.8), 400, (1, 0.58, 0.28), 1.0)
+    area((3.5, -4, 2.0), 3, (0.8, 0.85, 1.0), 3)
     area((-3.5, 3, 3.5), 350, (0.7, 0.6, 1.0), 2.5)
     area((3.5, 3, 3.5), 500, (0.3, 0.7, 0.6), 2.5)
     area((0, -3, 0.4), 6, (1, 0.7, 0.4), 3)
