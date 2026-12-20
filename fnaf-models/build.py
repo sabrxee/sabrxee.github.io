@@ -80,7 +80,7 @@ def mat(name, col, rough=0.8, metal=0.0, grime=0.0, bump=0.0, emit=None, scale=6
 M = {}
 def make_mats():
     gold = (0.58, 0.31, 0.04, 1)
-    M['fur'] = mat('fur', gold, 1.0, grime=1.4, bump=0.08, scale=3.2)
+    M['fur'] = mat('fur', gold, 1.0, grime=1.4, bump=0.12, scale=14)
     M['belly'] = mat('belly', (0.7, 0.5, 0.07, 1), 0.95, grime=0.9, bump=0.12, scale=2)
     M['brown'] = mat('brown', (0.22, 0.10, 0.03, 1), 0.95, grime=0.85, bump=0.3, scale=2.2)
     M['dkfur'] = mat('dkfur', (0.30, 0.14, 0.03, 1), 0.9, grime=0.9, bump=0.2, scale=5)
@@ -216,7 +216,7 @@ def joint(p, r, s=1.0):
 
 # ---------------------------------------------------------------- body
 def body(kind):
-    W = {'springbonnie': 0.88, 'foxy': 0.84, 'fredbear': 1.05}[kind]
+    W = {'springbonnie': 0.88, 'foxy': 0.84, 'fredbear': 1.15}[kind]
     DZ = 0.22 if kind == 'fredbear' else 0.0
     lower = M['brown'] if kind == 'foxy' else M['fur']
     legc = M['brown'] if kind == 'foxy' else M['fur']
@@ -322,13 +322,12 @@ def head_fred():
         sphere('lobe', (sd * 0.12, -0.31, z + 0.0), (0.16, 0.12, 0.12), M['belly'], sub=1, disp=0.005)
     sphere('muzzle', (0, -0.3, z - 0.07), (0.26, 0.12, 0.14), M['belly'], sub=1, disp=0.005)
     sphere('nose', (0, -0.425, z + 0.07), (0.075, 0.04, 0.05), M['black'])
-    sphere('cavity', (0, -0.28, z - 0.2), (0.45, 0.15, 0.15), M['inside'], sub=0)
-    sphere('chin', (0, -0.12, z - 0.4), (0.42, 0.32, 0.15), M['fur'], seg=40, rings=24, sub=1, disp=0.008)
-    teeth('tu', 0, -0.28, z - 0.1, 0.43, 0.16, 9, 0.12, math.pi - 0.12, 0.075, False, M['teeth'], 0.075)
-    teeth('tl', 0, -0.28, z - 0.3, 0.41, 0.15, 8, 0.14, math.pi - 0.14, 0.065, True, M['teeth'], 0.07)
+    sphere('cavity', (0, -0.28, z - 0.2), (0.46, 0.17, 0.2), M['inside'], sub=0)
+    sphere('chin', (0, -0.14, z - 0.45), (0.4, 0.3, 0.17), M['fur'], seg=40, rings=24, sub=1, disp=0.008)
+    teeth('tu', 0, -0.28, z - 0.1, 0.43, 0.16, 22, 0.1, math.pi - 0.1, 0.055, False, M['teeth'], 0.05)
+    teeth('tl', 0, -0.28, z - 0.3, 0.41, 0.15, 20, 0.12, math.pi - 0.12, 0.05, True, M['teeth'], 0.048)
     for sd in (-1, 1):
         eye(sd, 0.17, -0.35, z + 0.15, 0.1, M['eyey'], M['eyed'], tilt=-0.35, nobrow=True)
-        sphere('lid', (sd * 0.17, -0.34, z + 0.25), (0.11, 0.07, 0.04), M['fur'], sub=0)
         sphere('ear', (sd * 0.4, 0.03, z + 0.36), (0.16, 0.1, 0.16), M['fur'], sub=0, disp=0.01)
         sphere('earin', (sd * 0.4, -0.04, z + 0.36), (0.1, 0.06, 0.1), M['earin'], sub=0)
     lathe('hat', (0.03, 0.04, z + 0.45), (0.18, 0.04, z + 0.62), [(0, 0.17), (0.06, 0.18), (0.1, 0.13), (0.9, 0.12), (1, 0.13)], M['black'], seg=40, sub=1, e=0.02, n=14)
