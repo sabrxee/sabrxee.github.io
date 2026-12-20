@@ -48,8 +48,9 @@ def mat(name, col, rough=0.8, metal=0.0, grime=0.0, bump=0.0, emit=None, scale=6
         ng = N.new('ShaderNodeNewGeometry'); sp = N.new('ShaderNodeSeparateXYZ'); L.new(ng.outputs['Normal'], sp.inputs[0])
         dust = ramp(sp.outputs['Z'], 0.45, 1.0)
         x = mixc(mulf(dust, 0.22), x, pale)                         # dust on top faces
-        ao = N.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = 0.3; ao.samples = 8
-        x = mixc(ao.outputs['AO'], dark, x)                         # crease darkening
+        ao = N.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = 0.6; ao.samples = 12
+        aor = ramp(ao.outputs['AO'], 0.55, 0.98)
+        x = mixc(aor, (col[0]*0.2, col[1]*0.12, col[2]*0.06, 1), x)                         # crease darkening
         L.new(x, bs.inputs['Base Color'])
         bs.inputs['Sheen Weight'].default_value = 0.6; bs.inputs['Sheen Roughness'].default_value = 0.5
         bs.inputs['Sheen Tint'].default_value = (min(1, col[0] * 1.5), min(1, col[1] * 1.5), min(1, col[2] * 1.5), 1)
@@ -211,28 +212,31 @@ def joint(p, r, s=1.0):
 # ---------------------------------------------------------------- body
 def body(kind):
     W = {'springbonnie': 0.88, 'foxy': 0.84, 'fredbear': 1.05}[kind]
+    DZ = 0.4 if kind == 'fredbear' else 0.0
     lower = M['brown'] if kind == 'foxy' else M['fur']
     legc = M['brown'] if kind == 'foxy' else M['fur']
     # torso
     ct = [(0, 0.15), (0.2, 0.26), (0.5, 0.44), (0.8, 0.52), (1, 0.32)]
-    lathe('torso', (0, 0, 1.25), (0, 0, 2.0), ct, M['fur'], xsc=W, ysc=0.80, seg=48, n=24, sub=2, disp=0.012, e=0.1)
-    lathe('waist', (0, 0, 1.2), (0, 0, 1.28), [(0, 0.1), (1, 0.1)], M['rubber'], xsc=W, ysc=0.8, seg=40, e=0.1, n=6)
-    lathe('pelvis', (0, 0, 0.98), (0, 0, 1.28), [(0, 0.17), (0.5, 0.22), (1, 0.22)], lower, xsc=W*1.0, ysc=0.82, seg=40, sub=2, disp=0.01, e=0.12)
+    lathe('torso', (0, 0, 1.25+DZ-(0.12 if DZ else 0)), (0, 0, 2.0+DZ), ct, M['fur'], xsc=W, ysc=0.80, seg=48, n=24, sub=2, disp=0.012, e=0.1)
+    lathe('waist', (0, 0, 1.2+DZ), (0, 0, 1.28+DZ), [(0, 0.1), (1, 0.1)], M['rubber'], xsc=W, ysc=0.8, seg=40, e=0.1, n=6)
+    lathe('pelvis', (0, 0, 0.98+DZ), (0, 0, 1.28+DZ), [(0, 0.2), (0.5, 0.26), (1, 0.26)], lower, xsc=W*1.0, ysc=0.82, seg=40, sub=2, disp=0.01, e=0.12)
     if False:
         lathe('pants', (0, 0, 0.84), (0, 0, 1.12), [(0, 0.27), (0.6, 0.32), (1, 0.32)], M['brown'], xsc=W, ysc=0.82, seg=48, sub=2, disp=0.01, e=0.06)
     if False: pass
-    sphere('belly', (0, -0.235, 1.6), (0.27 * W, 0.1, 0.3), M['belly'], sub=1)
-    for i, z in enumerate((1.66, 1.54) if kind == 'fredbear' else (1.93, 1.83)):
-        sphere('btn', (0, -0.335, z), (0.05, 0.03, 0.05) if kind == 'fredbear' else (0.026, 0.014, 0.026), M['black'], sub=0)
+    sphere('belly', (0, -0.235, 1.6+DZ), (0.27 * W, 0.1, 0.3), M['belly'], sub=1)
+    for i, z in enumerate((1.68+DZ, 1.5+DZ) if kind == 'fredbear' else (1.93, 1.83)):
+        sphere('btn', (0, -0.36, z), (0.075, 0.03, 0.075) if kind == 'fredbear' else (0.026, 0.014, 0.026), M['black'], sub=0)
     def patch(name, loc, sc):
         sphere(name + 'h', loc, sc, M['inside'], sub=0)
         for k in range(3):
             lathe(name + 'rib', V(loc) + V((-sc[0] * 0.8, -sc[1] * 0.2, (k - 1) * sc[2] * 0.5)), V(loc) + V((sc[0] * 0.8, -sc[1] * 0.2, (k - 1) * sc[2] * 0.5)), [(0, 0.012), (1, 0.012)], M['metal'], seg=8, sub=0, e=0.2, n=4)
     if kind == 'foxy':
         pass
+    if kind == 'fredbear':
+        lathe('collar', (0, 0, 1.97+DZ), (0, 0, 2.1+DZ), [(0, 0.3), (1, 0.28)], M['black'], xsc=W, ysc=0.8, seg=40, sub=1, e=0.3, n=8)
     # neck exposed endo
-    limb('neck', (0, 0, 1.95), (0, 0, 2.3), 0.14, 0.14, M['metal'], bulge=0, seg=20)
-    for z in (2.02, 2.1, 2.18):
+    limb('neck', (0, 0, 1.95+DZ), (0, 0, 2.3+DZ), 0.14, 0.14, M['metal'], bulge=0, seg=20)
+    for z in (2.02+DZ, 2.1+DZ, 2.18+DZ):
         lathe('neckring', (0, 0, z), (0, 0, z + 0.025), [(0, 0.09), (1, 0.09)], M['rubber'], seg=20, e=0.3, n=6)
     # shoulders / arms
     arms = {
@@ -240,15 +244,15 @@ def body(kind):
                          'R': ((-0.38, 0, 1.88), (-0.72, -0.05, 1.62), (-0.98, -0.35, 1.95))},
         'foxy': {'L': ((0.38, 0, 1.86), (0.56, -0.04, 1.3), (0.62, -0.18, 1.08)),
                  'R': ((-0.38, 0, 1.86), (-0.56, -0.04, 1.3), (-0.50, -0.18, 1.08))},
-        'fredbear': {'L': ((0.62, 0, 1.8), (0.78, -0.03, 1.36), (0.8, -0.14, 0.9)),
-                     'R': ((-0.62, 0, 1.8), (-0.78, -0.03, 1.36), (-0.8, -0.14, 0.9))},
+        'fredbear': {'L': ((0.62, 0, 1.8+DZ), (0.78, -0.03, 1.36+DZ), (0.8, -0.14, 0.9+DZ*0.5)),
+                     'R': ((-0.62, 0, 1.8+DZ), (-0.78, -0.03, 1.36+DZ), (-0.8, -0.14, 0.9+DZ*0.5))},
     }[kind]
     for s, (sh, el, wr) in arms.items():
-        sphere('shoulder', sh, (0.16, 0.16, 0.16), M['fur'], sub=0, disp=0.008)
+        sphere('shoulder', sh, (0.19, 0.19, 0.19) if DZ else (0.16,0.16,0.16), M['fur'], sub=0, disp=0.008)
         joint(V(sh) + V((0.0, 0, -0.02)), 0.0001)
         du = (V(el) - V(sh)).normalized(); dl = (V(wr) - V(el)).normalized()
         limb('uarm', sh, V(el) - du * 0.08, 0.15, 0.125, M['fur'], seg=32, disp=0.01)
-        joint(el, 0.075)
+        joint(el, 0.075 if not DZ else 0.1)
         if False: lathe('ering', V(el) + du*0.05*k - du*0.0, V(el) + du*0.07*k, [(0,0.12),(1,0.12)], M['rubber'], seg=20, sub=0, e=0.3, n=4)
         limb('larm', V(el) + dl * 0.08, wr, 0.14, 0.105, M['fur'], seg=32, disp=0.01)
         sphere('cuff', wr, (0.11, 0.11, 0.11), M['rubber'], sub=0)
@@ -256,9 +260,9 @@ def body(kind):
         hand(wr, d, spread=1.0, s=1.9)
     # legs
     for sx in (-1, 1):
-        hip = (sx * 0.19 * W, 0, 1.18); kn = (sx * 0.21 * W, -0.03, 0.68); an = (sx * 0.21 * W, 0.0, 0.17)
-        limb('thigh', hip, V(kn) + V((0, 0, 0.08)), 0.24, 0.19, legc, seg=32, disp=0.01)
-        joint(kn, 0.09)
+        hip = (sx * 0.19 * W, 0, 1.18+DZ); kn = (sx * 0.21 * W, -0.03, 0.68+DZ*0.5); an = (sx * 0.21 * W, 0.0, 0.17)
+        limb('thigh', hip, V(kn) + V((0, 0, 0.08)), 0.2 if kind=='fredbear' else 0.24, 0.14 if kind=='fredbear' else 0.19, legc, seg=32, disp=0.01)
+        joint(kn, 0.09 if not DZ else 0.115)
         limb('shin', V(kn) - V((0, 0, 0.08)), an, 0.15, 0.12, legc, seg=32, disp=0.01)
         lathe('foot', (sx * 0.21 * W, 0.16, 0.09), (sx * 0.21 * W, -0.36, 0.085), [(0, 0.18), (0.4, 0.21), (0.8, 0.18), (1, 0.13)], M['fur'], ysc=0.95, up=(0, 0, 1), seg=36, sub=2, disp=0.008, e=0.1)
         for tx in (-0.07, 0, 0.07):
@@ -310,12 +314,12 @@ def head_fred():
     sphere('head', (0, 0.0, z), (0.52, 0.40, 0.40), M['fur'], seg=48, rings=32, sub=1, disp=0.012)
     sphere('cheekl', (-0.3, -0.18, z - 0.12), (0.15, 0.15, 0.15), M['fur'], sub=1, disp=0.01)
     sphere('cheekr', (0.3, -0.18, z - 0.12), (0.15, 0.15, 0.15), M['fur'], sub=1, disp=0.01)
-    lathe('muzzle', (0, -0.1, z - 0.06), (0, -0.40, z - 0.1), [(0, 0.26), (0.5, 0.27), (1, 0.22)], M['belly'], xsc=1.15, ysc=0.75, seg=40, sub=2, disp=0.006)
+    lathe('muzzle', (0, -0.1, z - 0.06), (0, -0.40, z - 0.1), [(0, 0.26), (0.5, 0.27), (1, 0.22)], M['belly'], xsc=1.1, ysc=0.9, seg=40, sub=2, disp=0.006)
     sphere('nose', (0, -0.41, z + 0.03), (0.08, 0.04, 0.055), M['black'])
-    sphere('cavity', (0, -0.24, z - 0.27), (0.44, 0.13, 0.11), M['inside'], sub=0)
+    sphere('cavity', (0, -0.24, z - 0.27), (0.44, 0.13, 0.075), M['inside'], sub=0)
     sphere('jaw', (0, -0.1, z - 0.36), (0.38, 0.3, 0.14), M['fur'], seg=40, rings=24, sub=1, disp=0.008)
-    teeth('tu', 0, -0.22, z - 0.2, 0.34, 0.2, 14, 0.12, math.pi - 0.12, 0.06, False, M['teeth'], 0.05)
-    teeth('tl', 0, -0.2, z - 0.36, 0.3, 0.19, 12, 0.15, math.pi - 0.15, 0.05, True, M['teeth'], 0.045)
+    teeth('tu', 0, -0.22, z - 0.2, 0.34, 0.2, 18, 0.05, math.pi - 0.12, 0.06, False, M['teeth'], 0.03)
+    teeth('tl', 0, -0.2, z - 0.36, 0.3, 0.19, 16, 0.055, math.pi - 0.15, 0.05, True, M['teeth'], 0.03)
     for sd in (-1, 1):
         sphere('sock', (sd * 0.2, -0.28, z + 0.1), (0.18, 0.07, 0.15), M['inside'], sub=0)
         eye(sd, 0.2, -0.3, z + 0.1, 0.1, M['eyey'], M['eyed'], tilt=-0.35)
@@ -337,7 +341,7 @@ def setup(res, samples, out):
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
     w.node_tree.nodes['Background'].inputs[0].default_value = (0.006, 0.006, 0.007, 1)
     # backdrop
-    bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 4, 0), rotation=(math.pi / 2, 0, 0))
+    bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 12, 0), rotation=(math.pi / 2, 0, 0))
     bd = bpy.context.object; bd.data.materials.append(mat('bd', (0.002, 0.002, 0.003, 1), 1.0, grime=0.8, scale=2))
     bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, 0)); fl = bpy.context.object
     fl.data.materials.append(mat('fl', (0.012, 0.01, 0.008, 1), 0.7, grime=0.9, scale=3))
@@ -354,7 +358,7 @@ def setup(res, samples, out):
 def camera(kind, view):
     cz = {'springbonnie': 1.85, 'foxy': 1.8, 'fredbear': 1.75}[kind]
     ang = {'front': 0, '34': 38}[view]
-    dist = 8.6
+    dist = 10.2 if kind == 'fredbear' else 8.6
     loc = V((math.sin(math.radians(ang)) * dist * -1 * -1, -math.cos(math.radians(ang)) * dist, cz + 0.3))
     loc.x = math.sin(math.radians(ang)) * dist
     bpy.ops.object.camera_add(location=loc); c = bpy.context.object
@@ -377,9 +381,9 @@ def main():
     emp.location = (0, 0, 1.72); hs = {'springbonnie': 0.95, 'foxy': 0.95, 'fredbear': 1.1}[kind]; emp.scale = (hs*0.88, hs, hs*0.9) if kind=='fredbear' else (hs, hs, hs); bpy.context.view_layer.update()
     for o in set(bpy.data.objects) - before - {emp}:
         o.parent = emp; o.matrix_parent_inverse = emp.matrix_world.inverted()
-    emp.location.z += 2.45 - (1.72 + 0.25 * hs)
+    emp.location.z += 2.45 - (1.72 + 0.25 * hs) + (0.35 if kind=='fredbear' else 0)
     emp.rotation_euler = ({'springbonnie': 0.08, 'foxy': 0.05, 'fredbear': 0.04}[kind], 0, {'springbonnie': 0.1, 'foxy': -0.12, 'fredbear': 0.0}[kind])
-    bow(0, -0.26 if kind != 'fredbear' else -0.37, 2.0 if kind != 'fredbear' else 1.88, 1.1 if kind != 'fredbear' else 1.3)
+    bow(0, -0.26 if kind != 'fredbear' else -0.37, 2.0 if kind != 'fredbear' else 2.28, 1.1 if kind != 'fredbear' else 1.3)
     setup(res, samples, out)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, f'{kind}.blend'))
     if '--glb' in sys.argv:
