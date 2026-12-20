@@ -292,11 +292,11 @@ def setup(res, samples, out):
         bpy.ops.object.light_add(type='AREA', location=loc); l = bpy.context.object
         l.data.energy = energy; l.data.color = col; l.data.size = size
         d = V(target) - V(loc); l.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
-    area((-3, -5, 4.5), 330, (1, 0.78, 0.55), 3.5)
-    area((3.5, -4, 2.0), 35, (0.8, 0.85, 1.0), 3)
+    area((-1.5, -4, 6), 520, (1, 0.8, 0.55), 1.8)
+    area((3.5, -4, 2.0), 8, (0.8, 0.85, 1.0), 3)
     area((-3.5, 3, 3.5), 1100, (0.55, 0.4, 1.0), 2.5)
     area((3.5, 3, 3.5), 900, (0.3, 0.7, 0.6), 2.5)
-    area((0, -3, 0.4), 30, (1, 0.7, 0.4), 3)
+    area((0, -3, 0.4), 6, (1, 0.7, 0.4), 3)
 
 def camera(kind, view):
     cz = {'springbonnie': 1.85, 'foxy': 1.8, 'fredbear': 1.75}[kind]
