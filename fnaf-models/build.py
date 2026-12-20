@@ -78,9 +78,9 @@ def mat(name, col, rough=0.8, metal=0.0, grime=0.0, bump=0.0, emit=None, scale=6
 
 M = {}
 def make_mats():
-    gold = (0.44, 0.31, 0.07, 1)
+    gold = (0.62, 0.36, 0.035, 1)
     M['fur'] = mat('fur', gold, 1.0, grime=1.4, bump=0.3, scale=2.2)
-    M['belly'] = mat('belly', (0.62, 0.44, 0.16, 1), 0.95, grime=0.9, bump=0.12, scale=2)
+    M['belly'] = mat('belly', (0.7, 0.5, 0.07, 1), 0.95, grime=0.9, bump=0.12, scale=2)
     M['brown'] = mat('brown', (0.22, 0.10, 0.03, 1), 0.95, grime=0.85, bump=0.3, scale=2.2)
     M['dkfur'] = mat('dkfur', (0.30, 0.14, 0.03, 1), 0.9, grime=0.9, bump=0.2, scale=5)
     M['purple'] = mat('purple', (0.12, 0.05, 0.19, 1), 0.65, grime=0.5, bump=0.1)
@@ -91,7 +91,7 @@ def make_mats():
     M['rubber'] = mat('rubber', (0.09, 0.085, 0.085, 1), 0.55, grime=0.6, scale=6)
     M['eye'] = mat('eye', (0.55, 0.5, 0.38, 1), 0.3)
     M['eyeg'] = mat('eyeg', (0.22, 0.3, 0.1, 1), 0.4, emit=(0.3, 0.5, 0.1, 1))
-    M['eyey'] = mat('eyey', (0.35, 0.12, 0.01, 1), 0.3, emit=(1.0, 0.3, 0.02, 1))
+    M['eyey'] = mat('eyey', (0.03, 0.02, 0.01, 1), 0.3, emit=(0.5, 0.3, 0.05, 1))
     M['eyed'] = mat('eyed', (0.02, 0.015, 0.01, 1), 0.6)
     M['earin'] = mat('earin', (0.30, 0.16, 0.05, 1), 0.9, grime=0.15, bump=0.1)
 
@@ -210,7 +210,7 @@ def joint(p, r, s=1.0):
 
 # ---------------------------------------------------------------- body
 def body(kind):
-    W = {'springbonnie': 0.88, 'foxy': 0.84, 'fredbear': 1.05}[kind]
+    W = {'springbonnie': 0.88, 'foxy': 0.84, 'fredbear': 1.15}[kind]
     lower = M['brown'] if kind == 'foxy' else M['fur']
     legc = M['brown'] if kind == 'foxy' else M['fur']
     # torso
@@ -236,31 +236,31 @@ def body(kind):
         lathe('neckring', (0, 0, z), (0, 0, z + 0.025), [(0, 0.09), (1, 0.09)], M['rubber'], seg=20, e=0.3, n=6)
     # shoulders / arms
     arms = {
-        'springbonnie': {'L': ((0.40, 0, 1.88), (0.54, -0.02, 1.45), (0.54, -0.10, 1.05)),
+        'springbonnie': {'L': ((0.40, 0, 1.88), (0.54, -0.02, 1.3), (0.54, -0.10, 1.05)),
                          'R': ((-0.38, 0, 1.88), (-0.72, -0.05, 1.62), (-0.98, -0.35, 1.95))},
-        'foxy': {'L': ((0.38, 0, 1.86), (0.56, -0.04, 1.45), (0.62, -0.18, 1.08)),
-                 'R': ((-0.38, 0, 1.86), (-0.56, -0.04, 1.45), (-0.50, -0.18, 1.08))},
-        'fredbear': {'L': ((0.56, 0, 1.86), (0.76, -0.03, 1.36), (0.80, -0.16, 0.86)),
-                     'R': ((-0.56, 0, 1.86), (-0.76, -0.03, 1.36), (-0.80, -0.16, 0.86))},
+        'foxy': {'L': ((0.38, 0, 1.86), (0.56, -0.04, 1.3), (0.62, -0.18, 1.08)),
+                 'R': ((-0.38, 0, 1.86), (-0.56, -0.04, 1.3), (-0.50, -0.18, 1.08))},
+        'fredbear': {'L': ((0.62, 0, 1.8), (0.78, -0.03, 1.36), (0.8, -0.14, 0.9)),
+                     'R': ((-0.62, 0, 1.8), (-0.78, -0.03, 1.36), (-0.8, -0.14, 0.9))},
     }[kind]
     for s, (sh, el, wr) in arms.items():
         sphere('shoulder', sh, (0.16, 0.16, 0.16), M['fur'], sub=0, disp=0.008)
         joint(V(sh) + V((0.0, 0, -0.02)), 0.0001)
         du = (V(el) - V(sh)).normalized(); dl = (V(wr) - V(el)).normalized()
-        limb('uarm', sh, V(el) - du * 0.08, 0.17, 0.14, M['fur'], seg=32, disp=0.01)
+        limb('uarm', sh, V(el) - du * 0.08, 0.15, 0.125, M['fur'], seg=32, disp=0.01)
         joint(el, 0.075)
         if False: lathe('ering', V(el) + du*0.05*k - du*0.0, V(el) + du*0.07*k, [(0,0.12),(1,0.12)], M['rubber'], seg=20, sub=0, e=0.3, n=4)
         limb('larm', V(el) + dl * 0.08, wr, 0.14, 0.105, M['fur'], seg=32, disp=0.01)
         sphere('cuff', wr, (0.11, 0.11, 0.11), M['rubber'], sub=0)
         d = V(wr) - V(el)
-        hand(wr, d, spread=1.0, s=1.5)
+        hand(wr, d, spread=1.0, s=1.9)
     # legs
     for sx in (-1, 1):
         hip = (sx * 0.19 * W, 0, 1.18); kn = (sx * 0.21 * W, -0.03, 0.68); an = (sx * 0.21 * W, 0.0, 0.17)
-        limb('thigh', hip, V(kn) + V((0, 0, 0.08)), 0.21, 0.17, legc, seg=32, disp=0.01)
+        limb('thigh', hip, V(kn) + V((0, 0, 0.08)), 0.24, 0.19, legc, seg=32, disp=0.01)
         joint(kn, 0.09)
         limb('shin', V(kn) - V((0, 0, 0.08)), an, 0.15, 0.12, legc, seg=32, disp=0.01)
-        lathe('foot', (sx * 0.21 * W, 0.16, 0.09), (sx * 0.21 * W, -0.36, 0.085), [(0, 0.18), (0.4, 0.21), (0.8, 0.18), (1, 0.13)], M['fur'], ysc=0.8, up=(0, 0, 1), seg=36, sub=2, disp=0.008, e=0.1)
+        lathe('foot', (sx * 0.21 * W, 0.16, 0.09), (sx * 0.21 * W, -0.36, 0.085), [(0, 0.18), (0.4, 0.21), (0.8, 0.18), (1, 0.13)], M['fur'], ysc=0.95, up=(0, 0, 1), seg=36, sub=2, disp=0.008, e=0.1)
         for tx in (-0.07, 0, 0.07):
             sphere('toe', (sx * 0.21 * W + tx, -0.38, 0.085), (0.052, 0.07, 0.05), M['fur'], sub=0)
             sphere('claw', (sx * 0.21 * W + tx, -0.44, 0.075), (0.02, 0.025, 0.02), M['black'], sub=0)
@@ -312,7 +312,7 @@ def head_fred():
     sphere('cheekr', (0.3, -0.18, z - 0.12), (0.15, 0.15, 0.15), M['fur'], sub=1, disp=0.01)
     lathe('muzzle', (0, -0.1, z - 0.06), (0, -0.40, z - 0.1), [(0, 0.26), (0.5, 0.27), (1, 0.22)], M['belly'], xsc=1.15, ysc=0.75, seg=40, sub=2, disp=0.006)
     sphere('nose', (0, -0.41, z + 0.03), (0.08, 0.04, 0.055), M['black'])
-    sphere('cavity', (0, -0.2, z - 0.3), (0.38, 0.14, 0.1), M['inside'], sub=0)
+    sphere('cavity', (0, -0.2, z - 0.3), (0.46, 0.16, 0.2), M['inside'], sub=0)
     lathe('jaw', (0, -0.02, z - 0.44), (0, -0.36, z - 0.5), [(0, 0.3), (0.6, 0.25), (1, 0.18)], M['fur'], xsc=1.25, ysc=0.4, seg=36, sub=2, disp=0.008)
     teeth('tu', 0, -0.18, z - 0.2, 0.34, 0.21, 14, 0.12, math.pi - 0.12, 0.07, False, M['teeth'], 0.05)
     teeth('tl', 0, -0.16, z - 0.42, 0.3, 0.2, 12, 0.15, math.pi - 0.15, 0.06, True, M['teeth'], 0.045)
@@ -321,9 +321,9 @@ def head_fred():
         eye(sd, 0.2, -0.3, z + 0.1, 0.1, M['eyey'], M['eyed'], tilt=-0.35)
         sphere('ear', (sd * 0.46, 0.03, z + 0.26), (0.16, 0.1, 0.16), M['fur'], sub=0, disp=0.01)
         sphere('earin', (sd * 0.46, -0.04, z + 0.26), (0.1, 0.06, 0.1), M['earin'], sub=0)
-    lathe('hat', (0.03, 0.04, z + 0.33), (0.18, 0.04, z + 0.72), [(0, 0.23), (0.06, 0.24), (0.1, 0.17), (0.9, 0.15), (1, 0.17)], M['black'], seg=40, sub=1, e=0.02, n=14)
-    lathe('hatbrim', (0.03, 0.04, z + 0.33), (0.036, 0.04, z + 0.355), [(0, 0.3), (1, 0.24)], M['black'], seg=48, sub=1, e=0.3, n=6)
-    lathe('hatband', (0.036, 0.04, z + 0.38), (0.07, 0.04, z + 0.54), [(0, 0.175), (1, 0.175)], M['purple'], seg=40, sub=0, e=0.3, n=5)
+    lathe('hat', (0.03, 0.04, z + 0.33), (0.18, 0.04, z + 0.5), [(0, 0.17), (0.06, 0.18), (0.1, 0.13), (0.9, 0.12), (1, 0.13)], M['black'], seg=40, sub=1, e=0.02, n=14)
+    lathe('hatbrim', (0.03, 0.04, z + 0.33), (0.036, 0.04, z + 0.355), [(0, 0.22), (1, 0.18)], M['black'], seg=48, sub=1, e=0.3, n=6)
+    lathe('hatband', (0.036, 0.04, z + 0.38), (0.07, 0.04, z + 0.54), [(0, 0.135), (1, 0.135)], M['purple'], seg=40, sub=0, e=0.3, n=5)
     return z
 
 # ---------------------------------------------------------------- scene
@@ -344,9 +344,9 @@ def setup(res, samples, out):
         bpy.ops.object.light_add(type='AREA', location=loc); l = bpy.context.object
         l.data.energy = energy; l.data.color = col; l.data.size = size
         d = V(target) - V(loc); l.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
-    area((-2.5, -3.5, 4.8), 400, (1, 0.58, 0.28), 1.0)
+    area((-2.5, -3.5, 4.8), 800, (1, 0.58, 0.28), 1.0)
     area((3.5, -4, 2.0), 3, (0.8, 0.85, 1.0), 3)
-    area((-3.5, 3, 3.5), 350, (0.7, 0.6, 1.0), 2.5)
+    area((-3.5, 3, 3.5), 500, (0.7, 0.6, 1.0), 2.5)
     area((3.5, 3, 3.5), 150, (0.55, 0.62, 0.75), 2.5)
     area((0, -3, 0.4), 6, (1, 0.7, 0.4), 3)
 
@@ -373,12 +373,12 @@ def main():
     before = set(bpy.data.objects)
     {'springbonnie': head_bunny, 'foxy': head_fox, 'fredbear': head_fred}[kind]()
     emp = bpy.data.objects.new('headpivot', None); bpy.context.collection.objects.link(emp)
-    emp.location = (0, 0, 1.72); hs = {'springbonnie': 0.95, 'foxy': 0.95, 'fredbear': 0.85}[kind]; emp.scale = (hs, hs, hs); bpy.context.view_layer.update()
+    emp.location = (0, 0, 1.72); hs = {'springbonnie': 0.95, 'foxy': 0.95, 'fredbear': 1.1}[kind]; emp.scale = (hs, hs, hs); bpy.context.view_layer.update()
     for o in set(bpy.data.objects) - before - {emp}:
         o.parent = emp; o.matrix_parent_inverse = emp.matrix_world.inverted()
     emp.location.z += 2.45 - (1.72 + 0.25 * hs)
     emp.rotation_euler = ({'springbonnie': 0.08, 'foxy': 0.05, 'fredbear': 0.04}[kind], 0, {'springbonnie': 0.1, 'foxy': -0.12, 'fredbear': 0.0}[kind])
-    bow(0, -0.26 if kind != 'fredbear' else -0.37, 2.0 if kind != 'fredbear' else 1.88, 1.1 if kind != 'fredbear' else 1.45)
+    bow(0, -0.26 if kind != 'fredbear' else -0.37, 2.0 if kind != 'fredbear' else 1.88, 1.1 if kind != 'fredbear' else 1.3)
     setup(res, samples, out)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, f'{kind}.blend'))
     if '--glb' in sys.argv:
