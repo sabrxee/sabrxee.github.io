@@ -1,0 +1,340 @@
+"""Blender (bpy) generator for Springbonnie / Foxy / Fredbear withered-style animatronics.
+usage: python3 build.py <springbonnie|foxy|fredbear> <outdir> [samples] [res_scale]"""
+import bpy, bmesh, math, random, sys, os
+from mathutils import Vector
+
+random.seed(7)
+V = Vector
+
+# ---------------------------------------------------------------- materials
+def mat(name, col, rough=0.8, metal=0.0, grime=0.0, bump=0.0, emit=None, scale=6.0):
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; nt.nodes.clear()
+    out = nt.nodes.new('ShaderNodeOutputMaterial'); bs = nt.nodes.new('ShaderNodeBsdfPrincipled')
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    n1 = nt.nodes.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = scale; n1.inputs['Detail'].default_value = 8
+    ramp = nt.nodes.new('ShaderNodeValToRGB'); ramp.color_ramp.elements[0].position = 0.42; ramp.color_ramp.elements[1].position = 0.68
+    mix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'
+    dark = tuple(c * 0.28 for c in col[:3]) + (1,)
+    mix.inputs[6].default_value = col; mix.inputs[7].default_value = dark; mix.inputs[0].default_value = grime
+    nt.links.new(tc.outputs['Object'], n1.inputs['Vector'])
+    nt.links.new(n1.outputs['Fac'], ramp.inputs['Fac'])
+    # grime factor = ramp * grime
+    mul = nt.nodes.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; mul.inputs[1].default_value = grime
+    nt.links.new(ramp.outputs['Color'], mul.inputs[0]); nt.links.new(mul.outputs[0], mix.inputs[0])
+    nt.links.new(mix.outputs[2], bs.inputs['Base Color'])
+    bs.inputs['Roughness'].default_value = rough; bs.inputs['Metallic'].default_value = metal
+    if bump:
+        n2 = nt.nodes.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 140; n2.inputs['Detail'].default_value = 6
+        bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump
+        nt.links.new(tc.outputs['Object'], n2.inputs['Vector']); nt.links.new(n2.outputs['Fac'], bp.inputs['Height'])
+        nt.links.new(bp.outputs['Normal'], bs.inputs['Normal'])
+    if emit:
+        bs.inputs['Emission Color'].default_value = emit; bs.inputs['Emission Strength'].default_value = 3.0
+    nt.links.new(bs.outputs[0], out.inputs[0])
+    return m
+
+M = {}
+def make_mats():
+    gold = (0.55, 0.27, 0.035, 1)
+    M['fur'] = mat('fur', gold, 0.9, grime=0.9, bump=0.25, scale=4)
+    M['belly'] = mat('belly', (0.72, 0.45, 0.10, 1), 0.9, grime=0.8, bump=0.25, scale=5)
+    M['brown'] = mat('brown', (0.22, 0.10, 0.03, 1), 0.9, grime=0.9, bump=0.25, scale=4)
+    M['dkfur'] = mat('dkfur', (0.30, 0.14, 0.03, 1), 0.9, grime=0.9, bump=0.2, scale=5)
+    M['purple'] = mat('purple', (0.30, 0.06, 0.45, 1), 0.6, grime=0.5, bump=0.1)
+    M['black'] = mat('black', (0.012, 0.01, 0.01, 1), 0.5)
+    M['inside'] = mat('inside', (0.004, 0.002, 0.002, 1), 0.9)
+    M['teeth'] = mat('teeth', (0.72, 0.66, 0.5, 1), 0.35, grime=1.0, scale=12)
+    M['metal'] = mat('metal', (0.55, 0.56, 0.6, 1), 0.32, metal=1.0, grime=0.7, scale=10)
+    M['rubber'] = mat('rubber', (0.03, 0.03, 0.035, 1), 0.6)
+    M['eye'] = mat('eye', (0.8, 0.85, 0.7, 1), 0.2)
+    M['eyeg'] = mat('eyeg', (0.55, 0.9, 0.25, 1), 0.3, emit=(0.5, 0.9, 0.2, 1))
+    M['eyey'] = mat('eyey', (0.95, 0.75, 0.15, 1), 0.3, emit=(1, 0.7, 0.1, 1))
+    M['earin'] = mat('earin', (0.30, 0.16, 0.05, 1), 0.9, grime=0.8, bump=0.2)
+
+# ---------------------------------------------------------------- geometry helpers
+TEX = None
+TH = 1.22
+def finish(o, m, sub=2, disp=0.0):
+    global TEX
+    o.data.materials.append(m)
+    for p in o.data.polygons: p.use_smooth = True
+    if sub:
+        s = o.modifiers.new('sub', 'SUBSURF'); s.levels = min(sub, 2); s.render_levels = sub
+    if disp:
+        if TEX is None:
+            TEX = bpy.data.textures.new('wrinkle', 'CLOUDS'); TEX.noise_scale = 0.22; TEX.noise_depth = 3
+        d = o.modifiers.new('wr', 'DISPLACE'); d.texture = TEX; d.strength = disp; d.mid_level = 0.5
+        d.texture_coords = 'GLOBAL'
+    return o
+
+def sphere(name, loc, sc, m, rot=(0, 0, 0), seg=40, rings=24, sub=0, disp=0.0):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=rings, radius=1, location=loc, rotation=rot)
+    o = bpy.context.object; o.name = name; o.scale = sc
+    return finish(o, m, sub, disp)
+
+def interp(ctrl, n, e):
+    pts = []
+    for i in range(n):
+        t = 0.02 + 0.96 * i / (n - 1)
+        for k in range(len(ctrl) - 1):
+            if ctrl[k][0] <= t <= ctrl[k + 1][0]:
+                u = (t - ctrl[k][0]) / max(1e-6, ctrl[k + 1][0] - ctrl[k][0]); u = (1 - math.cos(u * math.pi)) / 2
+                r = ctrl[k][1] * (1 - u) + ctrl[k + 1][1] * u; break
+        else:
+            r = ctrl[-1][1]
+        if e:
+            f = 1.0
+            if t < e: f = math.sqrt(max(0, 1 - (1 - t / e) ** 2))
+            if t > 1 - e: f = math.sqrt(max(0, 1 - (1 - (1 - t) / e) ** 2))
+            r *= max(f, 0.04)
+        pts.append((t, r))
+    return pts
+
+def lathe(name, a, b, ctrl, m, ysc=1.0, xsc=1.0, seg=36, up=(0, 0, 1), sub=1, e=0.14, n=18, disp=0.0, dome=0.0):
+    a = V(a); b = V(b); ax = b - a; L = ax.length; axn = ax.normalized(); upv = V(up)
+    if abs(axn.dot(upv)) > 0.97: upv = V((0, -1, 0)) if abs(axn.y) < 0.9 else V((1, 0, 0))
+    ex = axn.cross(upv).normalized(); ey = axn.cross(ex).normalized()
+    prof = interp(ctrl, n, e)
+    bm = bmesh.new(); rings = []
+    for t, r in prof:
+        c = a + axn * (L * t)
+        rings.append([bm.verts.new(c + ex * (r * xsc * math.cos(2 * math.pi * i / seg)) + ey * (r * ysc * math.sin(2 * math.pi * i / seg))) for i in range(seg)])
+    for k in range(len(rings) - 1):
+        for i in range(seg):
+            bm.faces.new((rings[k][i], rings[k][(i + 1) % seg], rings[k + 1][(i + 1) % seg], rings[k + 1][i]))
+    for ring, sgn, (t, r) in ((rings[0], -1, prof[0]), (rings[-1], 1, prof[-1])):
+        c = a + axn * (L * t) + axn * sgn * (0.2 * L * 0.1 + dome)
+        pv = bm.verts.new(c)
+        for i in range(seg):
+            bm.faces.new((ring[i], ring[(i + 1) % seg], pv) if sgn < 0 else (ring[(i + 1) % seg], ring[i], pv))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o)
+    return finish(o, m, sub, disp)
+
+def limb(name, a, b, r0, r1, m, bulge=0.12, ysc=1.0, **kw):
+    r0 *= TH; r1 *= TH
+    ctrl = [(0, r0), (0.5, (r0 + r1) / 2 * (1 + bulge)), (1, r1)]
+    return lathe(name, a, b, ctrl, m, ysc=ysc, e=0.1, **kw)
+
+def teeth(name, cx, cy, cz, rx, ry, n, a0, a1, size, up, m):
+    for i in range(n):
+        a = a0 + (a1 - a0) * i / (n - 1)
+        p = V((cx + rx * math.cos(a), cy - ry * math.sin(a), cz))
+        s = size * random.uniform(0.75, 1.15)
+        d = V((0, 0, 1 if up else -1))
+        tilt = V((math.cos(a) * 0.15, -math.sin(a) * 0.15, 0))
+        lathe(f'{name}{i}', p, p + (d + tilt) * s, [(0, 0.022), (1, 0.004)], m, seg=8, sub=1, e=0.2, n=6, up=(0, 1, 0), disp=0)
+
+def eye(side, cx, cy, cz, r, ring_m, iris_m, lidcol=None, tilt=0.0):
+    x = side * cx
+    sphere('socket', (x, cy + 0.01, cz), (r * 1.12, r * 0.8, r * 1.1), M['inside'], sub=0)
+    sphere('eyeball', (x, cy - 0.03, cz), (r * 0.8, r * 0.55, r * 0.8), ring_m)
+    sphere('iris', (x, cy - 0.07, cz - r * 0.04), (r * 0.5, r * 0.22, r * 0.5), iris_m)
+    sphere('pupil', (x, cy - 0.085, cz - r * 0.04), (r * 0.26, r * 0.14, r * 0.3), M['black'])
+    # heavy brow lid
+    lathe('brow', (x - side * r * 1.35, cy - 0.01, cz + r * 0.55 + r * 0.45), (x + side * r * 1.35, cy - 0.01, cz + r * (0.55 + tilt * side - 0.7 * side * 0)), [(0, r * .6), (0.5, r * .75), (1, r * .5)], lidcol or M['fur'], ysc=0.8, up=(0, -1, 0), sub=1, e=0.2)
+
+def bow(cx, cy, cz, s=1.0):
+    for sd in (-1, 1):
+        lathe('bow', (cx, cy, cz), (cx + sd * 0.2 * s, cy, cz + sd * 0.01), [(0, 0.03 * s), (1, 0.095 * s)], M['purple'], ysc=0.55, up=(0, -1, 0), e=0.06, n=10, disp=0.003)
+    sphere('knot', (cx, cy - 0.01, cz), (0.05 * s, 0.045 * s, 0.05 * s), M['purple'])
+
+def hand(wrist, d, spread=1.0, s=1.0):
+    d = V(d).normalized(); w = V(wrist)
+    sphere('palm', w + d * 0.06 * s, (0.075 * s, 0.065 * s, 0.075 * s), M['fur'], sub=0, disp=0.004)
+    side = d.cross(V((0, -1, 0))).normalized()
+    for i, off in enumerate((-1.5, -0.5, 0.5, 1.5)):
+        fd = (d + side * off * 0.16 * spread + V((0, -0.05, 0))).normalized()
+        st = w + d * 0.1 * s + side * off * 0.032 * s
+        lathe('finger', st, st + fd * 0.17 * s, [(0, 0.03 * s), (1, 0.024 * s)], M['fur'], seg=14, sub=1, e=0.25, n=8, up=(0, -1, 0))
+    td = (d + side * -2.2 * 0.16 + V((0, -0.2, 0))).normalized()
+    st = w + d * 0.04 * s + side * -0.07 * s
+    lathe('thumb', st, st + td * 0.13 * s, [(0, 0.03 * s), (1, 0.024 * s)], M['fur'], seg=14, sub=1, e=0.25, n=8, up=(0, -1, 0))
+
+def joint(p, r, s=1.0):
+    p = V(p)
+    lathe('jrod', p - V((r * 1.6, 0, 0)), p + V((r * 1.6, 0, 0)), [(0, r * 0.8), (1, r * 0.8)], M['metal'], seg=20, sub=1, e=0.1, n=6, up=(0, 0, 1))
+    sphere('jt', p, (r * 1.15, r * 1.15, r * 1.15), M['rubber'], sub=0)
+    for sx in (-1, 1):
+        lathe('jbolt', p + V((sx * r * 1.5, 0, 0)), p + V((sx * r * 1.9, 0, 0)), [(0, r * 0.45), (1, r * 0.45)], M['metal'], seg=12, sub=0, e=0.2, n=4)
+
+# ---------------------------------------------------------------- body
+def body(kind):
+    W = {'springbonnie': 1.0, 'foxy': 0.95, 'fredbear': 1.18}[kind]
+    lower = M['brown'] if kind == 'foxy' else M['fur']
+    legc = M['brown'] if kind == 'foxy' else M['fur']
+    # torso
+    ct = [(0, 0.28), (0.2, 0.36), (0.45, 0.35), (0.72, 0.33), (1, 0.25)]
+    lathe('torso', (0, 0, 0.88), (0, 0, 1.64), ct, M['fur'], xsc=W, ysc=0.80, seg=48, n=24, sub=2, disp=0.012, e=0.1)
+    if kind == 'foxy':
+        lathe('pants', (0, 0, 0.84), (0, 0, 1.12), [(0, 0.27), (0.6, 0.32), (1, 0.32)], M['brown'], xsc=W, ysc=0.82, seg=48, sub=2, disp=0.01, e=0.06)
+    sphere('belly', (0, -0.205, 1.22), (0.2 * W, 0.085, 0.30), M['belly'], sub=0, disp=0.008)
+    for i, z in enumerate((1.50, 1.40)):
+        sphere('btn', (0, -0.215, z), (0.026, 0.014, 0.026), M['black'], sub=0)
+    def patch(name, loc, sc):
+        sphere(name + 'h', loc, sc, M['inside'], sub=0)
+        for k in range(3):
+            lathe(name + 'rib', V(loc) + V((-sc[0] * 0.8, -sc[1] * 0.2, (k - 1) * sc[2] * 0.5)), V(loc) + V((sc[0] * 0.8, -sc[1] * 0.2, (k - 1) * sc[2] * 0.5)), [(0, 0.012), (1, 0.012)], M['metal'], seg=8, sub=0, e=0.2, n=4)
+    if kind == 'foxy':
+        patch('bp', (0.0, -0.24, 1.0), (0.12, 0.05, 0.08)); patch('cp', (-0.14, -0.25, 1.4), (0.06, 0.04, 0.07))
+    if kind == 'springbonnie': patch('kp', (0.18, -0.26, 1.0), (0.06, 0.04, 0.07))
+    if kind == 'fredbear': patch('sp', (-0.2, -0.27, 0.98), (0.06, 0.04, 0.07))
+    # neck exposed endo
+    limb('neck', (0, 0, 1.58), (0, 0, 1.78), 0.075, 0.075, M['metal'], bulge=0, seg=20)
+    for z in (1.64, 1.70, 1.76):
+        lathe('neckring', (0, 0, z), (0, 0, z + 0.025), [(0, 0.09), (1, 0.09)], M['rubber'], seg=20, e=0.3, n=6)
+    # shoulders / arms
+    arms = {
+        'springbonnie': {'L': ((0.42, 0, 1.55), (0.50, -0.02, 1.15), (0.50, -0.12, 0.80)),
+                         'R': ((-0.42, 0, 1.55), (-0.85, -0.03, 1.52), (-1.33, -0.10, 1.50))},
+        'foxy': {'L': ((0.40, 0, 1.52), (0.60, -0.05, 1.20), (0.72, -0.22, 0.98)),
+                 'R': ((-0.40, 0, 1.52), (-0.58, -0.05, 1.20), (-0.50, -0.22, 0.95))},
+        'fredbear': {'L': ((0.46, 0, 1.52), (0.66, -0.04, 1.18), (0.74, -0.20, 0.92)),
+                     'R': ((-0.46, 0, 1.52), (-0.66, -0.04, 1.18), (-0.74, -0.20, 0.92))},
+    }[kind]
+    for s, (sh, el, wr) in arms.items():
+        sphere('shoulder', sh, (0.17, 0.17, 0.17), M['fur'], sub=0, disp=0.008)
+        joint(V(sh) + V((0.0, 0, -0.02)), 0.0001)
+        du = (V(el) - V(sh)).normalized(); dl = (V(wr) - V(el)).normalized()
+        limb('uarm', sh, V(el) - du * 0.07, 0.125, 0.105, M['fur'], seg=32, disp=0.01)
+        joint(el, 0.07)
+        limb('larm', V(el) + dl * 0.07, wr, 0.105, 0.085, M['fur'], seg=32, disp=0.01)
+        sphere('cuff', wr, (0.11, 0.11, 0.11), M['rubber'], sub=0)
+        d = V(wr) - V(el)
+        hand(wr, d, spread=1.0, s=1.35)
+    # legs
+    for sx in (-1, 1):
+        hip = (sx * 0.19 * W, 0, 0.95); kn = (sx * 0.21 * W, -0.03, 0.55); an = (sx * 0.21 * W, 0.0, 0.16)
+        limb('thigh', hip, V(kn) + V((0, 0, 0.07)), 0.17, 0.13, legc, seg=32, disp=0.01)
+        joint(kn, 0.08)
+        limb('shin', V(kn) - V((0, 0, 0.07)), an, 0.125, 0.105, legc, seg=32, disp=0.01)
+        lathe('foot', (sx * 0.21 * W, 0.16, 0.09), (sx * 0.21 * W, -0.36, 0.085), [(0, 0.15), (0.4, 0.165), (0.8, 0.14), (1, 0.10)], M['fur'], ysc=0.62, up=(0, 0, 1), seg=36, sub=2, disp=0.008, e=0.1)
+        for tx in (-0.07, 0, 0.07):
+            sphere('toe', (sx * 0.21 * W + tx, -0.38, 0.085), (0.052, 0.07, 0.05), M['fur'], sub=0)
+            sphere('claw', (sx * 0.21 * W + tx, -0.44, 0.075), (0.02, 0.025, 0.02), M['black'], sub=0)
+
+# ---------------------------------------------------------------- heads
+def head_bunny():
+    z = 1.97
+    sphere('head', (0, 0.0, z), (0.31, 0.29, 0.29), M['fur'], seg=48, rings=32, sub=1, disp=0.01)
+    lathe('muzzle', (0, -0.06, z - 0.05), (0, -0.55, z - 0.12), [(0, 0.20), (0.5, 0.16), (1, 0.12)], M['belly'], ysc=0.72, seg=40, sub=2, disp=0.006)
+    sphere('nose', (0, -0.57, z - 0.04), (0.055, 0.035, 0.04), M['black'])
+    sphere('cavity', (0, -0.26, z - 0.24), (0.12, 0.25, 0.08), M['inside'], sub=0)
+    lathe('jaw', (0, -0.02, z - 0.31), (0, -0.50, z - 0.42), [(0, 0.17), (0.6, 0.13), (1, 0.09)], M['belly'], ysc=0.45, seg=36, sub=2, disp=0.006)
+    teeth('tu', 0, -0.22, z - 0.17, 0.11, 0.25, 9, 0.2, math.pi - 0.2, 0.11, False, M['teeth'])
+    teeth('tl', 0, -0.2, z - 0.345, 0.09, 0.22, 8, 0.25, math.pi - 0.25, 0.08, True, M['teeth'])
+    for sd in (-1, 1):
+        eye(sd, 0.13, -0.235, z + 0.06, 0.075, M['eye'], M['eyeg'])
+        sphere('cheek', (sd * 0.17, -0.2, z - 0.1), (0.08, 0.07, 0.07), M['belly'], sub=0)
+        # long ears
+        base = V((sd * 0.14, 0.02, z + 0.24)); mid = base + V((sd * 0.07, 0.0, 0.42)); tip = mid + V((sd * (0.10 if sd > 0 else 0.03), 0.02, 0.36))
+        lathe('ear1', base, mid, [(0, 0.16), (1, 0.16)], M['fur'], ysc=0.2, up=(0, -1, 0), sub=2, e=0.05, disp=0.0)
+        lathe('ear2', mid, tip, [(0, 0.16), (0.7, 0.15), (1, 0.09)], M['fur'], ysc=0.2, up=(0, -1, 0), sub=2, e=0.18, disp=0.0)
+        lathe('earin', base + V((0, -0.035, 0.03)), tip + V((0, -0.03, -0.03)), [(0, 0.09), (0.5, 0.1), (1, 0.05)], M['earin'], ysc=0.1, up=(0, -1, 0), sub=1, e=0.2, n=16)
+    return z
+
+def head_fox():
+    z = 1.97
+    sphere('head', (0, 0.0, z), (0.28, 0.27, 0.26), M['fur'], seg=48, rings=32, sub=1, disp=0.01)
+    lathe('snout', (0, -0.06, z - 0.03), (0, -0.62, z - 0.12), [(0, 0.17), (0.5, 0.12), (1, 0.08)], M['fur'], ysc=0.66, seg=40, sub=2, disp=0.006)
+    sphere('nose', (0, -0.64, z - 0.095), (0.05, 0.04, 0.04), M['black'])
+    sphere('cavity', (0, -0.26, z - 0.27), (0.11, 0.22, 0.12), M['inside'], sub=0)
+    lathe('jaw', (0, -0.02, z - 0.33), (0, -0.56, z - 0.58), [(0, 0.15), (0.6, 0.11), (1, 0.07)], M['belly'], ysc=0.45, seg=36, sub=2, disp=0.006)
+    sphere('tongue', (0, -0.28, z - 0.37), (0.06, 0.15, 0.025), mat('tongue', (0.25, 0.03, 0.04, 1), 0.5), sub=0)
+    teeth('tu', 0, -0.20, z - 0.15, 0.085, 0.27, 9, 0.25, math.pi - 0.25, 0.11, False, M['teeth'])
+    teeth('tl', 0, -0.15, z - 0.38, 0.075, 0.22, 8, 0.25, math.pi - 0.25, 0.09, True, M['teeth'])
+    for sd in (-1, 1):
+        eye(sd, 0.115, -0.215, z + 0.06, 0.065, M['eye'], M['eyey'], tilt=0.25)
+        ex = sd * 0.13
+        lathe('ear', V((ex, 0.0, z + 0.2)), V((sd * 0.38, 0.06, z + 0.78)), [(0, 0.2), (0.35, 0.15), (1, 0.01)], M['fur'], ysc=0.2, up=(0, -1, 0), sub=2, e=0.04, disp=0.008)
+        lathe('earin', V((ex + sd * 0.02, -0.035, z + 0.26)), V((sd * 0.36, 0.02, z + 0.68)), [(0, 0.11), (0.4, 0.09), (1, 0.006)], M['earin'], ysc=0.15, up=(0, -1, 0), sub=1, e=0.04)
+    # purple eye patch (character's right eye = -x)
+    sphere('patch', (-0.115, -0.185, z + 0.065), (0.115, 0.075, 0.115), M['purple'], sub=0, disp=0.004)
+    sphere('eye_r', (-0.115, -0.235, z + 0.06), (0.062, 0.04, 0.062), M['eyey'], sub=0)
+    sphere('pupil_r', (-0.115, -0.262, z + 0.06), (0.025, 0.014, 0.03), M['black'], sub=0)
+    return z
+
+def head_fred():
+    z = 2.0
+    sphere('head', (0, 0.0, z), (0.37, 0.33, 0.33), M['fur'], seg=48, rings=32, sub=1, disp=0.01)
+    lathe('muzzle', (0, -0.1, z - 0.08), (0, -0.40, z - 0.12), [(0, 0.24), (0.5, 0.22), (1, 0.17)], M['belly'], xsc=1.1, ysc=0.6, seg=40, sub=2, disp=0.006)
+    sphere('nose', (0, -0.41, z - 0.0), (0.07, 0.04, 0.05), M['black'])
+    sphere('cavity', (0, -0.2, z - 0.27), (0.21, 0.19, 0.12), M['inside'], sub=0)
+    lathe('jaw', (0, -0.02, z - 0.35), (0, -0.36, z - 0.45), [(0, 0.24), (0.6, 0.20), (1, 0.14)], M['belly'], xsc=1.05, ysc=0.42, seg=36, sub=2, disp=0.006)
+    teeth('tu', 0, -0.16, z - 0.19, 0.19, 0.2, 12, 0.1, math.pi - 0.1, 0.12, False, M['teeth'])
+    teeth('tl', 0, -0.14, z - 0.38, 0.16, 0.19, 10, 0.15, math.pi - 0.15, 0.09, True, M['teeth'])
+    for sd in (-1, 1):
+        eye(sd, 0.15, -0.265, z + 0.08, 0.09, M['eye'], M['eyey'])
+        sphere('ear', (sd * 0.3, 0.03, z + 0.28), (0.13, 0.08, 0.13), M['fur'], sub=0, disp=0.008)
+        sphere('earin', (sd * 0.3, -0.03, z + 0.28), (0.085, 0.05, 0.085), M['earin'], sub=0)
+    # tiny top hat
+    lathe('hat', (0, 0.0, z + 0.3), (0, 0.0, z + 0.58), [(0, 0.22), (0.08, 0.22), (0.1, 0.13), (1, 0.125)], M['black'], seg=40, sub=1, e=0.02, n=14)
+    lathe('hatband', (0, 0.0, z + 0.34), (0, 0.0, z + 0.41), [(0, 0.135), (1, 0.135)], M['purple'], seg=40, sub=0, e=0.3, n=5)
+    return z
+
+# ---------------------------------------------------------------- scene
+def setup(res, samples, out):
+    sc = bpy.context.scene
+    sc.render.engine = 'CYCLES'; sc.cycles.samples = samples; sc.cycles.device = 'CPU'
+    sc.cycles.use_denoising = True
+    sc.render.resolution_x = int(900 * res); sc.render.resolution_y = int(1250 * res)
+    sc.render.image_settings.file_format = 'PNG'
+    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
+    w.node_tree.nodes['Background'].inputs[0].default_value = (0.006, 0.006, 0.007, 1)
+    # backdrop
+    bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 4, 0), rotation=(math.pi / 2, 0, 0))
+    bd = bpy.context.object; bd.data.materials.append(mat('bd', (0.008, 0.007, 0.006, 1), 1.0, grime=0.8, scale=2))
+    bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, 0)); fl = bpy.context.object
+    fl.data.materials.append(mat('fl', (0.012, 0.01, 0.008, 1), 0.7, grime=0.9, scale=3))
+    def area(loc, energy, col, size, target=(0, 0, 1.5)):
+        bpy.ops.object.light_add(type='AREA', location=loc); l = bpy.context.object
+        l.data.energy = energy; l.data.color = col; l.data.size = size
+        d = V(target) - V(loc); l.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    area((-3, -5, 4.5), 330, (1, 0.78, 0.55), 3.5)
+    area((3.5, -4, 2.0), 70, (0.8, 0.85, 1.0), 3)
+    area((-3.5, 3, 3.5), 600, (0.55, 0.4, 1.0), 2.5)
+    area((3.5, 3, 3.5), 600, (0.3, 0.7, 0.6), 2.5)
+    area((0, -3, 0.4), 60, (1, 0.7, 0.4), 3)
+
+def camera(kind, view):
+    cz = {'springbonnie': 1.5, 'foxy': 1.45, 'fredbear': 1.4}[kind]
+    ang = {'front': 0, '34': 38}[view]
+    dist = 8.6
+    loc = V((math.sin(math.radians(ang)) * dist * -1 * -1, -math.cos(math.radians(ang)) * dist, cz + 0.3))
+    loc.x = math.sin(math.radians(ang)) * dist
+    bpy.ops.object.camera_add(location=loc); c = bpy.context.object
+    c.data.lens = 85; c.data.sensor_width = 36
+    tgt = V((0, 0, cz)); c.rotation_euler = (tgt - loc).to_track_quat('-Z', 'Y').to_euler()
+    bpy.context.scene.camera = c
+    if kind == 'springbonnie' and view == 'front': c.data.shift_x = 0.0
+
+def main():
+    kind, out = sys.argv[1], sys.argv[2]
+    samples = int(sys.argv[3]) if len(sys.argv) > 3 else 48
+    res = float(sys.argv[4]) if len(sys.argv) > 4 else 0.6
+    views = sys.argv[5].split(',') if len(sys.argv) > 5 else ['front']
+    os.makedirs(out, exist_ok=True)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    make_mats(); body(kind)
+    before = set(bpy.data.objects)
+    {'springbonnie': head_bunny, 'foxy': head_fox, 'fredbear': head_fred}[kind]()
+    emp = bpy.data.objects.new('headpivot', None); bpy.context.collection.objects.link(emp)
+    emp.location = (0, 0, 1.72); hs = 1.28; emp.scale = (hs, hs, hs); bpy.context.view_layer.update()
+    for o in set(bpy.data.objects) - before - {emp}:
+        o.parent = emp; o.matrix_parent_inverse = emp.matrix_world.inverted()
+    bow(0, -0.2, 1.66, 1.1 if kind != 'fredbear' else 1.3)
+    setup(res, samples, out)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, f'{kind}.blend'))
+    if '--glb' in sys.argv:
+        for o in bpy.context.scene.objects:
+            o.select_set(o.type == 'MESH' and o.name not in ('Plane', 'Plane.001'))
+        bpy.ops.export_scene.gltf(filepath=os.path.join(out, f'{kind}.glb'), use_selection=True, export_apply=True)
+    for v in views:
+        for o in [o for o in bpy.data.objects if o.type == 'CAMERA']: bpy.data.objects.remove(o)
+        camera(kind, v)
+        bpy.context.scene.render.filepath = os.path.join(out, f'{kind}_{v}.png')
+        bpy.ops.render.render(write_still=True)
+
+main()
