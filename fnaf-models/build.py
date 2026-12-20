@@ -86,12 +86,12 @@ def make_mats():
     M['purple'] = mat('purple', (0.12, 0.05, 0.19, 1), 0.65, grime=0.5, bump=0.1)
     M['black'] = mat('black', (0.012, 0.01, 0.01, 1), 0.5)
     M['inside'] = mat('inside', (0.004, 0.002, 0.002, 1), 0.9)
-    M['teeth'] = mat('teeth', (0.5, 0.38, 0.17, 1), 0.4, grime=1.0, scale=12)
+    M['teeth'] = mat('teeth', (0.75, 0.68, 0.45, 1), 0.4, grime=1.0, scale=12)
     M['metal'] = mat('metal', (0.3, 0.3, 0.32, 1), 0.5, metal=1.0, grime=0.7, scale=10)
     M['rubber'] = mat('rubber', (0.09, 0.085, 0.085, 1), 0.55, grime=0.6, scale=6)
     M['eye'] = mat('eye', (0.55, 0.5, 0.38, 1), 0.3)
     M['eyeg'] = mat('eyeg', (0.22, 0.3, 0.1, 1), 0.4, emit=(0.3, 0.5, 0.1, 1))
-    M['eyey'] = mat('eyey', (0.03, 0.02, 0.01, 1), 0.3, emit=(0.5, 0.3, 0.05, 1))
+    M['eyey'] = mat('eyey', (0.03, 0.02, 0.01, 1), 0.25, emit=(0.35, 0.3, 0.1, 1))
     M['eyed'] = mat('eyed', (0.02, 0.015, 0.01, 1), 0.6)
     M['earin'] = mat('earin', (0.30, 0.16, 0.05, 1), 0.9, grime=0.15, bump=0.1)
 
@@ -210,7 +210,7 @@ def joint(p, r, s=1.0):
 
 # ---------------------------------------------------------------- body
 def body(kind):
-    W = {'springbonnie': 0.88, 'foxy': 0.84, 'fredbear': 1.15}[kind]
+    W = {'springbonnie': 0.88, 'foxy': 0.84, 'fredbear': 1.05}[kind]
     lower = M['brown'] if kind == 'foxy' else M['fur']
     legc = M['brown'] if kind == 'foxy' else M['fur']
     # torso
@@ -312,10 +312,10 @@ def head_fred():
     sphere('cheekr', (0.3, -0.18, z - 0.12), (0.15, 0.15, 0.15), M['fur'], sub=1, disp=0.01)
     lathe('muzzle', (0, -0.1, z - 0.06), (0, -0.40, z - 0.1), [(0, 0.26), (0.5, 0.27), (1, 0.22)], M['belly'], xsc=1.15, ysc=0.75, seg=40, sub=2, disp=0.006)
     sphere('nose', (0, -0.41, z + 0.03), (0.08, 0.04, 0.055), M['black'])
-    sphere('cavity', (0, -0.24, z - 0.27), (0.36, 0.12, 0.085), M['inside'], sub=0)
+    sphere('cavity', (0, -0.24, z - 0.27), (0.44, 0.13, 0.11), M['inside'], sub=0)
     sphere('jaw', (0, -0.1, z - 0.36), (0.38, 0.3, 0.14), M['fur'], seg=40, rings=24, sub=1, disp=0.008)
-    teeth('tu', 0, -0.22, z - 0.21, 0.27, 0.2, 14, 0.12, math.pi - 0.12, 0.035, False, M['teeth'], 0.05)
-    teeth('tl', 0, -0.2, z - 0.35, 0.24, 0.19, 12, 0.15, math.pi - 0.15, 0.03, True, M['teeth'], 0.045)
+    teeth('tu', 0, -0.22, z - 0.2, 0.34, 0.2, 14, 0.12, math.pi - 0.12, 0.06, False, M['teeth'], 0.05)
+    teeth('tl', 0, -0.2, z - 0.36, 0.3, 0.19, 12, 0.15, math.pi - 0.15, 0.05, True, M['teeth'], 0.045)
     for sd in (-1, 1):
         sphere('sock', (sd * 0.2, -0.28, z + 0.1), (0.18, 0.07, 0.15), M['inside'], sub=0)
         eye(sd, 0.2, -0.3, z + 0.1, 0.1, M['eyey'], M['eyed'], tilt=-0.35)
@@ -374,7 +374,7 @@ def main():
     before = set(bpy.data.objects)
     {'springbonnie': head_bunny, 'foxy': head_fox, 'fredbear': head_fred}[kind]()
     emp = bpy.data.objects.new('headpivot', None); bpy.context.collection.objects.link(emp)
-    emp.location = (0, 0, 1.72); hs = {'springbonnie': 0.95, 'foxy': 0.95, 'fredbear': 1.1}[kind]; emp.scale = (hs, hs, hs); bpy.context.view_layer.update()
+    emp.location = (0, 0, 1.72); hs = {'springbonnie': 0.95, 'foxy': 0.95, 'fredbear': 1.1}[kind]; emp.scale = (hs*0.88, hs, hs*0.9) if kind=='fredbear' else (hs, hs, hs); bpy.context.view_layer.update()
     for o in set(bpy.data.objects) - before - {emp}:
         o.parent = emp; o.matrix_parent_inverse = emp.matrix_world.inverted()
     emp.location.z += 2.45 - (1.72 + 0.25 * hs)
