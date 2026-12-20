@@ -159,7 +159,7 @@ def lathe(name, a, b, ctrl, m, ysc=1.0, xsc=1.0, seg=36, up=(0, 0, 1), sub=1, e=
 def limb(name, a, b, r0, r1, m, bulge=0.12, ysc=1.0, **kw):
     r0 *= TH; r1 *= TH
     ctrl = [(0, r0), (0.5, (r0 + r1) / 2 * (1 + bulge)), (1, r1)]
-    return lathe(name, a, b, ctrl, m, ysc=ysc, e=0.1, **kw)
+    return lathe(name, a, b, ctrl, m, ysc=ysc, e=0.2, **kw)
 
 def teeth(name, cx, cy, cz, rx, ry, n, a0, a1, size, up, m, w=0.022):
     for i in range(n):
@@ -312,10 +312,10 @@ def head_fred():
     sphere('cheekr', (0.3, -0.18, z - 0.12), (0.15, 0.15, 0.15), M['fur'], sub=1, disp=0.01)
     lathe('muzzle', (0, -0.1, z - 0.06), (0, -0.40, z - 0.1), [(0, 0.26), (0.5, 0.27), (1, 0.22)], M['belly'], xsc=1.15, ysc=0.75, seg=40, sub=2, disp=0.006)
     sphere('nose', (0, -0.41, z + 0.03), (0.08, 0.04, 0.055), M['black'])
-    sphere('cavity', (0, -0.2, z - 0.3), (0.46, 0.16, 0.2), M['inside'], sub=0)
-    lathe('jaw', (0, -0.02, z - 0.44), (0, -0.36, z - 0.5), [(0, 0.3), (0.6, 0.25), (1, 0.18)], M['fur'], xsc=1.25, ysc=0.4, seg=36, sub=2, disp=0.008)
-    teeth('tu', 0, -0.18, z - 0.2, 0.34, 0.21, 14, 0.12, math.pi - 0.12, 0.07, False, M['teeth'], 0.05)
-    teeth('tl', 0, -0.16, z - 0.42, 0.3, 0.2, 12, 0.15, math.pi - 0.15, 0.06, True, M['teeth'], 0.045)
+    sphere('cavity', (0, -0.24, z - 0.27), (0.36, 0.12, 0.085), M['inside'], sub=0)
+    sphere('jaw', (0, -0.1, z - 0.36), (0.38, 0.3, 0.14), M['fur'], seg=40, rings=24, sub=1, disp=0.008)
+    teeth('tu', 0, -0.22, z - 0.21, 0.27, 0.2, 14, 0.12, math.pi - 0.12, 0.035, False, M['teeth'], 0.05)
+    teeth('tl', 0, -0.2, z - 0.35, 0.24, 0.19, 12, 0.15, math.pi - 0.15, 0.03, True, M['teeth'], 0.045)
     for sd in (-1, 1):
         sphere('sock', (sd * 0.2, -0.28, z + 0.1), (0.18, 0.07, 0.15), M['inside'], sub=0)
         eye(sd, 0.2, -0.3, z + 0.1, 0.1, M['eyey'], M['eyed'], tilt=-0.35)
@@ -331,6 +331,7 @@ def setup(res, samples, out):
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'; sc.cycles.samples = samples; sc.cycles.device = 'CPU'
     sc.cycles.use_denoising = True
+    sc.view_settings.view_transform = 'Standard'
     sc.render.resolution_x = int(900 * res); sc.render.resolution_y = int(1250 * res)
     sc.render.image_settings.file_format = 'PNG'
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
