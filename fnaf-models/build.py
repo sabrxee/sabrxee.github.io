@@ -177,7 +177,7 @@ def eye(side, cx, cy, cz, r, ring_m, iris_m, lidcol=None, tilt=0.0):
     sphere('eyeball', (x, cy - 0.04, cz), (r * 0.62, r * 0.45, r * 0.62), iris_m)
     sphere('iris', (x, cy - 0.085, cz - r * 0.04), (r * 0.42, r * 0.2, r * 0.42), ring_m)
     sphere('pupil', (x, cy - 0.085, cz - r * 0.04), (r * 0.12, r * 0.08, r * 0.16), M['black'])
-    sphere('browr', (x, cy - 0.015, cz + r * 1.15), (r * 1.5, r * 0.75, r * 0.5), lidcol or M['fur'], rot=(0.0, 0, 0), sub=0)
+    sphere('browr', (x, cy - 0.015, cz + r * 1.15), (r * 1.9, r * 0.85, r * 0.65), lidcol or M['fur'], rot=(0.0, 0, 0), sub=0)
     # heavy brow lid
     lathe('brow', (x - side * r * 1.35, cy - 0.01, cz + r * 0.7), (x + side * r * 1.35, cy - 0.01, cz + r * 1.5), [(0, r * .6), (0.5, r * .75), (1, r * .5)], lidcol or M['fur'], ysc=0.8, up=(0, -1, 0), sub=1, e=0.2)
 
@@ -200,10 +200,13 @@ def hand(wrist, d, spread=1.0, s=1.0):
 
 def joint(p, r, s=1.0):
     p = V(p)
-    lathe('jrod', p - V((r * 1.6, 0, 0)), p + V((r * 1.6, 0, 0)), [(0, r * 0.8), (1, r * 0.8)], M['metal'], seg=20, sub=1, e=0.1, n=6, up=(0, 0, 1))
-    sphere('jt', p, (r * 1.15, r * 1.15, r * 1.15), M['rubber'], sub=0)
-    for sx in (-1, 1):
-        lathe('jbolt', p + V((sx * r * 1.5, 0, 0)), p + V((sx * r * 1.9, 0, 0)), [(0, r * 0.45), (1, r * 0.45)], M['metal'], seg=12, sub=0, e=0.2, n=4)
+    # dark exposed core with gunmetal collars, rods and cables
+    lathe('jcore', p - V((0, 0, r * 1.0)), p + V((0, 0, r * 1.0)), [(0, r * 0.62), (1, r * 0.62)], M['black'], seg=20, sub=0, e=0.1, n=6, up=(0, 1, 0))
+    for sz in (-1, 1):
+        lathe('jcollar', p + V((0, 0, sz * r * 0.9)), p + V((0, 0, sz * r * 0.6)), [(0, r * 0.85), (1, r * 0.85)], M['metal'], seg=24, sub=0, e=0.12, n=5, up=(0, 1, 0))
+    for sx in (-0.45, 0.45):
+        lathe('jrod', p + V((sx * r, -r * 0.5, -r * 0.85)), p + V((sx * r, -r * 0.5, r * 0.85)), [(0, 0.012), (1, 0.012)], M['metal'], seg=8, sub=0, e=0.2, n=4, up=(0, 1, 0))
+    lathe('jpin', p - V((r * 1.1, 0, 0)), p + V((r * 1.1, 0, 0)), [(0, r * 0.22), (1, r * 0.22)], M['metal'], seg=12, sub=0, e=0.1, n=4, up=(0, 0, 1))
 
 # ---------------------------------------------------------------- body
 def body(kind):
@@ -244,19 +247,19 @@ def body(kind):
         sphere('shoulder', sh, (0.125, 0.125, 0.125), M['fur'], sub=0, disp=0.008)
         joint(V(sh) + V((0.0, 0, -0.02)), 0.0001)
         du = (V(el) - V(sh)).normalized(); dl = (V(wr) - V(el)).normalized()
-        limb('uarm', sh, V(el) - du * 0.1, 0.14, 0.115, M['fur'], seg=32, disp=0.01)
-        joint(el, 0.105)
-        for k in (-1, 1): lathe('ering', V(el) + du*0.05*k - du*0.0, V(el) + du*0.07*k, [(0,0.12),(1,0.12)], M['rubber'], seg=20, sub=0, e=0.3, n=4)
-        limb('larm', V(el) + dl * 0.1, wr, 0.115, 0.09, M['fur'], seg=32, disp=0.01)
+        limb('uarm', sh, V(el) - du * 0.115, 0.14, 0.115, M['fur'], seg=32, disp=0.01)
+        joint(el, 0.1)
+        if False: lathe('ering', V(el) + du*0.05*k - du*0.0, V(el) + du*0.07*k, [(0,0.12),(1,0.12)], M['rubber'], seg=20, sub=0, e=0.3, n=4)
+        limb('larm', V(el) + dl * 0.115, wr, 0.115, 0.09, M['fur'], seg=32, disp=0.01)
         sphere('cuff', wr, (0.11, 0.11, 0.11), M['rubber'], sub=0)
         d = V(wr) - V(el)
         hand(wr, d, spread=1.0, s=1.1)
     # legs
     for sx in (-1, 1):
         hip = (sx * 0.19 * W, 0, 1.18); kn = (sx * 0.21 * W, -0.03, 0.68); an = (sx * 0.21 * W, 0.0, 0.17)
-        limb('thigh', hip, V(kn) + V((0, 0, 0.1)), 0.17, 0.14, legc, seg=32, disp=0.01)
+        limb('thigh', hip, V(kn) + V((0, 0, 0.115)), 0.17, 0.14, legc, seg=32, disp=0.01)
         joint(kn, 0.125)
-        limb('shin', V(kn) - V((0, 0, 0.1)), an, 0.125, 0.1, legc, seg=32, disp=0.01)
+        limb('shin', V(kn) - V((0, 0, 0.115)), an, 0.125, 0.1, legc, seg=32, disp=0.01)
         lathe('foot', (sx * 0.21 * W, 0.16, 0.09), (sx * 0.21 * W, -0.36, 0.085), [(0, 0.18), (0.4, 0.21), (0.8, 0.18), (1, 0.13)], M['fur'], ysc=0.62, up=(0, 0, 1), seg=36, sub=2, disp=0.008, e=0.1)
         for tx in (-0.07, 0, 0.07):
             sphere('toe', (sx * 0.21 * W + tx, -0.38, 0.085), (0.052, 0.07, 0.05), M['fur'], sub=0)
