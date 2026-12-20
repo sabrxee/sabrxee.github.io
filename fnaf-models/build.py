@@ -9,36 +9,71 @@ V = Vector
 # ---------------------------------------------------------------- materials
 def mat(name, col, rough=0.8, metal=0.0, grime=0.0, bump=0.0, emit=None, scale=6.0):
     m = bpy.data.materials.new(name); m.use_nodes = True
-    nt = m.node_tree; nt.nodes.clear()
-    out = nt.nodes.new('ShaderNodeOutputMaterial'); bs = nt.nodes.new('ShaderNodeBsdfPrincipled')
-    tc = nt.nodes.new('ShaderNodeTexCoord')
-    n1 = nt.nodes.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = scale; n1.inputs['Detail'].default_value = 8
-    ramp = nt.nodes.new('ShaderNodeValToRGB'); ramp.color_ramp.elements[0].position = 0.32; ramp.color_ramp.elements[1].position = 0.6
-    mix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'
-    dark = tuple(c * 0.2 for c in col[:3]) + (1,)
-    mix.inputs[6].default_value = col; mix.inputs[7].default_value = dark; mix.inputs[0].default_value = grime
-    nt.links.new(tc.outputs['Object'], n1.inputs['Vector'])
-    nt.links.new(n1.outputs['Fac'], ramp.inputs['Fac'])
-    # grime factor = ramp * grime
-    mul = nt.nodes.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; mul.inputs[1].default_value = grime
-    nt.links.new(ramp.outputs['Color'], mul.inputs[0]); nt.links.new(mul.outputs[0], mix.inputs[0])
-    if grime > 0 and metal == 0:
-        ao = nt.nodes.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = 0.25; ao.samples = 8
-        m2 = nt.nodes.new('ShaderNodeMix'); m2.data_type = 'RGBA'
-        m2.inputs[6].default_value = tuple(c * 0.12 for c in col[:3]) + (1,)
-        nt.links.new(mix.outputs[2], m2.inputs[7]); nt.links.new(ao.outputs['AO'], m2.inputs[0])
-        nt.links.new(m2.outputs[2], bs.inputs['Base Color'])
+    nt = m.node_tree; nt.nodes.clear(); N = nt.nodes; L = nt.links
+    out = N.new('ShaderNodeOutputMaterial'); bs = N.new('ShaderNodeBsdfPrincipled')
+    tc = N.new('ShaderNodeTexCoord')
+    def noise(sc, det=8, rough_=0.55, dist=0.0):
+        n = N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = sc; n.inputs['Detail'].default_value = det
+        n.inputs['Roughness'].default_value = rough_; n.inputs['Distortion'].default_value = dist
+        L.new(tc.outputs['Object'], n.inputs['Vector']); return n
+    def ramp(src, lo, hi):
+        r = N.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position = lo; r.color_ramp.elements[1].position = hi
+        L.new(src, r.inputs['Fac']); return r.outputs['Color']
+    def mixc(fac, a_, b_):
+        x = N.new('ShaderNodeMix'); x.data_type = 'RGBA'
+        if isinstance(fac, float): x.inputs[0].default_value = fac
+        else: L.new(fac, x.inputs[0])
+        for i, v in ((6, a_), (7, b_)):
+            if isinstance(v, tuple): x.inputs[i].default_value = v
+            else: L.new(v, x.inputs[i])
+        return x.outputs[2]
+    def mulf(src, f):
+        k = N.new('ShaderNodeMath'); k.operation = 'MULTIPLY'; k.inputs[1].default_value = f; L.new(src, k.inputs[0]); return k.outputs[0]
+    c = tuple(col[:3]) + (1,)
+    if metal == 0 and grime > 0:
+        warm = (col[0] * 0.55, col[1] * 0.42, col[2] * 0.3, 1)      # dirty brownish
+        dark = (col[0] * 0.12, col[1] * 0.09, col[2] * 0.07, 1)
+        pale = (min(1, col[0] * 1.35), min(1, col[1] * 1.3), min(1, col[2] * 1.2), 1)
+        n1 = noise(scale, 8)
+        blot = ramp(n1.outputs['Fac'], 0.30, 0.62)
+        x = mixc(mulf(blot, grime), c, warm)                        # blotchy colour variation
+        n2 = noise(scale * 4, 8, 0.6, 0.6)
+        stain = ramp(n2.outputs['Fac'], 0.55, 0.78)
+        x = mixc(mulf(stain, grime * 0.9), x, dark)                 # dark stains
+        vo = N.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = scale * 9; L.new(tc.outputs['Object'], vo.inputs['Vector'])
+        n3 = noise(scale * 2.5, 6)
+        worn = N.new('ShaderNodeMath'); worn.operation = 'MULTIPLY'
+        L.new(ramp(vo.outputs['Distance'], 0.0, 0.25), worn.inputs[0]); L.new(ramp(n3.outputs['Fac'], 0.55, 0.7), worn.inputs[1])
+        x = mixc(mulf(worn.outputs[0], 0.35), x, pale)              # worn pale patches
+        ng = N.new('ShaderNodeNewGeometry'); sp = N.new('ShaderNodeSeparateXYZ'); L.new(ng.outputs['Normal'], sp.inputs[0])
+        dust = ramp(sp.outputs['Z'], 0.45, 1.0)
+        x = mixc(mulf(dust, 0.22), x, pale)                         # dust on top faces
+        ao = N.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = 0.3; ao.samples = 8
+        x = mixc(ao.outputs['AO'], dark, x)                         # crease darkening
+        L.new(x, bs.inputs['Base Color'])
+        bs.inputs['Sheen Weight'].default_value = 0.6; bs.inputs['Sheen Roughness'].default_value = 0.5
+        bs.inputs['Sheen Tint'].default_value = (min(1, col[0] * 1.5), min(1, col[1] * 1.5), min(1, col[2] * 1.5), 1)
+        bs.inputs['Subsurface Weight'].default_value = 0.12; bs.inputs['Subsurface Radius'].default_value = (0.3, 0.12, 0.05)
+        bs.inputs['Specular IOR Level'].default_value = 0.25
+    elif metal and grime > 0:
+        n1 = noise(scale, 8); n2 = noise(scale * 3, 8, 0.6, 0.5)
+        rust = ramp(n2.outputs['Fac'], 0.52, 0.75)
+        x = mixc(mulf(rust, 0.8), c, (0.22, 0.09, 0.03, 1))          # rust
+        x = mixc(mulf(ramp(n1.outputs['Fac'], 0.4, 0.7), grime), x, (col[0] * 0.15, col[1] * 0.15, col[2] * 0.15, 1))
+        L.new(x, bs.inputs['Base Color'])
     else:
-        nt.links.new(mix.outputs[2], bs.inputs['Base Color'])
+        bs.inputs['Base Color'].default_value = c
     bs.inputs['Roughness'].default_value = rough; bs.inputs['Metallic'].default_value = metal
     if bump:
-        n2 = nt.nodes.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 140; n2.inputs['Detail'].default_value = 6
-        bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = bump
-        nt.links.new(tc.outputs['Object'], n2.inputs['Vector']); nt.links.new(n2.outputs['Fac'], bp.inputs['Height'])
-        nt.links.new(bp.outputs['Normal'], bs.inputs['Normal'])
+        n2 = noise(260, 4, 0.6); vo2 = N.new('ShaderNodeTexVoronoi'); vo2.inputs['Scale'].default_value = 90
+        L.new(tc.outputs['Object'], vo2.inputs['Vector'])
+        bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = min(1, bump * 2.2); bp.inputs['Distance'].default_value = 0.02
+        add = N.new('ShaderNodeMath'); add.operation = 'ADD'
+        L.new(n2.outputs['Fac'], add.inputs[0]); L.new(vo2.outputs['Distance'], add.inputs[1])
+        L.new(add.outputs[0], bp.inputs['Height']); L.new(bp.outputs['Normal'], bs.inputs['Normal'])
     if emit:
         bs.inputs['Emission Color'].default_value = emit; bs.inputs['Emission Strength'].default_value = 1.3
-    nt.links.new(bs.outputs[0], out.inputs[0])
+    L.new(bs.outputs[0], out.inputs[0])
     return m
 
 M = {}
@@ -51,12 +86,13 @@ def make_mats():
     M['purple'] = mat('purple', (0.30, 0.06, 0.45, 1), 0.6, grime=0.5, bump=0.1)
     M['black'] = mat('black', (0.012, 0.01, 0.01, 1), 0.5)
     M['inside'] = mat('inside', (0.004, 0.002, 0.002, 1), 0.9)
-    M['teeth'] = mat('teeth', (0.72, 0.66, 0.5, 1), 0.35, grime=1.0, scale=12)
+    M['teeth'] = mat('teeth', (0.55, 0.46, 0.28, 1), 0.35, grime=1.0, scale=12)
     M['metal'] = mat('metal', (0.55, 0.56, 0.6, 1), 0.32, metal=1.0, grime=0.7, scale=10)
     M['rubber'] = mat('rubber', (0.09, 0.085, 0.085, 1), 0.55, grime=0.6, scale=6)
     M['eye'] = mat('eye', (0.55, 0.5, 0.38, 1), 0.3)
     M['eyeg'] = mat('eyeg', (0.22, 0.3, 0.1, 1), 0.4, emit=(0.3, 0.5, 0.1, 1))
     M['eyey'] = mat('eyey', (0.45, 0.3, 0.06, 1), 0.4, emit=(0.6, 0.35, 0.05, 1))
+    M['eyed'] = mat('eyed', (0.02, 0.015, 0.01, 1), 0.6)
     M['earin'] = mat('earin', (0.30, 0.16, 0.05, 1), 0.9, grime=0.15, bump=0.1)
 
 # ---------------------------------------------------------------- geometry helpers
@@ -129,10 +165,11 @@ def teeth(name, cx, cy, cz, rx, ry, n, a0, a1, size, up, m, w=0.022):
     for i in range(n):
         a = a0 + (a1 - a0) * i / (n - 1)
         p = V((cx + rx * math.cos(a), cy - ry * math.sin(a), cz))
-        s = size * random.uniform(0.75, 1.15)
+        s = size * random.uniform(0.55, 1.25)
+        if random.random() < 0.15: s *= 0.5
         d = V((0, 0, 1 if up else -1))
         tilt = V((math.cos(a) * 0.15, -math.sin(a) * 0.15, 0))
-        lathe(f'{name}{i}', p, p + (d + tilt) * s, [(0, w), (1, w*0.3)], m, seg=8, sub=1, e=0.2, n=6, up=(0, 1, 0), disp=0)
+        lathe(f'{name}{i}', p, p + (d + tilt) * s, [(0, w*random.uniform(0.8,1.3)), (1, w*0.3)], m, seg=8, sub=1, e=0.2, n=6, up=(0, 1, 0), disp=0)
 
 def eye(side, cx, cy, cz, r, ring_m, iris_m, lidcol=None, tilt=0.0):
     x = side * cx
@@ -174,14 +211,14 @@ def body(kind):
     lower = M['brown'] if kind == 'foxy' else M['fur']
     legc = M['brown'] if kind == 'foxy' else M['fur']
     # torso
-    ct = [(0, 0.2), (0.2, 0.3), (0.5, 0.37), (0.8, 0.37), (1, 0.23)]
+    ct = [(0, 0.17), (0.25, 0.27), (0.55, 0.38), (0.85, 0.42), (1, 0.26)]
     lathe('torso', (0, 0, 1.25), (0, 0, 2.0), ct, M['fur'], xsc=W, ysc=0.80, seg=48, n=24, sub=2, disp=0.012, e=0.1)
     lathe('waist', (0, 0, 1.2), (0, 0, 1.28), [(0, 0.1), (1, 0.1)], M['rubber'], xsc=W, ysc=0.8, seg=40, e=0.1, n=6)
     lathe('pelvis', (0, 0, 0.98), (0, 0, 1.28), [(0, 0.21), (0.5, 0.27), (1, 0.25)], lower, xsc=W*1.05, ysc=0.82, seg=40, sub=2, disp=0.01, e=0.12)
     if False:
         lathe('pants', (0, 0, 0.84), (0, 0, 1.12), [(0, 0.27), (0.6, 0.32), (1, 0.32)], M['brown'], xsc=W, ysc=0.82, seg=48, sub=2, disp=0.01, e=0.06)
     if False: pass
-    sphere('belly', (0, -0.235, 1.6), (0.23 * W, 0.09, 0.27), M['belly'], sub=1)
+    sphere('belly', (0, -0.235, 1.6), (0.19 * W, 0.09, 0.22), M['belly'], sub=1)
     for i, z in enumerate((1.66, 1.54) if kind == 'fredbear' else (1.93, 1.83)):
         sphere('btn', (0, -0.31, z), (0.045, 0.025, 0.045) if kind == 'fredbear' else (0.026, 0.014, 0.026), M['black'], sub=0)
     def patch(name, loc, sc):
@@ -200,25 +237,26 @@ def body(kind):
                          'R': ((-0.38, 0, 1.88), (-0.72, -0.05, 1.62), (-0.98, -0.35, 1.95))},
         'foxy': {'L': ((0.38, 0, 1.86), (0.56, -0.04, 1.45), (0.62, -0.18, 1.08)),
                  'R': ((-0.38, 0, 1.86), (-0.56, -0.04, 1.45), (-0.50, -0.18, 1.08))},
-        'fredbear': {'L': ((0.46, 0, 1.86), (0.68, -0.03, 1.42), (0.72, -0.14, 1.02)),
-                     'R': ((-0.46, 0, 1.86), (-0.68, -0.03, 1.42), (-0.72, -0.14, 1.02))},
+        'fredbear': {'L': ((0.50, 0, 1.86), (0.74, -0.03, 1.36), (0.78, -0.16, 0.88)),
+                     'R': ((-0.50, 0, 1.86), (-0.74, -0.03, 1.36), (-0.78, -0.16, 0.88))},
     }[kind]
     for s, (sh, el, wr) in arms.items():
         sphere('shoulder', sh, (0.15, 0.15, 0.15), M['fur'], sub=0, disp=0.008)
         joint(V(sh) + V((0.0, 0, -0.02)), 0.0001)
         du = (V(el) - V(sh)).normalized(); dl = (V(wr) - V(el)).normalized()
-        limb('uarm', sh, V(el) - du * 0.07, 0.155, 0.13, M['fur'], seg=32, disp=0.01)
-        joint(el, 0.09)
-        limb('larm', V(el) + dl * 0.07, wr, 0.12, 0.095, M['fur'], seg=32, disp=0.01)
+        limb('uarm', sh, V(el) - du * 0.1, 0.17, 0.13, M['fur'], seg=32, disp=0.01)
+        joint(el, 0.105)
+        for k in (-1, 1): lathe('ering', V(el) + du*0.05*k - du*0.0, V(el) + du*0.07*k, [(0,0.12),(1,0.12)], M['rubber'], seg=20, sub=0, e=0.3, n=4)
+        limb('larm', V(el) + dl * 0.1, wr, 0.135, 0.1, M['fur'], seg=32, disp=0.01)
         sphere('cuff', wr, (0.11, 0.11, 0.11), M['rubber'], sub=0)
         d = V(wr) - V(el)
         hand(wr, d, spread=1.0, s=1.1)
     # legs
     for sx in (-1, 1):
         hip = (sx * 0.19 * W, 0, 1.18); kn = (sx * 0.21 * W, -0.03, 0.68); an = (sx * 0.21 * W, 0.0, 0.17)
-        limb('thigh', hip, V(kn) + V((0, 0, 0.07)), 0.19, 0.15, legc, seg=32, disp=0.01)
-        joint(kn, 0.105)
-        limb('shin', V(kn) - V((0, 0, 0.07)), an, 0.13, 0.105, legc, seg=32, disp=0.01)
+        limb('thigh', hip, V(kn) + V((0, 0, 0.1)), 0.21, 0.16, legc, seg=32, disp=0.01)
+        joint(kn, 0.125)
+        limb('shin', V(kn) - V((0, 0, 0.1)), an, 0.15, 0.115, legc, seg=32, disp=0.01)
         lathe('foot', (sx * 0.21 * W, 0.16, 0.09), (sx * 0.21 * W, -0.36, 0.085), [(0, 0.18), (0.4, 0.21), (0.8, 0.18), (1, 0.13)], M['fur'], ysc=0.62, up=(0, 0, 1), seg=36, sub=2, disp=0.008, e=0.1)
         for tx in (-0.07, 0, 0.07):
             sphere('toe', (sx * 0.21 * W + tx, -0.38, 0.085), (0.052, 0.07, 0.05), M['fur'], sub=0)
@@ -277,10 +315,11 @@ def head_fred():
     teeth('tl', 0, -0.16, z - 0.42, 0.3, 0.2, 11, 0.1, math.pi - 0.1, 0.15, True, M['teeth'], 0.045)
     for sd in (-1, 1):
         sphere('sock', (sd * 0.2, -0.28, z + 0.1), (0.14, 0.06, 0.11), M['inside'], sub=0)
-        eye(sd, 0.2, -0.3, z + 0.1, 0.1, M['eye'], M['eyey'], tilt=-0.35)
+        eye(sd, 0.2, -0.3, z + 0.1, 0.1, M['eyey'], M['eyed'], tilt=-0.35)
         sphere('ear', (sd * 0.46, 0.03, z + 0.26), (0.16, 0.1, 0.16), M['fur'], sub=0, disp=0.01)
         sphere('earin', (sd * 0.46, -0.04, z + 0.26), (0.1, 0.06, 0.1), M['earin'], sub=0)
     lathe('hat', (0.03, 0.04, z + 0.33), (0.14, 0.04, z + 0.72), [(0, 0.26), (0.08, 0.26), (0.1, 0.18), (1, 0.17)], M['black'], seg=40, sub=1, e=0.02, n=14)
+    lathe('hatbrim', (0.03, 0.04, z + 0.33), (0.036, 0.04, z + 0.355), [(0, 0.36), (1, 0.3)], M['black'], seg=48, sub=1, e=0.3, n=6)
     lathe('hatband', (0.036, 0.04, z + 0.38), (0.06, 0.04, z + 0.5), [(0, 0.185), (1, 0.185)], M['purple'], seg=40, sub=0, e=0.3, n=5)
     return z
 
@@ -302,10 +341,10 @@ def setup(res, samples, out):
         bpy.ops.object.light_add(type='AREA', location=loc); l = bpy.context.object
         l.data.energy = energy; l.data.color = col; l.data.size = size
         d = V(target) - V(loc); l.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
-    area((-1.5, -4, 6), 520, (1, 0.8, 0.55), 1.8)
+    area((-2.2, -4, 5), 620, (1, 0.7, 0.4), 1.2)
     area((3.5, -4, 2.0), 8, (0.8, 0.85, 1.0), 3)
-    area((-3.5, 3, 3.5), 1100, (0.55, 0.4, 1.0), 2.5)
-    area((3.5, 3, 3.5), 900, (0.3, 0.7, 0.6), 2.5)
+    area((-3.5, 3, 3.5), 600, (0.55, 0.4, 1.0), 2.5)
+    area((3.5, 3, 3.5), 500, (0.3, 0.7, 0.6), 2.5)
     area((0, -3, 0.4), 6, (1, 0.7, 0.4), 3)
 
 def camera(kind, view):
@@ -331,12 +370,12 @@ def main():
     before = set(bpy.data.objects)
     {'springbonnie': head_bunny, 'foxy': head_fox, 'fredbear': head_fred}[kind]()
     emp = bpy.data.objects.new('headpivot', None); bpy.context.collection.objects.link(emp)
-    emp.location = (0, 0, 1.72); hs = {'springbonnie': 0.95, 'foxy': 0.95, 'fredbear': 0.88}[kind]; emp.scale = (hs, hs, hs); bpy.context.view_layer.update()
+    emp.location = (0, 0, 1.72); hs = {'springbonnie': 0.95, 'foxy': 0.95, 'fredbear': 0.8}[kind]; emp.scale = (hs, hs, hs); bpy.context.view_layer.update()
     for o in set(bpy.data.objects) - before - {emp}:
         o.parent = emp; o.matrix_parent_inverse = emp.matrix_world.inverted()
     emp.location.z += 2.45 - (1.72 + 0.25 * hs)
     emp.rotation_euler = ({'springbonnie': 0.08, 'foxy': 0.05, 'fredbear': 0.04}[kind], 0, {'springbonnie': 0.1, 'foxy': -0.12, 'fredbear': 0.0}[kind])
-    bow(0, -0.26, 2.0 if kind != 'fredbear' else 1.85, 1.1 if kind != 'fredbear' else 1.2)
+    bow(0, -0.26 if kind != 'fredbear' else -0.37, 2.0 if kind != 'fredbear' else 1.88, 1.1 if kind != 'fredbear' else 1.2)
     setup(res, samples, out)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, f'{kind}.blend'))
     if '--glb' in sys.argv:
