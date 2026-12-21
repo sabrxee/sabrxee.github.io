@@ -371,13 +371,15 @@ def head_fred():
     # two muzzle lobes, black nose
     for sd in (-1, 1):
         sphere('lobe', (sd * 0.14, -0.33, z - 0.05), (0.19, 0.14, 0.13), M['fur'], sub=1, disp=0.005)
-    sphere('nose', (0.04, -0.46, z + 0.04), (0.07, 0.04, 0.045), M['black'])
+    sphere('nose', (0.0, -0.45, z + 0.06), (0.09, 0.05, 0.055), M['black'])
     # eyes: white, red iris
     for sd in (-1, 1):
         sphere('socket', (sd*0.19, -0.3, z + 0.17), (0.12, 0.07, 0.1), M['inside'], sub=1)
         sphere('eyeball', (sd*0.19, -0.345, z + 0.17), (0.095, 0.05, 0.09), M['teeth'], sub=1)
         sphere('iris', (sd*0.19, -0.392, z + 0.17), (0.045, 0.012, 0.045), M['red'], sub=0)
         sphere('pupil', (sd*0.19, -0.402, z + 0.17), (0.016, 0.008, 0.016), M['black'], sub=0)
+        sphere('lid', (sd*0.19, -0.352, z + 0.225), (0.115, 0.06, 0.07), M['fur'], sub=1, rot=(0.35, 0, sd*-0.15))
+        sphere('brow', (sd*0.2, -0.31, z + 0.3), (0.15, 0.08, 0.05), M['dkfur'], sub=1, rot=(0.3, 0, sd*-0.2))
         sphere('ear', (sd * 0.47, 0.05, z + 0.5), (0.17, 0.08, 0.17), M['fur'], sub=1, disp=0.008, rot=(0, sd*0.3, 0))
         sphere('earin', (sd * 0.47, -0.05, z + 0.5), (0.125, 0.04, 0.125), M['belly'], sub=0, rot=(0, sd*0.3, 0))
     # upper teeth strip along lip
