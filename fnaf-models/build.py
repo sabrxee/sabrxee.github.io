@@ -463,7 +463,7 @@ def main():
     emp.location.z += 2.45 - (1.72 + 0.25 * hs) + (2.12 if kind=='fredbear' else 0)
     if kind=='fredbear': emp.scale = (1.3, 1.3, 1.3)
     emp.rotation_euler = ({'springbonnie': 0.08, 'foxy': 0.05, 'fredbear': 0.04}[kind], 0, {'springbonnie': 0.1, 'foxy': -0.12, 'fredbear': 0.0}[kind])
-    bow(0, -0.26 if kind != 'fredbear' else -0.82, 2.0 if kind != 'fredbear' else 3.22, 1.1 if kind != 'fredbear' else 1.25)
+    bow(0, -0.26 if kind != 'fredbear' else -0.82, 2.0 if kind != 'fredbear' else 3.32, 1.1 if kind != 'fredbear' else 1.25)
     setup(res, samples, out)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, f'{kind}.blend'))
     if '--glb' in sys.argv:
