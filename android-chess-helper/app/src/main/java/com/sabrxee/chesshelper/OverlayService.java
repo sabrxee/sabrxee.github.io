@@ -30,6 +30,7 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import android.graphics.Bitmap;
 import java.nio.ByteBuffer;
 
 public class OverlayService extends Service {
@@ -46,6 +47,8 @@ public class OverlayService extends Service {
     HighlightView hl;
     boolean userWhite = true;
     BoardReader.Templates tpl;
+    Stockfish sf;
+    int[] prevB; int castleMem = -1;
     final Handler ui = new Handler(Looper.getMainLooper());
     WindowManager.LayoutParams plp;
 
@@ -61,6 +64,7 @@ public class OverlayService extends Service {
         try {
             tpl = BoardReader.Templates.load(getAssets().open("templates.txt"));
         } catch (Exception e) { stopSelf(); return START_NOT_STICKY; }
+        new Thread(() -> sf = Stockfish.start(getApplicationInfo().nativeLibraryDir + "/libstockfish.so")).start();
         userWhite = getSharedPreferences("p", 0).getBoolean("white", true);
         MediaProjectionManager m = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
         mp = m.getMediaProjection(in.getIntExtra("rc", 0), in.getParcelableExtra("data"));
@@ -147,6 +151,7 @@ public class OverlayService extends Service {
         });
     }
 
+    int pxW;
     void analyze() {
         result.setText("Thinking…");
         panel.setVisibility(View.INVISIBLE);
@@ -158,22 +163,24 @@ public class OverlayService extends Service {
                     Image.Plane pl = latest.getPlanes()[0];
                     ByteBuffer bb = pl.getBuffer();
                     int rs = pl.getRowStride(), ps = pl.getPixelStride();
-                    px = new int[W * H];
-                    for (int y = 0; y < H; y++)
-                        for (int x = 0; x < W; x++) {
-                            int o = y * rs + x * ps;
-                            px[y * W + x] = 0xFF000000 | ((bb.get(o) & 255) << 16) | ((bb.get(o + 1) & 255) << 8) | (bb.get(o + 2) & 255);
-                        }
+                    int pw = rs / ps;
+                    Bitmap bm = Bitmap.createBitmap(pw, H, Bitmap.Config.ARGB_8888);
+                    bb.rewind();
+                    bm.copyPixelsFromBuffer(bb);
+                    px = new int[pw * H];
+                    bm.getPixels(px, 0, pw, 0, 0, pw, H);
+                    bm.recycle();
+                    pxW = pw;
                 }
             }
             panel.setVisibility(View.VISIBLE);
             if (px == null) { result.setText("No screen image yet, try again."); return; }
-            final int[] fp = px;
+            final int[] fp = px; final int fw = pxW;
             final boolean white = userWhite;
             new Thread(() -> {
                 String msg; int[] hlm = null; BoardReader.Scan sc = null;
                 try {
-                    sc = BoardReader.scan(fp, W, H);
+                    sc = BoardReader.scan(fp, fw, H);
                     if (sc.error != null) msg = sc.error;
                     else {
                         Engine.Pos p = new Engine.Pos();
@@ -188,8 +195,25 @@ public class OverlayService extends Service {
                             if (p.b[4] == Engine.K && p.b[0] == Engine.R) c |= 2;
                             if (p.b[60] == -Engine.K && p.b[63] == -Engine.R) c |= 4;
                             if (p.b[60] == -Engine.K && p.b[56] == -Engine.R) c |= 8;
-                            p.castle = c;
-                            Engine.Result r = new Engine().best(p, 2000, 9);
+                            int cnt = 0; for (int v : p.b) if (v != 0) cnt++;
+                            int pc = 0; if (prevB != null) for (int v : prevB) if (v != 0) pc++;
+                            // memory: new game (more pieces than before) resets; rights only ever shrink
+                            if (prevB == null || cnt > pc) castleMem = c; else castleMem &= c;
+                            p.castle = castleMem;
+                            // en passant: opponent pawn just double-stepped since last read
+                            p.ep = -1;
+                            if (prevB != null) for (int f = 0; f < 8; f++) {
+                                if (white && prevB[48 + f] == -Engine.P && p.b[48 + f] == 0 && p.b[32 + f] == -Engine.P && p.b[40 + f] == 0) p.ep = 40 + f;
+                                if (!white && prevB[8 + f] == Engine.P && p.b[8 + f] == 0 && p.b[24 + f] == Engine.P && p.b[16 + f] == 0) p.ep = 16 + f;
+                            }
+                            prevB = p.b.clone();
+                            Engine.Result r = null;
+                            String uci = sf != null ? sf.best(Stockfish.fen(p.b, white, p.castle, p.ep), 600) : null;
+                            if (uci != null) {
+                                int mv = (uci.charAt(0) - 'a') + 8 * (uci.charAt(1) - '1') | ((uci.charAt(2) - 'a') + 8 * (uci.charAt(3) - '1')) << 6;
+                                if (uci.length() > 4) mv |= ("  nbrq".indexOf(uci.charAt(4)) ) << 12;
+                                r = new Engine.Result(); r.move = mv;
+                            } else r = new Engine().best(p, 1200, 9);
                             if (r.gameOver) msg = r.note;
                             else {
                                 msg = (white ? "White" : "Black") + ": " + Engine.describe(p, r.move);
@@ -213,7 +237,7 @@ public class OverlayService extends Service {
         new Runnable() {
             @Override public void run() {
                 long dt = System.currentTimeMillis() - t0;
-                if ((frames > c0 && dt > 250) || dt > 1500) r.run(); else ui.postDelayed(this, 60);
+                if ((frames > c0 && dt > 100) || dt > 700) r.run(); else ui.postDelayed(this, 25);
             }
         }.run();
     }
@@ -221,6 +245,7 @@ public class OverlayService extends Service {
     @Override public void onDestroy() {
         try { if (panel != null) wm.removeView(panel); } catch (Exception e) {}
         try { if (hl != null) wm.removeView(hl); } catch (Exception e) {}
+        if (sf != null) sf.stop();
         if (vd != null) vd.release();
         if (latest != null) latest.close();
         if (ir != null) ir.close();
