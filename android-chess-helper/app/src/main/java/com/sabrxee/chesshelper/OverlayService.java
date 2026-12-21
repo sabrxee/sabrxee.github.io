@@ -189,6 +189,7 @@ public class OverlayService extends Service {
                         int wk = 0, bk = 0;
                         for (int v : p.b) { if (v == Engine.K) wk++; if (v == -Engine.K) bk++; }
                         if (wk != 1 || bk != 1) msg = "Couldn't read the board properly (kings: " + wk + "/" + bk + "). Make sure no menu or arrow covers it.";
+                        else if (Engine.inCheck(p, !white)) msg = "Couldn't read the board reliably (a piece is probably hidden under an arrow). Turn off Chess.com hints/arrows and tap again.";
                         else {
                             int c = 0;
                             if (p.b[4] == Engine.K && p.b[7] == Engine.R) c |= 1;

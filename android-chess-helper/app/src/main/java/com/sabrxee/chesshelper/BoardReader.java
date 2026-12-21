@@ -12,6 +12,7 @@ public class BoardReader {
     public static class Feature {
         public boolean empty, white;
         public float[] f = new float[G * G];
+        public boolean[] unk = new boolean[G * G];
     }
 
     public static class Scan {
@@ -43,8 +44,9 @@ public class BoardReader {
             for (int ty = 1; ty <= 6; ty++) {
                 float[] tp = t[c][ty];
                 if (tp == null) continue;
-                double d = 0;
-                for (int i = 0; i < G * G; i++) { double x = ft.f[i] - tp[i]; d += x * x; }
+                double d = 0; int k = 0;
+                for (int i = 0; i < G * G; i++) { if (ft.unk[i]) continue; double x = ft.f[i] - tp[i]; d += x * x; k++; }
+                d = d * (G * G) / Math.max(k, 1);
                 if (d < bd) { bd = d; best = ty; }
             }
             return best;
@@ -102,7 +104,7 @@ public class BoardReader {
             }
         int Rr = (int) (br / bn), Gg = (int) (bg / bn), Bb = (int) (bb / bn);
         int xa = (int) (sx + A * q), xb = (int) (sx + E * q), ya = (int) (sy + A * q), yb = (int) (sy + E * q);
-        int[] cnt = new int[G * G], tot = new int[G * G];
+        int[] cnt = new int[G * G], tot = new int[G * G], amb = new int[G * G];
         int fg = 0, all = 0, wc = 0, dc = 0;
         for (int y = ya; y < yb; y++)
             for (int x = xa; x < xb; x++) {
@@ -114,10 +116,11 @@ public class BoardReader {
                     cnt[gi]++; fg++;
                     if (Math.min(r, Math.min(g, b)) >= 240) wc++;
                     else if (Math.max(r, Math.max(g, b)) <= 120) dc++;
-                }
+                } else if (Math.abs(r - Rr) + Math.abs(g - Gg) + Math.abs(b - Bb) > 40) amb[gi]++;
             }
-        ft.empty = fg < 0.06 * all;
+        ft.empty = fg < 0.06 * all && fg < 0.5 * (all - 0);
         ft.white = wc > dc;
+        for (int i = 0; i < G * G; i++) ft.unk[i] = tot[i] > 0 && amb[i] > 0.5 * tot[i];
         for (int i = 0; i < G * G; i++) ft.f[i] = tot[i] == 0 ? 0 : (float) cnt[i] / tot[i];
         return ft;
     }
