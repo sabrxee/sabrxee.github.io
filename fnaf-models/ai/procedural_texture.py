@@ -67,8 +67,8 @@ for z0,z1 in ((0.545,0.57),(0.285,0.31)):
     t=math_('MULTIPLY',math_('MULTIPLY',zb(z0,z1,0.004),ax),fr)
     col=mixc(t,col,(0.85,0.85,0.8,1))
 # AO crevices -> dark metal
-ao=n('ShaderNodeAmbientOcclusion');ao.inputs['Distance'].default_value=0.06;ao.samples=8
-aom=smooth(ao.outputs['AO'],0.25,0.75)
+ao=n('ShaderNodeAmbientOcclusion');ao.inputs['Distance'].default_value=0.06;ao.samples=32;ao.inputs["Distance"].default_value=0.05
+ao.only_local=True;aom=smooth(ao.outputs["AO"],0.0,0.18)
 # muzzle tan, eyes
 mz=math_('MULTIPLY',math_('MULTIPLY',smooth(math_('SUBTRACT',0.69,Z),0,0.02),smooth(math_('SUBTRACT',Z,0.56),0,0.02)),math_('MULTIPLY',smooth(math_('SUBTRACT',0.14,math_('ABSOLUTE',X)),0,0.02),smooth(math_('MULTIPLY',Y,-1.0),0.02,0.08)))
 col=mixc(math_('MULTIPLY',mz,0.8),col,(0.62,0.34,0.12,1))
@@ -77,12 +77,12 @@ def eye(cx):
     return math_('MULTIPLY',smooth(math_('SUBTRACT',0.03,d),0,0.01),smooth(math_('MULTIPLY',Y,-1.0),0.02,0.08))
 em=math_('MAXIMUM',eye(-0.065),eye(0.077))
 col=mixc(em,col,(0.9,0.05,0.03,1))
-col=mixc(aom,(0.03,0.03,0.035,1),col)
+pass
 # fur bump
 ns=n('ShaderNodeTexNoise');ns.inputs[2].default_value=300;ns.inputs[3].default_value=4;L.new(tc.outputs['Object'],ns.inputs[0])
-bmp=n('ShaderNodeBump');bmp.inputs[0].default_value=0.2;L.new(ns.outputs[0],bmp.inputs[2])
-L.new(col,bs.inputs[0]);L.new(bmp.outputs[0],bs.inputs['Normal'])
-bs.inputs['Roughness'].default_value=0.85
+bmp=n('ShaderNodeBump');bmp.inputs[0].default_value=0.04;L.new(ns.outputs[0],bmp.inputs[2])
+L.new(col,bs.inputs[0])
+bs.inputs['Roughness'].default_value=0.38;bs.inputs['Coat Weight'].default_value=0.4;bs.inputs['Coat Roughness'].default_value=0.15
 L.new(bs.outputs[0],out.inputs[0])
 me.materials.clear();me.materials.append(m)
 bpy.ops.object.shade_smooth()
@@ -93,7 +93,7 @@ for loc,rot,e in [((3,-6,5),(0.9,0,0.45),2.5),((-5,-4,2),(1.2,0,-1.0),1)]:
 c=bpy.data.cameras.new('c');c.type='ORTHO';co=bpy.data.objects.new('c',c);sc.collection.objects.link(co);sc.camera=co
 c.ortho_scale=(mx[2]-mn[2])*1.1
 cx=(mx[0]+mn[0])/2;cz=(mx[2]+mn[2])/2;cy=(mx[1]+mn[1])/2
-sc.render.engine='CYCLES';sc.cycles.samples=40;sc.cycles.device='CPU'
+sc.render.engine='CYCLES';sc.cycles.samples=24;sc.cycles.device='CPU'
 sc.render.resolution_x=700;sc.render.resolution_y=1000
 for name,loc,rot in [('f',(cx,-8,cz),(math.pi/2,0,0)),('34',(cx+4,-6,cz),(math.pi/2,0,0.6)),('b',(cx,8,cz),(math.pi/2,0,math.pi))]:
     co.location=loc;co.rotation_euler=rot
