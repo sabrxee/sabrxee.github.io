@@ -79,8 +79,8 @@ def mat(name, col, rough=0.8, metal=0.0, grime=0.0, bump=0.0, emit=None, scale=6
 
 M = {}
 def make_mats():
-    gold = (0.5, 0.26, 0.03, 1)
-    M['fur'] = mat('fur', gold, 1.0, grime=1.4, bump=0.12, scale=14)
+    gold = (0.42, 0.23, 0.04, 1)
+    M['fur'] = mat('fur', gold, 1.0, grime=1.0, bump=0.07, scale=40)
     M['belly'] = mat('belly', (0.52, 0.29, 0.04, 1), 0.95, grime=0.9, bump=0.12, scale=2)
     M['brown'] = mat('brown', (0.22, 0.10, 0.03, 1), 0.95, grime=0.85, bump=0.3, scale=2.2)
     M['dkfur'] = mat('dkfur', (0.30, 0.14, 0.03, 1), 0.9, grime=0.9, bump=0.2, scale=5)
@@ -225,11 +225,11 @@ def fredhand(wrist, d):
     side = d.cross(V((0, -1, 0))).normalized()
     for off in (-1.5, -0.5, 0.5, 1.5):
         fd = (d + side * off * 0.22 + V((0, -0.08, 0))).normalized()
-        p = w + d * 0.2 + side * off * 0.065
-        for seg_i, ln in enumerate((0.14, 0.12, 0.1)):
+        p = w + d * 0.2 + side * off * 0.085
+        for seg_i, ln in enumerate((0.11, 0.09, 0.08)):
             q = p + fd * ln
-            lathe('fseg', p, q, [(0, 0.032 - seg_i*0.004), (1, 0.03 - seg_i*0.004)], M['brown'], seg=12, sub=1, e=0.3, n=6, up=(0, -1, 0))
-            sphere('fj', q, (0.034 - seg_i*0.004,)*3, M['black'], sub=0)
+            lathe('fseg', p, q, [(0, 0.052 - seg_i*0.005), (1, 0.05 - seg_i*0.005)], M['brown'], seg=12, sub=1, e=0.3, n=6, up=(0, -1, 0))
+            sphere('fj', q, (0.045 - seg_i*0.004,)*3, M['dkfur'], sub=0)
             p = q
     td = (d - side * 0.9 + V((0, -0.3, 0))).normalized()
     p = w + d * 0.1 - side * 0.12
@@ -461,7 +461,7 @@ def main():
     emp.location.z += 2.45 - (1.72 + 0.25 * hs) + (1.4 if kind=='fredbear' else 0)
     if kind=='fredbear': emp.scale = (0.902, 0.935, 0.935)
     emp.rotation_euler = ({'springbonnie': 0.08, 'foxy': 0.05, 'fredbear': 0.04}[kind], 0, {'springbonnie': 0.1, 'foxy': -0.12, 'fredbear': 0.0}[kind])
-    bow(0, -0.26 if kind != 'fredbear' else -0.7, 2.0 if kind != 'fredbear' else 2.95, 1.1 if kind != 'fredbear' else 1.7)
+    bow(0, -0.26 if kind != 'fredbear' else -0.7, 2.0 if kind != 'fredbear' else 2.95, 1.1 if kind != 'fredbear' else 1.25)
     setup(res, samples, out)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, f'{kind}.blend'))
     if '--glb' in sys.argv:
