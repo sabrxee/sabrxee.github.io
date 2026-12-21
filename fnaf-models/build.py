@@ -294,11 +294,11 @@ def body(kind):
                          'R': ((-0.38, 0, 1.88), (-0.72, -0.05, 1.62), (-0.98, -0.35, 1.95))},
         'foxy': {'L': ((0.38, 0, 1.86), (0.56, -0.04, 1.3), (0.62, -0.18, 1.08)),
                  'R': ((-0.38, 0, 1.86), (-0.56, -0.04, 1.3), (-0.50, -0.18, 1.08))},
-        'fredbear': {'L': ((0.55, 0, 1.8+DZ), (0.68, -0.03, 1.36+DZ), (0.7, -0.14, 0.9+DZ*0.5)),
-                     'R': ((-0.55, 0, 1.8+DZ), (-0.68, -0.03, 1.36+DZ), (-0.7, -0.14, 0.9+DZ*0.5))},
+        'fredbear': {'L': ((0.58, 0, 1.82+DZ), (0.86, 0.0, 1.4+DZ), (0.8, -0.38, 1.0+DZ*0.5)),
+                     'R': ((-0.58, 0, 1.82+DZ), (-0.86, 0.0, 1.4+DZ), (-0.8, -0.38, 1.0+DZ*0.5))},
     }[kind]
     for s, (sh, el, wr) in arms.items():
-        sphere('shoulder', V(sh)+V((s_x(s),0,0.03)) if DZ else sh, (0.27, 0.24, 0.25) if DZ else (0.16,0.16,0.16), M['fur'], sub=1, disp=0.008)
+        sphere('shoulder', V(sh)+V((s_x(s),0,0.03)) if DZ else sh, (0.31, 0.28, 0.29) if DZ else (0.16,0.16,0.16), M['fur'], sub=1, disp=0.008)
         if False: lathe('sband', V(sh)+V((s_x(s),0,0.1)), V(sh)+V((s_x(s),0,0.17)), [(0,0.265),(1,0.24)], M['brown'], seg=32, sub=0, e=0.1, n=5)
         joint(V(sh) + V((0.0, 0, -0.02)), 0.0001)
         du = (V(el) - V(sh)).normalized(); dl = (V(wr) - V(el)).normalized()
@@ -375,11 +375,10 @@ def head_fred():
     # eyes: white, red iris
     for sd in (-1, 1):
         sphere('socket', (sd*0.19, -0.3, z + 0.17), (0.12, 0.07, 0.1), M['inside'], sub=1)
-        sphere('eyeball', (sd*0.19, -0.345, z + 0.17), (0.095, 0.05, 0.09), M['teeth'], sub=1)
-        sphere('iris', (sd*0.19, -0.392, z + 0.17), (0.045, 0.012, 0.045), M['red'], sub=0)
+        sphere('eyeball', (sd*0.19, -0.345, z + 0.17), (0.115, 0.055, 0.11), M['teeth'], sub=1)
+        sphere('iris', (sd*0.19, -0.395, z + 0.17), (0.058, 0.012, 0.058), M['red'], sub=0)
         sphere('pupil', (sd*0.19, -0.402, z + 0.17), (0.016, 0.008, 0.016), M['black'], sub=0)
-        sphere('lid', (sd*0.19, -0.352, z + 0.245), (0.105, 0.05, 0.045), M['fur'], sub=1, rot=(0.35, 0, sd*-0.15))
-        sphere('brow', (sd*0.2, -0.31, z + 0.3), (0.15, 0.08, 0.05), M['dkfur'], sub=1, rot=(0.3, 0, sd*-0.2))
+        sphere('brow', (sd*0.2, -0.31, z + 0.3), (0.14, 0.07, 0.04), M['dkfur'], sub=1, rot=(0.3, 0, sd*-0.2))
         sphere('ear', (sd * 0.47, 0.05, z + 0.5), (0.17, 0.08, 0.17), M['fur'], sub=1, disp=0.008, rot=(0, sd*0.3, 0))
         sphere('earin', (sd * 0.47, -0.05, z + 0.5), (0.125, 0.04, 0.125), M['belly'], sub=0, rot=(0, sd*0.3, 0))
     # upper teeth strip along lip
@@ -392,9 +391,9 @@ def head_fred():
         lathe('rod2', (rx_, ry_, z - 0.3), (rx_, ry_, z - 0.78), [(0, 0.03), (1, 0.03)], M['black'], seg=8, sub=0, e=0.2, n=4, up=(0, 1, 0))
     lathe('crossbar', (-0.3, -0.1, z - 0.45), (0.3, -0.1, z - 0.45), [(0, 0.03), (1, 0.03)], M['black'], seg=10, sub=0, e=0.2, n=4, up=(0, 1, 0))
     # lower jaw: big fur bowl, teeth on its rim
-    sphere('jaw', (0, -0.08, z - 0.84), (0.56, 0.5, 0.2), M['fur'], seg=48, rings=24, sub=1, disp=0.008)
-    sphere('jawin', (0, -0.1, z - 0.7), (0.46, 0.4, 0.1), M['inside'], sub=1)
-    blockteeth('tl', 0, -0.1, z - 0.7, 0.5, 0.36, 13, 0.05, math.pi - 0.05, 0.08, 0.1, M['teeth'], False)
+    sphere('jaw', (0, -0.08, z - 0.86), (0.64, 0.56, 0.24), M['fur'], seg=48, rings=24, sub=1, disp=0.008)
+    sphere('jawin', (0, -0.1, z - 0.72), (0.54, 0.46, 0.12), M['inside'], sub=1)
+    blockteeth('tl', 0, -0.1, z - 0.72, 0.58, 0.42, 13, 0.05, math.pi - 0.05, 0.08, 0.1, M['teeth'], False)
     sphere('palate', (0, -0.14, z - 0.34), (0.26, 0.2, 0.05), M['red'], sub=1)
     sphere('endojaw', (0, -0.08, z - 0.5), (0.3, 0.22, 0.1), M['black'], sub=1)
     teeth('sp', 0, -0.12, z - 0.34, 0.3, 0.2, 12, 0.2, math.pi - 0.2, 0.09, True, M['metal'], 0.018)
