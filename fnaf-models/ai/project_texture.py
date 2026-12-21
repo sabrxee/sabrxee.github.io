@@ -22,7 +22,7 @@ for p in me.polygons:
         px+=fl[0];py+=fl[1]
         u=px/W;t=1-py/H
         uvl.data[li].uv=(u,t)
-img=bpy.data.images.load('/tmp/claude-0/s/035781405928/scratchpad/ref2_rgba.png')
+img=bpy.data.images.load('/tmp/claude-0/s/035781405928/scratchpad/ref2_flat.png')
 m=bpy.data.materials.new('p');m.use_nodes=True;nt=m.node_tree;nt.nodes.clear()
 N=nt.nodes;L=nt.links
 out=N.new('ShaderNodeOutputMaterial');bs=N.new('ShaderNodeBsdfPrincipled')
@@ -32,10 +32,10 @@ L.new(uvn.outputs[0],tx.inputs[0])
 # facing factor from normal y (camera at -Y => normals with -y face camera)
 geo=N.new('ShaderNodeNewGeometry');sep=N.new('ShaderNodeSeparateXYZ')
 L.new(geo.outputs['Normal'],sep.inputs[0])
-mp=N.new('ShaderNodeMapRange');mp.inputs[1].default_value=0.0;mp.inputs[2].default_value=-0.35;mp.inputs[3].default_value=0;mp.inputs[4].default_value=1
+mp=N.new('ShaderNodeMapRange');mp.inputs[1].default_value=0.0;mp.inputs[2].default_value=-0.6;mp.inputs[3].default_value=0;mp.inputs[4].default_value=1
 L.new(sep.outputs[1],mp.inputs[0])
 mix=N.new('ShaderNodeMix');mix.data_type='RGBA'
-mix.inputs[6].default_value=(0.62,0.34,0.08,1)
+mix.inputs[6].default_value=(0.5,0.27,0.08,1)
 L.new(mp.outputs[0],mix.inputs[0]);L.new(tx.outputs[0],mix.inputs[7])
 # fur noise
 ns=N.new('ShaderNodeTexNoise');ns.inputs[2].default_value=400;ns.inputs[3].default_value=4
@@ -47,15 +47,15 @@ L.new(bs.outputs[0],out.inputs[0])
 me.materials.clear();me.materials.append(m)
 bpy.ops.object.shade_smooth()
 sc=bpy.context.scene
-w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(0.35,0.35,0.35,1)
+w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(0.5,0.5,0.5,1)
 for loc,rot,e in [((3,-6,5),(0.9,0,0.45),5),((-5,-4,2),(1.2,0,-1.0),2)]:
     l=bpy.data.lights.new('s','SUN');l.energy=e;lo=bpy.data.objects.new('s',l);sc.collection.objects.link(lo);lo.rotation_euler=rot
 c=bpy.data.cameras.new('c');c.type='ORTHO';co=bpy.data.objects.new('c',c);sc.collection.objects.link(co);sc.camera=co
 c.ortho_scale=(mx[2]-mn[2])*1.1
 cx=(mx[0]+mn[0])/2;cz=(mx[2]+mn[2])/2;cy=(mx[1]+mn[1])/2
-sc.render.engine='CYCLES';sc.cycles.samples=24;sc.cycles.device='CPU'
+sc.render.engine='CYCLES';sc.cycles.samples=40;sc.cycles.device='CPU'
 sc.render.resolution_x=700;sc.render.resolution_y=1000
-for name,loc,rot in [('f',(cx,-8,cz),(math.pi/2,0,0)),('34',(cx+4,-6,cz),(math.pi/2,0,0.6))]:
+for name,loc,rot in [('f',(cx,-8,cz),(math.pi/2,0,0)),('34',(cx+4,-6,cz),(math.pi/2,0,0.6)),('b',(cx,8,cz),(math.pi/2,0,math.pi))]:
     co.location=loc;co.rotation_euler=rot
     sc.render.filepath=f'/tmp/claude-0/s/035781405928/scratchpad/t_{name}.png'
     bpy.ops.render.render(write_still=True)
