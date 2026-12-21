@@ -129,7 +129,7 @@ public class OverlayService extends Service {
         result = new TextView(this);
         result.setTextColor(Color.WHITE);
         result.setTextSize(16);
-        result.setMaxWidth(dp(220));
+        result.setMaxWidth(dp(260)); result.setTextSize(13);
         panel.addView(result);
 
         plp = new WindowManager.LayoutParams(-2, -2, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
@@ -216,7 +216,7 @@ public class OverlayService extends Service {
                             } else r = new Engine().best(p, 1200, 9);
                             if (r.gameOver) msg = r.note;
                             else {
-                                msg = (white ? "White" : "Black") + ": " + Engine.describe(p, r.move);
+                                msg = (white ? "White" : "Black") + ": " + Engine.describe(p, r.move) + "\n[" + (uci != null ? "SF" : "fallback") + "] " + Stockfish.fen(p.b, white, p.castle, p.ep).split(" ")[0];
                                 hlm = new int[]{r.move & 63, (r.move >> 6) & 63};
                             }
                         }
