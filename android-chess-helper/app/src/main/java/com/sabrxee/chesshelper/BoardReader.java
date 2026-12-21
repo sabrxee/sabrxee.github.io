@@ -110,7 +110,7 @@ public class BoardReader {
                 int r = (p >> 16) & 255, g = (p >> 8) & 255, b = p & 255;
                 int gi = Math.min(G - 1, (y - ya) * G / (yb - ya)) * G + Math.min(G - 1, (x - xa) * G / (xb - xa));
                 tot[gi]++; all++;
-                if (Math.abs(r - Rr) + Math.abs(g - Gg) + Math.abs(b - Bb) > 40) {
+                if (Math.abs(r - Rr) + Math.abs(g - Gg) + Math.abs(b - Bb) > 40 && (Math.max(r, Math.max(g, b)) <= 110 || Math.min(r, Math.min(g, b)) >= 238)) {
                     cnt[gi]++; fg++;
                     if (Math.min(r, Math.min(g, b)) >= 240) wc++;
                     else if (Math.max(r, Math.max(g, b)) <= 120) dc++;

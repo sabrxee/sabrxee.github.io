@@ -39,6 +39,7 @@ public class OverlayService extends Service {
     ImageReader ir;
     Image latest;
     int W, H;
+    volatile int frames;
     LinearLayout panel;
     TextView result, handle;
     Button colorBtn;
@@ -74,7 +75,7 @@ public class OverlayService extends Service {
         ir.setOnImageAvailableListener(r -> {
             Image im = r.acquireLatestImage();
             if (im == null) return;
-            synchronized (this) { if (latest != null) latest.close(); latest = im; }
+            synchronized (this) { if (latest != null) latest.close(); latest = im; frames++; }
         }, ui);
         vd = mp.createVirtualDisplay("cap", W, H, dm.densityDpi, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
                 ir.getSurface(), null, null);
@@ -150,7 +151,7 @@ public class OverlayService extends Service {
         result.setText("Thinking…");
         panel.setVisibility(View.INVISIBLE);
         hl.clear();
-        ui.postDelayed(() -> {
+        afterFreshFrame(() -> {
             int[] px = null;
             synchronized (this) {
                 if (latest != null) {
@@ -203,7 +204,18 @@ public class OverlayService extends Service {
                     if (fh != null) hl.show(fs, fh, white);
                 });
             }).start();
-        }, 350);
+        });
+    }
+
+    void afterFreshFrame(Runnable r) {
+        final int c0 = frames;
+        final long t0 = System.currentTimeMillis();
+        new Runnable() {
+            @Override public void run() {
+                long dt = System.currentTimeMillis() - t0;
+                if ((frames > c0 && dt > 250) || dt > 1500) r.run(); else ui.postDelayed(this, 60);
+            }
+        }.run();
     }
 
     @Override public void onDestroy() {
