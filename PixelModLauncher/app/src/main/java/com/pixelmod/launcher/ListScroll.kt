@@ -1,12 +1,10 @@
 package com.pixelmod.launcher
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,8 +28,8 @@ private fun LazyListState.place(index: Int): Float {
 
 /** Scrolling app list with per-row effects, modelled on the Cask style menu. */
 @Composable
-fun AppList(apps: List<AppEntry>, effect: String, onTap: (Offset) -> Unit) {
-    val state = rememberLazyListState()
+fun AppList(apps: List<AppEntry>, effect: String, state: LazyListState, onTap: (Offset) -> Unit) {
+    val view = androidx.compose.ui.platform.LocalView.current
     val context = LocalContext.current
     val accent = LocalAccent.current
     LazyColumn(Modifier.fillMaxSize(), state) {
@@ -56,7 +54,7 @@ fun AppList(apps: List<AppEntry>, effect: String, onTap: (Offset) -> Unit) {
                         val edge = ((abs(side) - 0.5f) * 2f).coerceIn(0f, 1f)
                         cameraDistance = 16f * density
                         when (effect) {
-                            "helix" -> rotationY = 180f * p
+                            "smooth" -> { scaleX = 1f - 0.06f * edge * edge; scaleY = scaleX; alpha = 1f - 0.55f * edge * edge }
                             "fade" -> alpha = 1f - edge
                             "flip" -> rotationX = -90f * side * edge
                             "bounce" -> translationX = abs(sin(p * 9.42f)) * 48.dp.toPx()
@@ -72,12 +70,12 @@ fun AppList(apps: List<AppEntry>, effect: String, onTap: (Offset) -> Unit) {
                             }
                         }
                     }
-                    .clickable { onTap(center); launchApp(context, app) }
+                    .pressable { onTap(center); openFrom(context, view, app, center) }
                     .padding(horizontal = 8.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                app.icon?.let { Image(it, null, Modifier.size(36.dp)) }
-                Spacer(Modifier.width(14.dp))
+                app.icon?.let { Image(it, null, Modifier.size(44.dp)) }
+                Spacer(Modifier.width(18.dp))
                 Mono(app.label, color = color, size = 16, lines = 1)
             }
         }

@@ -1,6 +1,13 @@
 package com.pixelmod.launcher
 
 import android.content.Intent
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.Animatable
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.KeyEvent
@@ -9,13 +16,11 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -54,7 +59,7 @@ class MainActivity : ComponentActivity() {
     private var apps by mutableStateOf<List<AppEntry>>(emptyList())
     private var safe by mutableStateOf(false)
     private var started by mutableStateOf(false)
-    private var drawer by mutableStateOf(false)
+    private var homeSignal by mutableIntStateOf(0)
     private var settings by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -64,7 +69,7 @@ class MainActivity : ComponentActivity() {
         store = ConfigStore(applicationContext)
         installDefaultWallpaper()
         setContent {
-            MaterialTheme(darkColorScheme()) {
+            MaterialTheme(darkColorScheme(primary = parseColor(state.effective.accent), onPrimary = Color.Black)) {
                 if (safe) SafeScreen() else Launcher()
             }
         }
@@ -115,11 +120,11 @@ class MainActivity : ComponentActivity() {
     // Home button while already home returns to the first screen.
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.hasCategory(Intent.CATEGORY_HOME)) { drawer = false; settings = false }
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) { homeSignal++; settings = false }
     }
 
     private fun exit() {
-        drawer = false
+        homeSignal++
         settings = false
         safe = true
         store.stop()
@@ -158,8 +163,17 @@ class MainActivity : ComponentActivity() {
                 if (next != last) { last = next; refresh() }
             }
         }
+        val scope = rememberCoroutineScope()
+        val sheet = remember { Sheet(scope) }
+        sheet.speed = config.animationSpeed
         // Home is the root screen: Back closes panels and otherwise does nothing.
-        BackHandler { if (settings) settings = false else drawer = false }
+        BackHandler { if (settings) settings = false else sheet.settle(false) }
+        LaunchedEffect(homeSignal) { sheet.settle(false) }
+        // Home eases in each time you return to it.
+        val entry = remember { Animatable(1f) }
+        LaunchedEffect(started) {
+            if (started) entry.animateTo(1f, spring(0.85f, 300f * config.animationSpeed)) else entry.snapTo(0f)
+        }
 
         CompositionLocalProvider(LocalAccent provides accent) {
             Box(Modifier.fillMaxSize()
@@ -178,41 +192,42 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             ) {
-                if (started) {
+                run {
                     val video = when (config.video) {
                         "" -> File(filesDir, "default_wallpaper.mp4")
                         "none" -> null
                         "imported" -> File(filesDir, "background_video")
                         else -> File(config.video).let { if (it.isAbsolute) it else File(store.dir, config.video) }
                     }
-                    Background(video)
+                    Background(video, started)
                     // Dim bright videos so text stays readable.
                     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.3f)))
                 }
-                Column(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)
-                    .pointerInput(Unit) {
-                        var total = 0f
-                        detectVerticalDragGestures(onDragStart = { total = 0f }) { _, dy ->
-                            total += dy
-                            if (total < -80.dp.toPx()) drawer = true
-                        }
+                Column(Modifier.fillMaxSize()
+                    .graphicsLayer {
+                        val away = sheet.progress
+                        alpha = (1f - away) * (0.3f + 0.7f * entry.value)
+                        scaleX = (1f - 0.06f * away) * (0.92f + 0.08f * entry.value)
+                        scaleY = scaleX
                     }
+                    .draggable(rememberDraggableState { sheet.drag(it) }, Orientation.Vertical,
+                        onDragStopped = { sheet.release(it) })
+                    .safeDrawingPadding()
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
                 ) {
-                    // Extra right padding leaves the triple-tap corner free.
                     if (started) Hud(config.hudStyle)
-                    EmergencyButton(::exit, Modifier.fillMaxWidth().padding(vertical = 6.dp))
                     if (state.error.isNotEmpty()) Mono(state.error, color = Danger, size = 11, lines = 2)
+                    Spacer(Modifier.height(16.dp))
                     HomePages(apps, config, tap, Modifier.fillMaxWidth().weight(1f))
-                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        NeonButton("▲ ALL APPS") { drawer = true }
-                        NeonButton("⚙ MOD SETTINGS") { settings = true }
+                    Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                        NeonButton("Apps") { sheet.settle(true) }
+                        EmergencyButton(::exit)
+                        NeonButton("Mods") { settings = true }
                     }
                 }
-                val slide = spring<IntOffset>(0.82f, Spring.StiffnessMediumLow * config.animationSpeed)
-                AnimatedVisibility(drawer, enter = slideInVertically(slide) { it }, exit = slideOutVertically(slide) { it }) {
-                    Drawer(apps, config.columns, config.listEffect, { drawer = false }, ::exit, tap)
-                }
-                AnimatedVisibility(settings, enter = slideInVertically(slide) { it }, exit = slideOutVertically(slide) { it }) {
+                Drawer(apps, config.columns, config.listEffect, sheet, ::exit, tap)
+                val slide = spring<IntOffset>(0.9f, 380f * config.animationSpeed)
+                AnimatedVisibility(settings, enter = slideInVertically(slide) { it / 4 } + fadeIn(), exit = slideOutVertically(slide) { it / 4 } + fadeOut()) {
                     ModSettings(store, state, { state = it }, { settings = false }, ::exit)
                 }
                 particles.Layer(accent, config.animationSpeed)

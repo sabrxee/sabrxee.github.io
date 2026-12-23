@@ -7,7 +7,7 @@ A home screen launcher for Android 14+ (built with the Pixel 8 in mind). No root
 The screen runs at its own highest refresh rate. Imported videos larger than the screen are scaled down.
 Videos referenced by file path in the config are played as they are.
 
-## Install the debug APK
+## Install the APK
 1. Open the APK on the phone and allow "Install unknown apps" for the app you opened it from.
 2. Open **PixelMod Launcher** and try it before making it the default.
 3. To make it the default: Android Settings > Apps > Default apps > Home app.
@@ -35,8 +35,8 @@ A mod only changes settings; it cannot run code.
 |---|---|
 | animationSpeed | 0.25 to 3 |
 | accent | `#RRGGBB` |
-| listEffect (app drawer) | helix, none, fade, flip, bounce, color, permanent color, glitch, rotate, zoom, drop, stretch, slide, grid |
-| scrollEffect (home pages) | slide, cube, stack, wheel, tilt, zoom, flip |
+| listEffect (app drawer) | smooth, none, fade, flip, bounce, color, permanent color, glitch, rotate, zoom, drop, stretch, slide, grid |
+| scrollEffect (home pages) | smooth, slide, cube, stack, wheel, tilt, zoom, flip |
 | hudStyle | card, compact, hidden |
 | columns | 3 to 6 |
 | particles, particleTrails | true, false |
@@ -50,8 +50,8 @@ The CLAUDE CODE tab has the Termux setup commands. Keep the ttyd password: any a
 
 ## Build it yourself
 Open this `PixelModLauncher` folder in Android Studio (JDK 17 or newer), let it sync, then:
-- Debug: **Build > Build APK(s)**, or `./gradlew assembleDebug`. Output: `app/build/outputs/apk/<pixel8 or pixel5a>/debug/`.
+- Optimised build (smooth, use this one): `./gradlew assembleRelease`. Output: `app/build/outputs/apk/<pixel8 or pixel5a>/release/`. It is signed with your local debug key.
 - Signed release: **Build > Generate Signed App Bundle / APK > APK**, create a new keystore, choose `pixel8Release` or `pixel5aRelease`.
   Keep the keystore private and backed up; updates must be signed with the same key.
 
-A release build is signed with a different key from the debug APK, so uninstall the debug app first.
+Changing the signing key means uninstalling the old app first.

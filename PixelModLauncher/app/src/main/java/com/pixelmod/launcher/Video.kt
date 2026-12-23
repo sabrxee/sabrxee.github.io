@@ -26,10 +26,10 @@ import java.io.File
  */
 @OptIn(UnstableApi::class)
 @Composable
-fun Background(file: File?) {
+fun Background(file: File?, playing: Boolean) {
     val context = LocalContext.current
     var failed by remember(file, file?.lastModified()) { mutableStateOf(false) }
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0A0F1A), Color(0xFF1B1035), Color.Black))))
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF101012), Color(0xFF08080A), Color.Black))))
     if (file == null || failed || !file.canRead()) return
 
     key(file.path, file.lastModified()) {
@@ -44,10 +44,11 @@ fun Background(file: File?) {
                     override fun onPlayerError(error: PlaybackException) { failed = true }
                 })
                 prepare()
-                playWhenReady = true
             }
         }
         DisposableEffect(player) { onDispose { player.release() } }
+        // Paused, not rebuilt, while away, so coming home is instant.
+        LaunchedEffect(player, playing) { player.playWhenReady = playing }
         AndroidView(
             factory = {
                 PlayerView(it).apply {

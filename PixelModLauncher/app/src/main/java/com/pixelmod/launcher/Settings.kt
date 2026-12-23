@@ -13,6 +13,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -25,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -33,19 +35,19 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-private val ACCENTS = listOf("#00E5FF", "#FF2BD6", "#39FF14", "#FFB000", "#9D7CFF")
+private val ACCENTS = listOf("#EDEDED", "#00E5FF", "#FF2BD6", "#39FF14", "#FFB000", "#9D7CFF")
 
 @Composable
 fun ModSettings(store: ConfigStore, state: State, update: (State) -> Unit, onClose: () -> Unit, onExit: () -> Unit) {
     var tab by remember { mutableIntStateOf(0) }
-    Column(Modifier.fillMaxSize().glass(LocalAccent.current)
+    Column(Modifier.fillMaxSize().background(Panel)
         .pointerInput(Unit) { detectTapGestures { } }.safeDrawingPadding().padding(12.dp)) {
         EmergencyButton(onExit, Modifier.fillMaxWidth())
         Row(Modifier.padding(vertical = 8.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("MODS", "VISUALS", "CLAUDE CODE").forEachIndexed { i, name ->
-                NeonButton(if (i == tab) "▶$name" else name) { tab = i }
+            listOf("Mods", "Look", "Claude").forEachIndexed { i, name ->
+                NeonButton(if (i == tab) "● $name" else name) { tab = i }
             }
-            NeonButton("CLOSE", onClick = onClose)
+            NeonButton("Close", onClick = onClose)
         }
         if (state.error.isNotEmpty()) Mono(state.error, color = Danger)
         when (tab) {
@@ -69,12 +71,12 @@ private fun ModsTab(store: ConfigStore, state: State, update: (State) -> Unit) {
         }.onFailure { update(state.copy(error = "Import failed: ${it.message}")) }
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        NeonButton("+ ADD MOD (.json)") { picker.launch("*/*") }
+        NeonButton("Add mod") { picker.launch("*/*") }
         Mono("Turn mods on or off. If two change the same thing, the one enabled last wins.", size = 11)
         state.mods.forEach { mod ->
-            Row(Modifier.fillMaxWidth().glass(LocalAccent.current).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().background(Soft, Rounded).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Mono("MOD: ${mod.name}", color = LocalAccent.current)
+                    Mono(mod.name, color = LocalAccent.current, size = 16)
                     Mono(mod.description + if (mod.builtIn) "" else " (added)", size = 11)
                 }
                 Switch(mod.id in state.enabled, { on ->
@@ -151,17 +153,17 @@ private fun VisualsTab(store: ConfigStore, state: State, update: (State) -> Unit
         Toggle("Tap particle bursts", c.particles) { set(c.copy(particles = it)) }
         Toggle("Particle trails", c.particleTrails) { set(c.copy(particleTrails = it)) }
         SliderRow("Particles per burst", c.particleCount.toFloat(), 4f..60f) { set(c.copy(particleCount = it.toInt())) }
-        NeonButton("IMPORT BACKGROUND VIDEO") { videoPicker.launch("video/*") }
-        NeonButton("DEFAULT WALLPAPER") { set(c.copy(video = "")) }
-        NeonButton("NO VIDEO") { set(c.copy(video = "none")) }
+        NeonButton("Import video") { videoPicker.launch("video/*") }
+        NeonButton("Default wallpaper") { set(c.copy(video = "")) }
+        NeonButton("No video") { set(c.copy(video = "none")) }
         if (c.video !in listOf("", "none", "imported") && !store.shared &&
             context.checkSelfPermission(Manifest.permission.READ_MEDIA_VIDEO) != PackageManager.PERMISSION_GRANTED
-        ) NeonButton("ALLOW VIDEO FILE ACCESS") { videoPermission.launch(Manifest.permission.READ_MEDIA_VIDEO) }
+        ) NeonButton("Allow video access") { videoPermission.launch(Manifest.permission.READ_MEDIA_VIDEO) }
         if (message.isNotEmpty()) Mono(message)
         Mono("Config folder:\n${store.dir}", size = 11)
         if (!store.shared) {
             Mono("Termux cannot edit this folder. Grant All files access to move the config to Documents/PixelModLauncher.", size = 11)
-            NeonButton("GRANT ALL FILES ACCESS") {
+            NeonButton("Grant all files access") {
                 runCatching {
                     context.startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
                         Uri.parse("package:${context.packageName}")))
@@ -191,7 +193,7 @@ exit
 termux-wake-lock
 ttyd -i lo -p 7681 -W -c pixel:CHANGE_ME proot-distro login ubuntu --bind /sdcard/Documents/PixelModLauncher:/root/mods -- bash -lc 'cd /root/mods && /root/.local/bin/claude'
 
-4) Press CONNECT and sign in as pixel.
+4) Press Connect and sign in as pixel.
 Always keep -c: other apps on this phone can reach localhost.
 """.trimIndent()
 
@@ -204,11 +206,11 @@ private fun TerminalTab() {
 
     Column(Modifier.fillMaxSize()) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            NeonButton(if (connected) "SETUP GUIDE" else "CONNECT") { connected = !connected }
-            if (connected) NeonButton("RELOAD") { web?.reload() }
+            NeonButton(if (connected) "Setup guide" else "Connect") { connected = !connected }
+            if (connected) NeonButton("Reload") { web?.reload() }
         }
         if (!connected) {
-            SelectionContainer(Modifier.verticalScroll(rememberScrollState())) { Mono(GUIDE, Modifier.padding(top = 8.dp), size = 11) }
+            SelectionContainer(Modifier.verticalScroll(rememberScrollState())) { Mono(GUIDE, Modifier.padding(top = 8.dp), size = 11, font = FontFamily.Monospace) }
         } else AndroidView(
             modifier = Modifier.fillMaxWidth().weight(1f).imePadding(),
             factory = { context ->

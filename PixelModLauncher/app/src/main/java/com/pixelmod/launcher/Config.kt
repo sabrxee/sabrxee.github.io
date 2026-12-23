@@ -7,22 +7,22 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
-val SCROLL_EFFECTS = listOf("slide", "cube", "stack", "wheel", "tilt", "zoom", "flip")
-val LIST_EFFECTS = listOf("helix", "none", "fade", "flip", "bounce", "color", "permanent color",
+val SCROLL_EFFECTS = listOf("smooth", "slide", "cube", "stack", "wheel", "tilt", "zoom", "flip")
+val LIST_EFFECTS = listOf("smooth", "none", "fade", "flip", "bounce", "color", "permanent color",
     "glitch", "rotate", "zoom", "drop", "stretch", "slide", "grid")
 val HUD_STYLES = listOf("card", "compact", "hidden")
 
 data class Config(
     val animationSpeed: Float = 1f,
-    val accent: String = "#00E5FF",
-    val particles: Boolean = true,
+    val accent: String = "#EDEDED",
+    val particles: Boolean = false,
     val particleTrails: Boolean = false,
     val particleCount: Int = 18,
     val hudStyle: String = "card",
-    val scrollEffect: String = "cube",
+    val scrollEffect: String = "smooth",
     val columns: Int = 4,
     val video: String = "",
-    val listEffect: String = "helix",
+    val listEffect: String = "smooth",
 )
 
 data class Mod(val id: String, val name: String, val description: String, val settings: JSONObject, val builtIn: Boolean)
@@ -57,7 +57,7 @@ fun Config.toJson(enabled: List<String>): JSONObject = JSONObject()
 private fun builtIn(id: String, name: String, description: String, vararg values: Pair<String, Any>) =
     Mod(id, name, description, JSONObject(values.toMap()), true)
 
-private val BUILT_IN = LIST_EFFECTS.filter { it != "none" && it != "grid" }.map { e ->
+private val BUILT_IN = LIST_EFFECTS.filter { it !in listOf("smooth", "none", "grid") }.map { e ->
     val name = e.replaceFirstChar { it.uppercase() }
     builtIn("list-$e", "$name List", "App list scrolls with the $e effect", "listEffect" to e)
 } + listOf(
@@ -101,6 +101,17 @@ class ConfigStore(private val context: Context) {
             modsDir.mkdirs()
             if (!configFile.exists()) configFile.writeText(Config().toJson(emptyList()).toString(2))
         }.onFailure { errors += "Storage: ${it.message}" }
+
+        // One-time move to the version 2 look; only the chosen video is carried over.
+        runCatching {
+            val prefs = context.getSharedPreferences("config", Context.MODE_PRIVATE)
+            if (!prefs.getBoolean("v2", false)) {
+                val video = JSONObject(readSmall(configFile)).optString("video")
+                configFile.copyTo(File(dir, "launcher_config.v1.bak"), overwrite = true)
+                configFile.writeText(Config(video = video).toJson(emptyList()).toString(2))
+                prefs.edit().putBoolean("v2", true).apply()
+            }
+        }
 
         val custom = modsDir.listFiles { f -> f.extension.equals("json", true) }.orEmpty().sortedBy { it.name }
             .mapNotNull { f ->

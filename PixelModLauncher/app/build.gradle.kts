@@ -10,8 +10,8 @@ android {
         applicationId = "com.pixelmod.launcher"
         minSdk = 34
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "2.0"
     }
     flavorDimensions += "device"
     productFlavors {
@@ -25,7 +25,16 @@ android {
             manifestPlaceholders["appLabel"] = "PixelMod 5a"
         }
     }
-    buildTypes { release { isMinifyEnabled = false } }
+    buildTypes {
+        release {
+            // Optimised build: Compose is far smoother than in debug builds.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            // Personal sideloading only; replace with your own key to distribute.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
