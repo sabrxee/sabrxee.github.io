@@ -6,3 +6,5 @@ local.properties
 *.keystore
 .idea/
 .kotlin/
+# Personal wallpaper, bundled into local builds but not published.
+app/src/main/assets/default_wallpaper.mp4

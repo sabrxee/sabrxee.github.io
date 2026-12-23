@@ -62,11 +62,21 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         preferHighRefreshRate()
         store = ConfigStore(applicationContext)
+        installDefaultWallpaper()
         setContent {
             MaterialTheme(darkColorScheme()) {
                 if (safe) SafeScreen() else Launcher()
             }
         }
+    }
+
+    /** Copies the bundled wallpaper (if this build has one) to a file the player can read. */
+    private fun installDefaultWallpaper() = runCatching {
+        val target = File(filesDir, "default_wallpaper.mp4")
+        if (target.exists()) return@runCatching
+        val tmp = File(filesDir, "default_wallpaper.tmp")
+        assets.open("default_wallpaper.mp4").use { input -> tmp.outputStream().use { input.copyTo(it) } }
+        tmp.renameTo(target)
     }
 
     private fun preferHighRefreshRate() = runCatching {
@@ -170,11 +180,14 @@ class MainActivity : ComponentActivity() {
             ) {
                 if (started) {
                     val video = when (config.video) {
-                        "" -> null
+                        "" -> File(filesDir, "default_wallpaper.mp4")
+                        "none" -> null
                         "imported" -> File(filesDir, "background_video")
                         else -> File(config.video).let { if (it.isAbsolute) it else File(store.dir, config.video) }
                     }
                     Background(video)
+                    // Dim bright videos so text stays readable.
+                    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.3f)))
                 }
                 Column(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)
                     .pointerInput(Unit) {

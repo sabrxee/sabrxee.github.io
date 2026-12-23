@@ -150,8 +150,9 @@ private fun VisualsTab(store: ConfigStore, state: State, update: (State) -> Unit
         Toggle("Particle trails", c.particleTrails) { set(c.copy(particleTrails = it)) }
         SliderRow("Particles per burst", c.particleCount.toFloat(), 4f..60f) { set(c.copy(particleCount = it.toInt())) }
         NeonButton("IMPORT BACKGROUND VIDEO") { videoPicker.launch("video/*") }
-        NeonButton("REMOVE VIDEO") { set(c.copy(video = "")) }
-        if (c.video.isNotEmpty() && c.video != "imported" && !store.shared &&
+        NeonButton("DEFAULT WALLPAPER") { set(c.copy(video = "")) }
+        NeonButton("NO VIDEO") { set(c.copy(video = "none")) }
+        if (c.video !in listOf("", "none", "imported") && !store.shared &&
             context.checkSelfPermission(Manifest.permission.READ_MEDIA_VIDEO) != PackageManager.PERMISSION_GRANTED
         ) NeonButton("ALLOW VIDEO FILE ACCESS") { videoPermission.launch(Manifest.permission.READ_MEDIA_VIDEO) }
         if (message.isNotEmpty()) Mono(message)

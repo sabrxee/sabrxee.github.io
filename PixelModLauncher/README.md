@@ -36,7 +36,7 @@ A mod only changes settings; it cannot run code.
 | columns | 3 to 6 |
 | particles, particleTrails | true, false |
 | particleCount | 4 to 60 |
-| video | empty, `imported`, or a path to an .mp4/.webm |
+| video | empty (bundled wallpaper), `none`, `imported`, or a path to an .mp4/.webm |
 
 ## Editing from Termux
 Grant **All files access** (Mod Settings > VISUALS). The files then live in
