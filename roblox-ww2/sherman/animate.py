@@ -65,38 +65,83 @@ def pose_track(dist):
     for i, v in enumerate(track.vertices): v.co = Ms[i // NV] @ local[i]
     track.update()
 
-# ---------------------------------------------------------- motion
+# ---------------------------------------------------------- motion: damped springs integrated at 240 Hz
 V = 5.0   # m/s
 def speed(f): return V * (1 - smooth(BRAKE0, STOP, f))
 DIST = [0]
-for f in range(1, END + 1): DIST.append(DIST[-1] + speed(f) / FPS)
-Y0 = -DIST[-1]
-
+for f in range(1, END + 2): DIST.append(DIST[-1] + speed(f) / FPS)
+Y0 = -DIST[END]
 def dist(f):
-    i = min(int(f), END - 1); return DIST[i] + (DIST[i + 1] - DIST[i]) * (f - i)
+    i = min(int(f), END); return DIST[i] + (DIST[i + 1] - DIST[i]) * (f - i)
 def ring(t, freq, damp): return math.exp(-damp * t) * math.sin(2 * math.pi * freq * t) if t > 0 else 0.0
+
+class Spring:
+    def __init__(s, hz, damp): s.w, s.z, s.x, s.v = 2 * math.pi * hz, damp, 0.0, 0.0
+    def step(s, dt, target=0.0, force=0.0):
+        s.v += (s.w * s.w * (target - s.x) - 2 * s.z * s.w * s.v + force) * dt; s.x += s.v * dt
+        return s.x
+
+def simulate():
+    pitch, heave, surge = Spring(1.25, .20), Spring(2.0, .22), Spring(1.7, .28)
+    ant, yaw, m2 = Spring(2.3, .05), Spring(1.1, .62), Spring(9, .18)
+    states, dt, t = [], 1 / 240, 0.0
+    shots = [(f - 1) / FPS for f in range(MG0, MG1, 3)]; fire = (FIRE - 1) / FPS
+    fired, ns = False, 0
+    for k in range(int(END / FPS * 240) + 24):
+        t = k * dt; f = 1 + t * FPS
+        acc = (speed(f + .5) - speed(f - .5)) * FPS
+        moving = speed(f) / V
+        if not fired and t >= fire:
+            fired = True; pitch.v += .46; surge.v -= 1.25; heave.v -= .22; ant.v += 2.4; yaw.v += .03
+        if ns < len(shots) and t >= shots[ns]:
+            ns += 1; m2.v -= .55; ant.v += .12
+        bumps = moving * (math.sin(t * 17) + .6 * math.sin(t * 29.5 + 1) + .4 * math.sin(t * 47))
+        states.append((pitch.step(dt, force=.60 * acc + .10 * bumps), heave.step(dt, force=1.1 * bumps),
+                       surge.step(dt), ant.step(dt, force=.22 * acc + .25 * bumps),
+                       yaw.step(dt, target=math.radians(-22) if f >= 134 else 0), m2.step(dt)))
+    return states
+STATES = simulate()
+
+def recoil(t):
+    """gun tube: slams back, hangs, slides home with a small elastic overshoot"""
+    if t < 0: return 0.0
+    if t < .07: return .38 * math.sin(t / .07 * math.pi / 2)
+    if t < .14: return .38
+    if t < .70: u = (t - .14) / .56; return .38 * (1 - u * u * (3 - 2 * u))
+    return -.022 * ring(t - .70, 3.2, 7)
+
+# antenna: subdivide the whip so it can bend
+ant_ob = O["TurretDetails"]
+def is_whip(v): return abs(v.co.x - .02) < .03 and -1.2 < v.co.y < -.9 and v.co.z > .84
+bm = bmesh.new(); bm.from_mesh(ant_ob.data)
+long_edges = [e for e in bm.edges if all(is_whip(v) for v in e.verts) and e.calc_length() > .8]
+bmesh.ops.subdivide_edges(bm, edges=long_edges, cuts=12); bm.to_mesh(ant_ob.data); bm.free()
+for v in ant_ob.data.vertices:          # thicker whip so it survives denoising
+    if is_whip(v): v.co.x = .02 + (v.co.x - .02) * 2.0
+whip = [(v.index, v.co.copy()) for v in ant_ob.data.vertices if is_whip(v)]
+
 def pose(f):
     d = dist(f); root.location = (0, Y0 + d, 0)
     moving = speed(f) / V
-    brake = math.sin(math.pi * min(max((f - BRAKE0) / (STOP - BRAKE0), 0), 1))
-    pitch = -.030 * brake ** 1.5 + .022 * ring((f - STOP + 6) / FPS, 1.4, 2.4)
-    pitch += .0035 * moving * math.sin(f * 1.7) + .048 * ring((f - FIRE) / FPS, 1.5, 2.6)
-    bob = .012 * moving * (math.sin(f * 1.3) + .5 * math.sin(f * 2.9))
+    pitch, heave, surge, ant, yaw, m2 = STATES[min(int((f - 1) * 10), len(STATES) - 1)]
     R = Matrix.Rotation(pitch, 3, 'X'); P = Vector((0, 0, 1.0))
-    hull.rotation_euler = (pitch, 0, 0); hull.location = base["Hull"] + P - R @ P + Vector((0, 0, bob))
+    hull.rotation_euler = (pitch, 0, 0); hull.location = base["Hull"] + P - R @ P + Vector((0, surge, heave))
     for o in running:
         kind = o.name.rstrip("0123456789")[:-1]
         r = {"RoadWheel": .262, "Sprocket": .315, "Idler": .265, "Roller": .12}.get(kind)
         if r: o.rotation_euler = (-d / r, 0, 0)
-        if kind == "Bogie": o.rotation_euler = (.018 * moving * math.sin(f * .9 + o.location.y * 3) - .3 * pitch, 0, 0)
+        if kind == "Bogie":
+            o.rotation_euler = (.05 * moving * math.sin(f * .9 + base[o.name].y * 3) - .55 * pitch, 0, 0)
     pose_track(d)
-    O["Turret"].rotation_euler.z = math.radians(-20) * smooth(134, 166, f)
+    O["Turret"].rotation_euler.z = yaw
     O["Mantlet"].rotation_euler.x = math.radians(3) * smooth(218, 236, f)
-    t = (f - FIRE) / FPS
-    kick = 0 if t < 0 else (.34 * min(t / .06, 1) if t < .12 else .34 * (1 - smooth(.12, .8, t)))
-    O["Barrel"].location = base["Barrel"] + Vector((0, -kick, 0))
-    if "M2Browning" in O:
-        O["M2Browning"].location = base["M2Browning"] + Vector((0, -.018 * (MG0 <= f < MG1 and int(f) % 3 == 0), 0))
+    O["Barrel"].location = base["Barrel"] + Vector((0, -recoil((f - FIRE) / FPS), 0))
+    O["M2Browning"].location = base["M2Browning"] + Vector((0, m2, 0))
+    O["M2Browning"].rotation_euler.x = -m2 * .9
+    for i, co in whip:
+        h = max(co.z - .84, 0) / 1.35
+        ant_ob.data.vertices[i].co = co + Vector((0, ant * h * h, -abs(ant) * h * h * .3))
+    ant_ob.data.update()
 
 # ---------------------------------------------------------- materials
 def emit(name, col, power):
@@ -133,20 +178,6 @@ ico = lambda bm: bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1)
 def mk(name, me):
     o = O.new(name, me); SC.collection.objects.link(o); o.visible_shadow = False; o.hide_render = True; return o
 
-DUST = mesh("dust", ico, puff_mat("dust", (.36, .28, .18)))
-SMOKE = mesh("smoke", ico, puff_mat("smoke", (.42, .41, .39)))
-FIREB = mesh("fireb", ico, puff_mat("fire", (1.0, .42, .08), 9))
-CLOD = mesh("clod", lambda bm: bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1), emit("clod", (.07, .048, .028), 1))
-FLASH = emit("flash", (1.0, .48, .07), 3.2); TRACER = emit("tracer", (1.0, .35, .08), 4)
-def flash_mesh(bm):
-    for k, (ang, L, r) in enumerate([(0, 1.0, .16)] + [(1.05, .55, .09)] * 6):
-        M = Matrix.Rotation(k * math.pi / 3, 4, 'Y') @ Matrix.Rotation(-math.pi / 2 + (ang if k else 0), 4, 'X')
-        bmesh.ops.create_cone(bm, cap_ends=False, segments=7, radius1=r, radius2=0, depth=L, matrix=M @ Matrix.Translation((0, 0, L / 2)))
-FM = mesh("flashm", flash_mesh, FLASH)
-TM = mesh("tracerm", lambda bm: bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=.018, radius2=.006, depth=.9,
-          matrix=Matrix.Rotation(-math.pi / 2, 4, 'X')), TRACER)
-BR = mesh("brass", lambda bm: bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=.012, radius2=.012, depth=.1), emit("br", (.6, .38, .08), 1))
-
 # ---------------------------------------------------------- particles: (birth, life, pos0, vel, gravity, drag, size0, size1, alpha)
 def muzzle(f, name, local_pt):
     pose(f); bpy.context.view_layer.update(); M = O[name].matrix_world
@@ -158,38 +189,32 @@ for f in range(1, STOP):
     if k < .06: continue
     y = Y0 + DIST[f]
     for x in (-1.13, 1.13):
-        if f % 2 == 0:
-            P.append((DUST, f, 34, Vector((x, y - 2.8, .2)) + rnd(.15), Vector((x * .25, -.5, .55)) + rnd(.3), 0, 1.4, .18, 1.15 * k + .25, .9 * k))
-        for _ in range(int(5 * k)):
-            P.append((CLOD, f, 18, Vector((x + random.uniform(-.28, .28), y - 2.75, random.uniform(.15, .75))),
+        for _n in range(2):
+            P.append(('dust', f, 34, Vector((x, y - 2.8, .2)) + rnd(.15), Vector((x * .25, -.5, .55)) + rnd(.3), 0, 1.4, .18, 1.15 * k + .25, .9 * k))
+        for _ in range(int(9 * k)):
+            P.append(('clod', f, 18, Vector((x + random.uniform(-.28, .28), y - 2.75, random.uniform(.15, .75))),
                       Vector((random.uniform(-.6, .6), random.uniform(-2.2, -.4) * k, random.uniform(.8, 2.8) * k)), 9.8, 0, .022, .016, 1))
-flashes = []   # (frame, position, direction, scale)
-tracers = []
+flashes_src = []   # (frame, position, direction, scale)
+tracers_src = []
 for i, f in enumerate(range(MG0, MG1, 3)):
     p, d = muzzle(f, "M2Browning", (0, 1.34, .345))
-    flashes.append((f, p, d, .42));
-    if i % 2 == 0: tracers.append((f, p, (d + rnd(.008)).normalized(), 2.4, 1.0))
-    P.append((SMOKE, f, 20, p + d * .2, d * 1.6 + Vector((0, 0, .5)) + rnd(.3), 0, 2.5, .08, .38, .45))
+    flashes_src.append((f, p, d, .42))
+   
+    if i % 2 == 0: tracers_src.append((f, p, (d + rnd(.008)).normalized(), 2.4, 1.0))
+    P.append(('smoke', f, 20, p + d * .2, d * 1.6 + Vector((0, 0, .5)) + rnd(.3), 0, 2.5, .08, .38, .45))
     side = d.cross(Vector((0, 0, 1)))
-    P.append((BR, f, 22, p - d * 1.25, side * random.uniform(1.2, 1.9) + Vector((0, 0, 1.2)) + rnd(.3), 9.8, 0, 1, 1, 1))
+    P.append(('brass', f, 22, p - d * 1.25, side * random.uniform(1.2, 1.9) + Vector((0, 0, 1.2)) + rnd(.3), 9.8, 0, 1, 1, 1))
 p, d = muzzle(FIRE, "MuzzleBrake", (0, .34, 0))
-flashes += [(FIRE, p, d, 1.9), (FIRE + 1, p, d, 1.5)]; tracers.append((FIRE, p, d, 3.6, 1.8))
+flashes_src += [(FIRE, p, d, 1.9)]; tracers_src.append((FIRE, p, d, 3.6, 1.8))
 side = d.cross(Vector((0, 0, 1))).normalized()
 for i in range(14):
-    P.append((FIREB, FIRE, random.randint(3, 6), p + d * random.uniform(0, .9) + rnd(.2), d * random.uniform(3, 9) + rnd(1.5), 0, 6, .2, .6, .9))
+    P.append(('fire', FIRE, random.randint(3, 6), p + d * random.uniform(0, .9) + rnd(.2), d * random.uniform(3, 9) + rnd(1.5), 0, 6, .2, .6, .9))
 for i in range(60):   # gun smoke: forward jet plus the two side blasts of the muzzle brake
     v = d * random.uniform(1, 9) if i % 3 == 0 else side * random.choice((-1, 1)) * random.uniform(1.5, 6.5) + d * random.uniform(-.5, 1.5)
-    P.append((SMOKE, FIRE + i % 3, random.randint(34, 56), p + rnd(.15), v + rnd(.8) + Vector((0, 0, .35)), -.15, 3.2, .18, random.uniform(.6, 1.15), .75))
+    P.append(('smoke', FIRE + i % 3, random.randint(34, 56), p + rnd(.15), v + rnd(.8) + Vector((0, 0, .35)), -.15, 3.2, .18, random.uniform(.45, .85), .46))
 for i in range(46):   # ground kicked up by the blast
     a = random.uniform(0, 2 * math.pi); g = Vector((p.x, p.y - .6, .12))
-    P.append((DUST, FIRE + 2, random.randint(30, 52), g + rnd(.3), Vector((math.cos(a) * random.uniform(1, 5), math.sin(a) * random.uniform(1, 5), random.uniform(.1, .7))), 0, 2.4, .25, random.uniform(.6, 1.1), .5))
-
-pool = {}
-def take(me, used):
-    i = used.get(me.name, 0); used[me.name] = i + 1
-    l = pool.setdefault(me.name, [])
-    if i >= len(l): l.append(mk(f"{me.name}{i}", me))
-    l[i].hide_render = False; return l[i]
+    P.append(('dust', FIRE + 2, random.randint(30, 52), g + rnd(.3), Vector((math.cos(a) * random.uniform(1, 5), math.sin(a) * random.uniform(1, 5), random.uniform(.1, .7))), 0, 2.4, .25, random.uniform(.6, 1.1), .5))
 
 # ---------------------------------------------------------- scene
 g = bpy.data.meshes.new("ground"); bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=2, y_segments=2, size=220); bm.to_mesh(g); bm.free()
@@ -222,7 +247,21 @@ nt.links.new(cmp_.outputs[0], mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inpu
 out = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(mx.outputs[0], out.inputs[0]); ruts.materials[0] = rm
 
 SC.world.use_nodes = True
-bg = SC.world.node_tree.nodes["Background"]; bg.inputs[0].default_value = (.50, .60, .74, 1); bg.inputs[1].default_value = .85
+nt = SC.world.node_tree; bg = nt.nodes["Background"]; bg.inputs[1].default_value = .85
+tc = nt.nodes.new('ShaderNodeTexCoord'); sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Generated'], sep.inputs[0])
+def ramp(src, stops):
+    n = nt.nodes.new('ShaderNodeValToRGB'); e = n.color_ramp.elements
+    while len(e) < len(stops): e.new(.5)
+    for el, (p, col) in zip(e, stops): el.position, el.color = p, (*col, 1)
+    nt.links.new(src, n.inputs[0]); return n.outputs['Color']
+grad = ramp(sep.outputs['Z'], [(0, (.62, .63, .63)), (.09, (.50, .57, .66)), (.45, (.17, .28, .50))])
+mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1.6, 1.6, 5.5); nt.links.new(tc.outputs['Generated'], mp.inputs[0])
+nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 1.6; nz.inputs['Detail'].default_value = 9; nz.inputs['Roughness'].default_value = .62
+nt.links.new(mp.outputs[0], nz.inputs['Vector'])
+cover = ramp(nz.outputs['Fac'], [(.46, (0, 0, 0)), (.70, (1, 1, 1))])
+mix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'
+nt.links.new(cover, mix.inputs[0]); nt.links.new(grad, mix.inputs[6]); mix.inputs[7].default_value = (.86, .84, .82, 1)
+nt.links.new(mix.outputs[2], bg.inputs[0])
 sun = O.new("sun", bpy.data.lights.new("sun", 'SUN')); SC.collection.objects.link(sun)
 sun.data.energy = 3.6; sun.data.angle = .03; sun.rotation_euler = (math.radians(50), 0, math.radians(120))
 lamp = O.new("fl", bpy.data.lights.new("fl", 'POINT')); SC.collection.objects.link(lamp); lamp.data.color = (1, .6, .25)
@@ -230,46 +269,65 @@ cam = O.new("cam", bpy.data.cameras.new("cam")); SC.collection.objects.link(cam)
 SC.render.engine = 'CYCLES'; SC.cycles.samples = 4; SC.cycles.adaptive_threshold = .05; SC.cycles.denoising_prefilter = 'FAST'
 SC.cycles.denoising_quality = 'FAST'; SC.cycles.diffuse_bounces = 1; SC.cycles.glossy_bounces = 1; SC.cycles.use_denoising = True
 SC.cycles.max_bounces = 2; SC.cycles.transparent_max_bounces = 32; SC.render.use_persistent_data = True
-SC.render.resolution_x, SC.render.resolution_y = 1920, 1080
+SC.render.resolution_x, SC.render.resolution_y = 1080, 1920
+cam.data.sensor_fit = 'HORIZONTAL'
 SC.view_settings.view_transform = 'Standard'
 
 def camera(f):
     y = Y0 + dist(f)
-    if f < CUT:   # tracking shot
-        pos = Vector((10.5 - 1.5 * f / CUT, y + 6.5 - 7.0 * f / CUT, 2.6)); tgt = Vector((0, y - .4, 1.35)); lens = 46
+    if f < CUT:   # front-quarter tracking shot, framed for a vertical 9:16 Short
+        u = f / CUT
+        pos = Vector((7.6 - 1.0 * u, y + 11.0 - 1.2 * u, 3.0)); tgt = Vector((.15, y + .55, 2.3)); lens = 63
     else:
-        u = smooth(CUT, END, f)
-        pos = Vector((13.5 - 1.0 * u, -2.5 + 1.5 * u, 3.3)); tgt = Vector((0, 1.9, 1.7)); lens = 40
+        u = smooth(CUT, END, f); az = math.radians(44 - 5 * u); r = 14.5 - 1.2 * u
+        pos = Vector((r * math.sin(az), 1.2 + r * math.cos(az), 3.9)); tgt = Vector((.55, 2.0, 2.4)); lens = 68
     shake = .10 * ring((f - FIRE) / FPS, 9, 7)
     cam.location = pos + Vector((0, 0, shake)); cam.data.lens = lens
     cam.rotation_euler = (tgt - pos).to_track_quat('-Z', 'Y').to_euler()
 
+import json, numpy as np
+TW, TH = 180, 320
+def depth_map():
+    """camera-space depth of the solid scene, so effects can pass behind the tank"""
+    M = cam.matrix_world; o = M.translation; R = M.to_3x3(); fx = cam.data.lens / 36 * TW
+    dg = bpy.context.evaluated_depsgraph_get(); out = np.full((TH, TW), 1000, np.float32)
+    for y in range(TH):
+        for x in range(TW):
+            d = R @ Vector(((x + .5 - TW / 2) / fx, (TH / 2 - y - .5) / fx, -1))
+            hit, loc, *_ = SC.ray_cast(dg, o, d.normalized())
+            if hit: out[y, x] = -(M.inverted() @ loc).z
+    return out
+
 for i in (ONLY or range(1, END * 5 // 4 + 1)):
-    path_out = f"{OUT}/f{i:04d}.png"
-    if os.path.exists(path_out): continue
+    path_out = f"{OUT}/p{i:04d}.png"
+    if os.path.exists(f"{OUT}/p{i:04d}.json"): continue
     f = 1 + (i - 1) * .8
-    pose(f); camera(f)
-    used = {}
-    for l in pool.values():
-        for o in l: o.hide_render = True
-    for me, b, life, p0, v, grav, drag, s0, s1, al in P:
+    pose(f); camera(f); bpy.context.view_layer.update()
+    parts = []
+    for n, (kind, b, life, p0, v, grav, drag, s0, s1, al) in enumerate(P):
         t = (f - b) / FPS; u = (f - b) / life
         if t < 0 or u >= 1: continue
-        o = take(me, used)
-        k = (1 - math.exp(-drag * t)) / drag if drag else t
-        pos = p0 + v * k + Vector((0, 0, -.5 * grav * t * t))
-        if pos.z < .02: pos.z = .02
-        o.location = pos; s = s0 + (s1 - s0) * math.sqrt(u); o.scale = (s, s, s); o.color = (1, 1, 1, al * (1 - u) ** .8 * min(1, t * 12 + .5))
-        if me is BR: o.rotation_euler = (t * 14, t * 9, 0)
-    lamp.data.energy = 0
-    for ff, p, d, s in flashes:
-        if ff <= f < ff + 1:
-            o = take(FM, used); o.location = p; o.scale = (s, s, s); o.rotation_euler = d.to_track_quat('Y', 'Z').to_euler()
-            lamp.location = p + d * .3 + Vector((0, 0, .2)); lamp.data.energy = 120 * s * s + 30
-    for ff, p, d, step, size in tracers:
-        k = f - ff
-        if 0 <= k < 8:
-            o = take(TM, used); o.location = p + d * (step * k + .8); o.scale = (size, size, size); o.rotation_euler = d.to_track_quat('Y', 'Z').to_euler()
+        kk = (1 - math.exp(-drag * t)) / drag if drag else t
+        pos = p0 + v * kk + Vector((0, 0, -.5 * grav * t * t))
+        vel = v * (math.exp(-drag * t) if drag else 1) + Vector((0, 0, -grav * t))
+        pos.z = max(pos.z, .02)
+        parts.append((kind, n, list(pos), list(vel), s0 + (s1 - s0) * math.sqrt(u), al, u))
+    lamp.data.energy = 0; flashes = []; tracers = []
+    for ff, p, d, sc in flashes_src:
+        age = (f - ff) / FPS
+        life = .20 if sc > 1 else .055
+        if 0 <= age < life:
+            flashes.append((list(p), list(d), sc, age / life, int(ff)))
+            lamp.location = p + d * .3 + Vector((0, 0, .2)); lamp.data.energy = max(lamp.data.energy, (260 if sc > 1 else 25) * (1 - age / life))
+    for ff, p, d, step, size in tracers_src:
+        kk = f - ff
+        if 0 <= kk < 9:
+            head_ = p + d * (step * kk + .9); tail_ = head_ - d * min(step * kk + .4, 2.2 * size)
+            tracers.append((list(tail_), list(head_), size))
     SC.render.filepath = path_out
     bpy.ops.render.render(write_still=True)
+    np.save(f"{OUT}/p{i:04d}.npy", depth_map())
+    M = cam.matrix_world.inverted()
+    json.dump(dict(view=[list(r) for r in M], lens=cam.data.lens, parts=parts, flashes=flashes, tracers=tracers, f=f),
+              open(f"{OUT}/p{i:04d}.json", "w"))
     print("FRAME", i, flush=True)
