@@ -1,5 +1,6 @@
 """Preview film: drive with dirt, brake to a stop, traverse, fire the .50 cal then the 76 mm.
-Run after build.py:  python3 animate.py OUTDIR [frame numbers...]   -> OUTDIR/f####.png"""
+Run after build.py:  python3 animate.py OUTDIR [frame numbers...]   -> OUTDIR/f####.png
+1080p, 30 fps (375 frames). The timeline is authored at 24 fps and sampled between frames. Existing frames are skipped."""
 import bpy, bmesh, math, os, random, sys
 from mathutils import Vector, Matrix
 
@@ -71,9 +72,11 @@ DIST = [0]
 for f in range(1, END + 1): DIST.append(DIST[-1] + speed(f) / FPS)
 Y0 = -DIST[-1]
 
+def dist(f):
+    i = min(int(f), END - 1); return DIST[i] + (DIST[i + 1] - DIST[i]) * (f - i)
 def ring(t, freq, damp): return math.exp(-damp * t) * math.sin(2 * math.pi * freq * t) if t > 0 else 0.0
 def pose(f):
-    d = DIST[f]; root.location = (0, Y0 + d, 0)
+    d = dist(f); root.location = (0, Y0 + d, 0)
     moving = speed(f) / V
     brake = math.sin(math.pi * min(max((f - BRAKE0) / (STOP - BRAKE0), 0), 1))
     pitch = -.030 * brake ** 1.5 + .022 * ring((f - STOP + 6) / FPS, 1.4, 2.4)
@@ -93,7 +96,7 @@ def pose(f):
     kick = 0 if t < 0 else (.34 * min(t / .06, 1) if t < .12 else .34 * (1 - smooth(.12, .8, t)))
     O["Barrel"].location = base["Barrel"] + Vector((0, -kick, 0))
     if "M2Browning" in O:
-        O["M2Browning"].location = base["M2Browning"] + Vector((0, -.018 * (MG0 <= f < MG1 and f % 3 == 0), 0))
+        O["M2Browning"].location = base["M2Browning"] + Vector((0, -.018 * (MG0 <= f < MG1 and int(f) % 3 == 0), 0))
 
 # ---------------------------------------------------------- materials
 def emit(name, col, power):
@@ -224,13 +227,14 @@ sun = O.new("sun", bpy.data.lights.new("sun", 'SUN')); SC.collection.objects.lin
 sun.data.energy = 3.6; sun.data.angle = .03; sun.rotation_euler = (math.radians(50), 0, math.radians(120))
 lamp = O.new("fl", bpy.data.lights.new("fl", 'POINT')); SC.collection.objects.link(lamp); lamp.data.color = (1, .6, .25)
 cam = O.new("cam", bpy.data.cameras.new("cam")); SC.collection.objects.link(cam); SC.camera = cam
-SC.render.engine = 'CYCLES'; SC.cycles.samples = 10; SC.cycles.use_denoising = True
-SC.cycles.max_bounces = 3; SC.cycles.transparent_max_bounces = 32; SC.render.use_persistent_data = True
-SC.render.resolution_x, SC.render.resolution_y = 960, 540
+SC.render.engine = 'CYCLES'; SC.cycles.samples = 4; SC.cycles.adaptive_threshold = .05; SC.cycles.denoising_prefilter = 'FAST'
+SC.cycles.denoising_quality = 'FAST'; SC.cycles.diffuse_bounces = 1; SC.cycles.glossy_bounces = 1; SC.cycles.use_denoising = True
+SC.cycles.max_bounces = 2; SC.cycles.transparent_max_bounces = 32; SC.render.use_persistent_data = True
+SC.render.resolution_x, SC.render.resolution_y = 1920, 1080
 SC.view_settings.view_transform = 'Standard'
 
 def camera(f):
-    y = Y0 + DIST[f]
+    y = Y0 + dist(f)
     if f < CUT:   # tracking shot
         pos = Vector((10.5 - 1.5 * f / CUT, y + 6.5 - 7.0 * f / CUT, 2.6)); tgt = Vector((0, y - .4, 1.35)); lens = 46
     else:
@@ -240,7 +244,10 @@ def camera(f):
     cam.location = pos + Vector((0, 0, shake)); cam.data.lens = lens
     cam.rotation_euler = (tgt - pos).to_track_quat('-Z', 'Y').to_euler()
 
-for f in (ONLY or range(1, END + 1)):
+for i in (ONLY or range(1, END * 5 // 4 + 1)):
+    path_out = f"{OUT}/f{i:04d}.png"
+    if os.path.exists(path_out): continue
+    f = 1 + (i - 1) * .8
     pose(f); camera(f)
     used = {}
     for l in pool.values():
@@ -256,13 +263,13 @@ for f in (ONLY or range(1, END + 1)):
         if me is BR: o.rotation_euler = (t * 14, t * 9, 0)
     lamp.data.energy = 0
     for ff, p, d, s in flashes:
-        if ff == f:
+        if ff <= f < ff + 1:
             o = take(FM, used); o.location = p; o.scale = (s, s, s); o.rotation_euler = d.to_track_quat('Y', 'Z').to_euler()
             lamp.location = p + d * .3 + Vector((0, 0, .2)); lamp.data.energy = 120 * s * s + 30
     for ff, p, d, step, size in tracers:
         k = f - ff
         if 0 <= k < 8:
             o = take(TM, used); o.location = p + d * (step * k + .8); o.scale = (size, size, size); o.rotation_euler = d.to_track_quat('Y', 'Z').to_euler()
-    SC.render.filepath = f"{OUT}/f{f:04d}.png"
+    SC.render.filepath = path_out
     bpy.ops.render.render(write_still=True)
-    print("FRAME", f, flush=True)
+    print("FRAME", i, flush=True)
