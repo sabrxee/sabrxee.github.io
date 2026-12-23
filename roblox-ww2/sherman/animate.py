@@ -287,15 +287,29 @@ def camera(f):
 
 import json, numpy as np
 TW, TH = 180, 320
+from mathutils.bvhtree import BVHTree
+solid = [o for o in O if o.type == 'MESH' and not o.name.startswith(("ground", "st", "ruts")) or o.name == "Stowage"]
+solid = [o for o in solid if not o.hide_render]
+geo_cache = {}
+for o in solid:
+    me = o.data; me.calc_loop_triangles()
+    geo_cache[o.name] = np.array([t.vertices[:] for t in me.loop_triangles])
 def depth_map():
-    """camera-space depth of the solid scene, so effects can pass behind the tank"""
-    M = cam.matrix_world; o = M.translation; R = M.to_3x3(); fx = cam.data.lens / 36 * TW
-    dg = bpy.context.evaluated_depsgraph_get(); out = np.full((TH, TW), 1000, np.float32)
+    """camera-space depth of tank + flat ground, so effects can pass behind the tank"""
+    verts, tris, base_i = [], [], 0
+    for o in solid:
+        n = len(o.data.vertices); co = np.empty(n * 3, np.float32); o.data.vertices.foreach_get("co", co)
+        m = np.array(o.matrix_world); verts.append(co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3])
+        tris.append(geo_cache[o.name] + base_i); base_i += n
+    tree = BVHTree.FromPolygons(np.concatenate(verts).tolist(), np.concatenate(tris).tolist())
+    M = cam.matrix_world; o = M.translation; R = M.to_3x3(); Mi = M.inverted(); fx = cam.data.lens / 36 * TW
+    out = np.full((TH, TW), 1000, np.float32)
     for y in range(TH):
         for x in range(TW):
-            d = R @ Vector(((x + .5 - TW / 2) / fx, (TH / 2 - y - .5) / fx, -1))
-            hit, loc, *_ = SC.ray_cast(dg, o, d.normalized())
-            if hit: out[y, x] = -(M.inverted() @ loc).z
+            d = (R @ Vector(((x + .5 - TW / 2) / fx, (TH / 2 - y - .5) / fx, -1))).normalized()
+            loc = tree.ray_cast(o, d)[0]
+            if loc is None and d.z < -1e-4: loc = o + d * (-o.z / d.z)
+            if loc is not None: out[y, x] = -(Mi @ loc).z
     return out
 
 for i in (ONLY or range(1, END * 5 // 4 + 1)):
