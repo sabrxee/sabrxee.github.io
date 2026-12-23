@@ -115,8 +115,11 @@ def ball(name, c, sc, m, seg=40):
 # camera looks along +Y; front of the bear is -Y
 fur = []
 # skull: wide cheeks, narrow domed crown
-head = shell("Head", [(.22,1.50,.82,.12,.6),(.34,1.62,.95,.11,.62),(.75,1.55,1.00,.10,.78),(1.2,1.46,.99,.12,.85),
-    (1.65,1.30,.96,.14,.9),(2.05,1.07,.86,.16,.92),(2.34,.72,.62,.18,.95),(2.48,.25,.22,.18,1)], FUR); fur.append((head, 9000))
+head = shell("Head", [(.22,1.52,.82,.12,.55),(.36,1.68,.96,.11,.55),(.66,1.64,1.00,.10,.65),(.98,1.38,.98,.12,.8),
+    (1.3,1.31,.98,.11,.8),(1.66,1.39,1.02,.08,.72),(2.02,1.25,.92,.14,.72),(2.30,.98,.72,.17,.75),(2.42,.55,.42,.18,.85)], FUR); fur.append((head, 9000))
+# cheek pads
+for s in (-1,1):
+    ck = shell("Cheek", [(.24,.34,.34,-.42,.6),(.36,.50,.48,-.44,.6),(.66,.50,.48,-.42,.8),(.88,.34,.32,-.36,.9),(.96,.1,.12,-.3,1)], FUR); ck.location.x = s*1.18; fur.append((ck, 700))
 # eye sockets
 cut = []
 for s in (-1,1):
@@ -138,7 +141,7 @@ for s in (-1,1):
     ball("Eye", (x,-.77,1.38), (.27,.27,.27), EYEW)
     ball("Iris", (x,-1.017,1.38), (.125,.03,.125), IRIS)
     ball("Pupil", (x,-1.047,1.38), (.052,.012,.052), PUPIL)
-    brow = tube("Brow", bez([(s*.10,-.90,1.70),(s*.52,-1.02,1.92),(s*.96,-.76,1.64)]), lambda t: .035+.05*math.sin(math.pi*t), FUR); fur.append((brow, 350))
+    brow = tube("Brow", bez([(s*.08,-.90,1.68),(s*.50,-1.08,1.98),(s*1.08,-.90,1.84),(s*1.08,-.76,1.05)]), lambda t: .05+.09*math.sin(math.pi*t), FUR); fur.append((brow, 350))
     # ears: rounded-hexagon cups with brass rims on short struts
     cx, cz = s*1.40, 2.52
     def hexr(rad, y, n=48):
@@ -250,7 +253,7 @@ for o,count in fur:
     bpy.context.view_layer.objects.active = o
     o.modifiers.new("fur", "PARTICLE_SYSTEM")
     ps = o.particle_systems[-1]; p = ps.settings
-    p.type = "HAIR"; p.count = count; p.hair_length = .085; p.material = slot
+    p.type = "HAIR"; p.count = count; p.hair_length = .055; p.material = slot
     p.child_type = "INTERPOLATED"; p.rendered_child_count = 14; p.child_percent = 3
     p.roughness_endpoint = .025; p.roughness_2 = .03; p.clump_factor = .25
     p.root_radius = 1; p.tip_radius = .1; p.radius_scale = .0055
