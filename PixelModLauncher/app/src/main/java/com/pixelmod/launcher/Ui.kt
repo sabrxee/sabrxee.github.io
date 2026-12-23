@@ -5,7 +5,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
@@ -40,12 +41,13 @@ fun parseColor(hex: String): Color =
 
 /** Tap target that gently shrinks while held and springs back. */
 @Composable
-fun Modifier.pressable(onClick: () -> Unit): Modifier {
+@OptIn(ExperimentalFoundationApi::class)
+fun Modifier.pressable(onLongClick: (() -> Unit)? = null, onClick: () -> Unit): Modifier {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) 0.91f else 1f, spring(0.6f, 700f), label = "press")
     return graphicsLayer { scaleX = scale; scaleY = scale }
-        .clickable(interactionSource = source, indication = null, onClick = onClick)
+        .combinedClickable(interactionSource = source, indication = null, onLongClick = onLongClick, onClick = onClick)
 }
 
 @Composable
@@ -55,7 +57,7 @@ fun Mono(text: String, modifier: Modifier = Modifier, color: Color = Color.White
 
 @Composable
 fun NeonButton(label: String, modifier: Modifier = Modifier, color: Color = LocalAccent.current, onClick: () -> Unit) {
-    Box(modifier.pressable(onClick).background(Soft, Rounded).padding(horizontal = 18.dp, vertical = 11.dp)) {
+    Box(modifier.pressable(onClick = onClick).background(Soft, Rounded).padding(horizontal = 18.dp, vertical = 11.dp)) {
         Mono(label, color = color, weight = FontWeight.Medium)
     }
 }

@@ -19,6 +19,13 @@ Videos referenced by file path in the config are played as they are.
 
 After an emergency exit or a crash the launcher stays in Safe Mode until you tap **RESTART FULL LAUNCHER**.
 
+## Home screen
+- Hold an icon and drag to move it, into or out of the dock. Hold at a side edge to change page.
+- Drop an app onto the middle of another to make a folder. Tap the folder name to rename it.
+- Hold and release an icon for its menu. Drag it to **Remove** at the top to take it off home.
+- Swipe up for all apps; hold an app there to add it back to home.
+- Home screen widgets are not supported.
+
 ## Mods
 Mod Settings > MODS: switch built-in mods on or off, or **ADD MOD** to import a `.json` file.
 A mod only changes settings; it cannot run code.

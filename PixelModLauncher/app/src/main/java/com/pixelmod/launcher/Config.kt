@@ -81,7 +81,7 @@ data class State(val base: Config = Config(), val enabled: List<String> = emptyL
 
 /** Reads and writes launcher_config.json and the mods folder. Mods are data only; no code is executed. */
 class ConfigStore(private val context: Context) {
-    val shared: Boolean get() = Environment.isExternalStorageManager()
+    val shared: Boolean get() = runCatching { Environment.isExternalStorageManager() }.getOrDefault(false)
     val dir: File
         get() = if (shared) File(Environment.getExternalStorageDirectory(), "Documents/PixelModLauncher")
         else File(context.getExternalFilesDir(null) ?: context.filesDir, "PixelModLauncher")

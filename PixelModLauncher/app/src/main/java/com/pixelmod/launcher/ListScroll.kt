@@ -13,7 +13,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.sin
@@ -28,9 +27,8 @@ private fun LazyListState.place(index: Int): Float {
 
 /** Scrolling app list with per-row effects, modelled on the Cask style menu. */
 @Composable
-fun AppList(apps: List<AppEntry>, effect: String, state: LazyListState, onTap: (Offset) -> Unit) {
-    val view = androidx.compose.ui.platform.LocalView.current
-    val context = LocalContext.current
+fun AppList(apps: List<AppEntry>, effect: String, state: LazyListState, onOpen: (AppEntry, Offset) -> Unit,
+            onHold: (AppEntry, Offset) -> Unit, reveal: () -> Float) {
     val accent = LocalAccent.current
     LazyColumn(Modifier.fillMaxSize(), state) {
         itemsIndexed(apps, key = { _, a -> a.component.flattenToString() }) { index, app ->
@@ -53,6 +51,8 @@ fun AppList(apps: List<AppEntry>, effect: String, state: LazyListState, onTap: (
                         // 0 across the middle of the list, rising to 1 at either edge.
                         val edge = ((abs(side) - 0.5f) * 2f).coerceIn(0f, 1f)
                         cameraDistance = 16f * density
+                        // Rows trail behind one another while the drawer rises.
+                        val lag = (1f - reveal()) * index.coerceAtMost(10) * 26.dp.toPx()
                         when (effect) {
                             "smooth" -> { scaleX = 1f - 0.06f * edge * edge; scaleY = scaleX; alpha = 1f - 0.55f * edge * edge }
                             "fade" -> alpha = 1f - edge
@@ -69,8 +69,9 @@ fun AppList(apps: List<AppEntry>, effect: String, state: LazyListState, onTap: (
                                 alpha = if (n % 7 == 0) 0.4f else 1f
                             }
                         }
+                        translationY += lag
                     }
-                    .pressable { onTap(center); openFrom(context, view, app, center) }
+                    .pressable(onLongClick = { onHold(app, center) }) { onOpen(app, center) }
                     .padding(horizontal = 8.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

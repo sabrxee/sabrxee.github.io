@@ -13,6 +13,9 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.*
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
@@ -24,6 +27,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
@@ -31,6 +36,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -40,7 +46,7 @@ private val ACCENTS = listOf("#EDEDED", "#00E5FF", "#FF2BD6", "#39FF14", "#FFB00
 @Composable
 fun ModSettings(store: ConfigStore, state: State, update: (State) -> Unit, onClose: () -> Unit, onExit: () -> Unit) {
     var tab by remember { mutableIntStateOf(0) }
-    Column(Modifier.fillMaxSize().background(Panel)
+    Column(Modifier.fillMaxSize().background(Color(0xFC0B0B0D))
         .pointerInput(Unit) { detectTapGestures { } }.safeDrawingPadding().padding(12.dp)) {
         EmergencyButton(onExit, Modifier.fillMaxWidth())
         Row(Modifier.padding(vertical = 8.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -50,10 +56,16 @@ fun ModSettings(store: ConfigStore, state: State, update: (State) -> Unit, onClo
             NeonButton("Close", onClick = onClose)
         }
         if (state.error.isNotEmpty()) Mono(state.error, color = Danger)
-        when (tab) {
-            0 -> ModsTab(store, state, update)
-            1 -> VisualsTab(store, state, update)
-            else -> TerminalTab()
+        AnimatedContent(tab, transitionSpec = {
+            val way = if (targetState > initialState) 1 else -1
+            (slideInHorizontally(spring(0.85f, 400f)) { way * it / 3 } + fadeIn()) togetherWith
+                (slideOutHorizontally(spring(0.85f, 400f)) { -way * it / 3 } + fadeOut())
+        }, label = "tab") { page ->
+            when (page) {
+                0 -> ModsTab(store, state, update)
+                1 -> VisualsTab(store, state, update)
+                else -> TerminalTab()
+            }
         }
     }
 }
@@ -73,8 +85,13 @@ private fun ModsTab(store: ConfigStore, state: State, update: (State) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         NeonButton("Add mod") { picker.launch("*/*") }
         Mono("Turn mods on or off. If two change the same thing, the one enabled last wins.", size = 11)
-        state.mods.forEach { mod ->
-            Row(Modifier.fillMaxWidth().background(Soft, Rounded).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        state.mods.forEachIndexed { index, mod ->
+            val appear = remember(mod.id) { Animatable(0f) }
+            LaunchedEffect(mod.id) {
+                delay(index.coerceAtMost(12) * 35L)
+                appear.animateTo(1f, spring(0.7f, 380f))
+            }
+            Row(Modifier.graphicsLayer { alpha = appear.value.coerceIn(0f, 1f); translationY = (1f - appear.value) * 40.dp.toPx() }.fillMaxWidth().background(Soft, Rounded).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Mono(mod.name, color = LocalAccent.current, size = 16)
                     Mono(mod.description + if (mod.builtIn) "" else " (added)", size = 11)

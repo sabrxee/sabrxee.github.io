@@ -1,6 +1,7 @@
 package com.pixelmod.launcher
 
 import android.app.ActivityManager
+import androidx.compose.animation.*
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalView
@@ -16,7 +17,6 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.background
-import androidx.compose.foundation.Canvas
 import android.view.View
 import android.app.ActivityOptions
 import android.content.BroadcastReceiver
@@ -26,24 +26,18 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.BatteryManager
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PagerDefaults
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -132,7 +126,9 @@ fun Hud(style: String) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
         if (style == "compact") Mono("$clock  ·  $info", color = accent, size = 12)
         else {
-            Mono(clock, color = accent, size = 72, weight = FontWeight.Thin)
+            AnimatedContent(clock, transitionSpec = {
+                (slideInVertically { it / 2 } + fadeIn()) togetherWith (slideOutVertically { -it / 2 } + fadeOut())
+            }, label = "clock") { Mono(it, color = accent, size = 72, weight = FontWeight.Thin) }
             Mono(date, size = 16)
             Mono(info, color = Color.White.copy(alpha = 0.6f), size = 12)
         }
@@ -146,14 +142,12 @@ fun openFrom(context: Context, view: View, app: AppEntry, center: Offset) {
 }
 
 @Composable
-private fun AppIcon(app: AppEntry, onTap: (Offset) -> Unit) {
+fun AppIcon(app: AppEntry, onOpen: (Offset) -> Unit, onHold: (Offset) -> Unit) {
     var center by remember { mutableStateOf(Offset.Zero) }
-    val context = LocalContext.current
-    val view = LocalView.current
     Column(
         Modifier.fillMaxWidth()
             .onGloballyPositioned { center = it.positionInRoot() + Offset(it.size.width / 2f, it.size.height / 2f) }
-            .pressable { onTap(center); openFrom(context, view, app, center) }
+            .pressable(onLongClick = { onHold(center) }) { onOpen(center) }
             .padding(vertical = 8.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -164,59 +158,8 @@ private fun AppIcon(app: AppEntry, onTap: (Offset) -> Unit) {
 }
 
 @Composable
-fun HomePages(apps: List<AppEntry>, config: Config, onTap: (Offset) -> Unit, modifier: Modifier) {
-    BoxWithConstraints(modifier) {
-        val rows = ((maxHeight - 20.dp) / 104.dp).toInt().coerceAtLeast(1)
-        val rowHeight = (maxHeight - 20.dp) / rows
-        val pages = remember(apps, rows, config.columns) { apps.chunked(rows * config.columns) }
-        val pager = rememberPagerState { pages.size.coerceAtLeast(1) }
-        HorizontalPager(
-            pager,
-            Modifier.fillMaxSize(),
-            beyondViewportPageCount = 1,
-            flingBehavior = PagerDefaults.flingBehavior(pager, snapAnimationSpec = spring(
-                dampingRatio = 0.9f, stiffness = 350f * config.animationSpeed)),
-        ) { page ->
-            Column(Modifier.fillMaxSize().graphicsLayer {
-                // Read inside the layer block so scrolling redraws without recomposing.
-                val o = ((pager.currentPage - page) + pager.currentPageOffsetFraction).coerceIn(-1f, 1f)
-                val a = abs(o)
-                cameraDistance = 12f * density
-                when (config.scrollEffect) {
-                    "smooth" -> { scaleX = 1f - 0.07f * a; scaleY = scaleX; alpha = 1f - 0.6f * a }
-                    "cube" -> { transformOrigin = TransformOrigin(if (o > 0) 1f else 0f, 0.5f); rotationY = -90f * o }
-                    "stack" -> if (o > 0) { translationX = size.width * o; scaleX = 1f - 0.25f * a; scaleY = scaleX; alpha = 1f - a }
-                    "wheel" -> { transformOrigin = TransformOrigin(0.5f, 1.6f); translationX = size.width * o; rotationZ = -35f * o }
-                    "tilt" -> { rotationY = 45f * o; scaleX = 1f - 0.15f * a; scaleY = scaleX }
-                    "zoom" -> { scaleX = 1f - 0.5f * a; scaleY = scaleX; alpha = 1f - a }
-                    "flip" -> { translationX = size.width * o; rotationY = -180f * o; alpha = if (a < 0.5f) 1f else 0f }
-                }
-            }) {
-                pages.getOrNull(page).orEmpty().chunked(config.columns).forEach { row ->
-                    Row(Modifier.fillMaxWidth().height(rowHeight), verticalAlignment = Alignment.CenterVertically) {
-                        row.forEach { Box(Modifier.weight(1f)) { AppIcon(it, onTap) } }
-                        repeat(config.columns - row.size) { Spacer(Modifier.weight(1f)) }
-                    }
-                }
-            }
-        }
-        val accent = LocalAccent.current
-        // Page dots, drawn without recomposing while swiping.
-        Canvas(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(12.dp)) {
-            val gap = 14.dp.toPx()
-            val start = size.width / 2f - gap * (pager.pageCount - 1) / 2f
-            val position = pager.currentPage + pager.currentPageOffsetFraction
-            repeat(pager.pageCount) {
-                val near = (1f - abs(position - it)).coerceIn(0f, 1f)
-                drawCircle(accent.copy(alpha = 0.3f + 0.7f * near), (2.5f + near).dp.toPx(),
-                    Offset(start + gap * it, size.height / 2f))
-            }
-        }
-    }
-}
-
-@Composable
-fun Drawer(apps: List<AppEntry>, columns: Int, effect: String, sheet: Sheet, onExit: () -> Unit, onTap: (Offset) -> Unit) {
+fun Drawer(apps: List<AppEntry>, columns: Int, effect: String, sheet: Sheet, onExit: () -> Unit, onOpen: (AppEntry, Offset) -> Unit,
+           onHold: (AppEntry, Offset) -> Unit) {
     var query by remember { mutableStateOf("") }
     val focus = LocalFocusManager.current
     val grid = rememberLazyGridState()
@@ -269,9 +212,9 @@ fun Drawer(apps: List<AppEntry>, columns: Int, effect: String, sheet: Sheet, onE
         }
         Spacer(Modifier.height(8.dp))
         Box(Modifier.weight(1f)) {
-            if (effect != "grid") AppList(shown, effect, list, onTap)
+            if (effect != "grid") AppList(shown, effect, list, onOpen, onHold) { sheet.progress }
             else LazyVerticalGrid(GridCells.Fixed(columns), Modifier.fillMaxSize(), grid) {
-                items(shown, key = { it.component.flattenToString() }) { AppIcon(it, onTap) }
+                items(shown, key = { it.component.flattenToString() }) { app -> AppIcon(app, { onOpen(app, it) }, { onHold(app, it) }) }
             }
         }
         EmergencyButton(onExit, Modifier.align(Alignment.CenterHorizontally))
