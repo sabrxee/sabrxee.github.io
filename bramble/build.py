@@ -30,11 +30,12 @@ def mat(name, col, rough=.5, metal=0.0, noise=0.0, scale=8, bump=0.0, coat=0.0):
             L.new(t.outputs["Fac"], bp.inputs["Height"]); L.new(bp.outputs["Normal"], b.inputs["Normal"])
     return m
 
-FUR   = mat("FurBrown", (.13,.055,.018), .85, noise=.5, scale=2.5, bump=.4)
-FUR2  = mat("FurTan",   (.34,.21,.10), .85, noise=.35, scale=3, bump=.4)
-BRASS = mat("Brass", (.66,.43,.14), .28, 1, noise=.25, scale=6, bump=.08)
+FUR   = mat("FurBrown", (.15,.052,.006), .85, noise=.5, scale=2.5, bump=.4)
+FUR2  = mat("FurMid",   (.17,.062,.008), .85, noise=.4, scale=3, bump=.4)
+FURD  = mat("FurDark",  (.05,.018,.003), .85, noise=.4, scale=3, bump=.4)
+BRASS = mat("Silver", (.45,.46,.48), .28, 1, noise=.25, scale=6, bump=.08)
 STEEL = mat("Gunmetal", (.10,.10,.11), .34, 1, noise=.3, scale=9, bump=.1)
-COPPER= mat("Copper", (.55,.20,.09), .3, 1)
+COPPER= mat("DarkSteel", (.18,.18,.2), .3, 1)
 TOOTH = mat("Ivory", (.72,.67,.54), .3, noise=.1, scale=5, bump=.05, coat=.3)
 NOSE  = mat("Nose", (.012,.01,.01), .22, coat=.6, bump=.15, scale=40)
 EYEW  = mat("Sclera", (.8,.78,.70), .08, coat=1)
@@ -136,11 +137,6 @@ for s in (-1,1):
     ball("Eye", (x,-.77,1.34), (.27,.27,.27), EYEW)
     ball("Iris", (x,-1.017,1.34), (.125,.03,.125), IRIS)
     ball("Pupil", (x,-1.047,1.34), (.052,.012,.052), PUPIL)
-    ring = [(x+.33*math.cos(t),-.93,1.34+.33*math.sin(t)) for t in [2*math.pi*i/48 for i in range(48)]]
-    tube("Bezel", ring, .045, BRASS, loop=True)
-    for k in range(8):
-        t = 2*math.pi*(k+.5)/8
-        ball("Screw", (x+.33*math.cos(t),-.975,1.34+.33*math.sin(t)), (.022,.022,.022), STEEL, 10)
     brow = tube("Brow", bez([(s*.18,-.93,1.66),(s*.55,-1.06,1.86),(s*.98,-.78,1.62)]), lambda t: .045+.075*math.sin(math.pi*t), FUR); fur.append((brow, 350))
     # ears: rounded-hexagon cups with brass rims on short struts
     cx, cz = s*1.38, 2.45
@@ -152,8 +148,7 @@ for s in (-1,1):
             out.append(Vector((cx+rad*k*math.cos(t), y, cz+rad*k*math.sin(t))))
         return out
     ear = loft("Ear", [hexr(.34,.36),hexr(.52,.30),hexr(.56,.12),hexr(.52,-.08),hexr(.40,-.12),hexr(.33,.0),hexr(.2,.04)], FUR, 1); fur.append((ear, 1700))
-    pad = loft("EarPad", [hexr(.30,.03),hexr(.27,-.03),hexr(.12,-.06)], FUR2, 1); fur.append((pad, 500))
-    tube("EarRim", hexr(.335,-.055), .026, BRASS, loop=True)
+    pad = loft("EarPad", [hexr(.30,.03),hexr(.27,-.03),hexr(.12,-.06)], FURD, 1); fur.append((pad, 500))
     rod("EarStrut", (s*.92,.22,2.02), (s*1.14,.2,2.24), .09, STEEL)
     rod("EarCollar", (s*.99,.214,2.09), (s*1.06,.207,2.16), .125, BRASS)
 
@@ -179,7 +174,6 @@ def prof(t, n=20):
     return [c + o*.19*se(math.cos(a),.75) + Vector((0,0,.27*se(math.sin(a),.75))) for a in [2*math.pi*k/n for k in range(n)]]
 jaw = loft("LowerJaw", [prof(-1.6+3.2*i/36) for i in range(37)], FUR, 2); fur.append((jaw, 5000))
 tube("LowerGum", [arc(1.27,1.04,-.15,jz(t)+.02,t) for t in [-1.55+3.1*i/60 for i in range(61)]], .075, STEEL)
-tube("LowerTrim", [arc(1.43,1.20,-.15,jz(t)-.09,t) for t in [-1.55+3.1*i/60 for i in range(61)]], .025, BRASS)
 for i in range(17):
     t = -1.45 + 2.9*i/16
     tooth(arc(1.27,1.05,-.15,jz(t)+.03,t), .175, .22+random.uniform(-.02,.04), .11, False, t*.8)
@@ -248,7 +242,7 @@ def hairmat(n, col):
     h.inputs["Color"].default_value = (*col,1); h.inputs["Roughness"].default_value = .45
     h.inputs["Random Roughness"].default_value = .3
     L.new(h.outputs[0], N["Material Output"].inputs["Surface"]); return m
-HAIR = {FUR: hairmat("HairBrown", (.34,.16,.055)), FUR2: hairmat("HairTan", (.62,.43,.23))}
+HAIR = {FURD: hairmat("HairDark", (.14,.05,.008)), FUR: hairmat("HairBrown", (.36,.14,.022)), FUR2: hairmat("HairMid", (.40,.165,.028))}
 for o,count in fur:
     o.data.materials.append(HAIR[o.data.materials[0]])
     slot = len(o.data.materials)
