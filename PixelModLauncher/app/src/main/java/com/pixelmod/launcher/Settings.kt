@@ -1,16 +1,11 @@
 package com.pixelmod.launcher
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.provider.Settings
-import android.webkit.HttpAuthHandler
-import android.webkit.WebResourceRequest
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
@@ -21,7 +16,6 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -31,10 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -64,7 +55,7 @@ fun ModSettings(store: ConfigStore, state: State, startTab: Int, update: (State)
             when (page) {
                 0 -> ModsTab(store, state, update)
                 1 -> VisualsTab(store, state, update)
-                else -> TerminalTab()
+                else -> ClaudeTab()
             }
         }
     }
@@ -212,7 +203,7 @@ private fun VisualsTab(store: ConfigStore, state: State, update: (State) -> Unit
         if (message.isNotEmpty()) Mono(message)
         Mono("Config folder:\n${store.dir}", size = 11)
         if (!store.shared) {
-            Mono("Termux cannot edit this folder. Grant All files access to move the config to Documents/PixelModLauncher.", size = 11)
+            Mono("Other apps cannot edit this folder. Grant All files access to move the config to Documents/PixelModLauncher.", size = 11)
             NeonButton("Grant all files access") {
                 runCatching {
                     context.startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
@@ -223,74 +214,11 @@ private fun VisualsTab(store: ConfigStore, state: State, update: (State) -> Unit
     }
 }
 
-private val GUIDE = """
-Install Termux and Termux:API from F-Droid, not the Play Store.
-
-1) In Termux:
-pkg update && pkg upgrade
-pkg install ttyd proot-distro
-termux-setup-storage
-proot-distro install ubuntu
-
-2) Inside Ubuntu (Claude Code does not run directly on Android):
-proot-distro login ubuntu
-apt update && apt install -y curl
-curl -fsSL https://claude.ai/install.sh | bash
-mkdir -p /root/mods
-exit
-
-3) Start the bridge (replace CHANGE_ME):
-termux-wake-lock
-ttyd -i lo -p 7681 -W -c pixel:CHANGE_ME proot-distro login ubuntu --bind /sdcard/Documents/PixelModLauncher:/root/mods -- bash -lc 'cd /root/mods && /root/.local/bin/claude'
-
-4) Press Connect and sign in as pixel.
-Always keep -c: other apps on this phone can reach localhost.
-""".trimIndent()
-
-@SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun TerminalTab() {
-    var connected by remember { mutableStateOf(false) }
-    var auth by remember { mutableStateOf<HttpAuthHandler?>(null) }
-    var web by remember { mutableStateOf<WebView?>(null) }
-
-    Column(Modifier.fillMaxSize()) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            NeonButton(if (connected) "Setup guide" else "Connect") { connected = !connected }
-            if (connected) NeonButton("Reload") { web?.reload() }
-        }
-        if (!connected) {
-            SelectionContainer(Modifier.verticalScroll(rememberScrollState())) { Mono(GUIDE, Modifier.padding(top = 8.dp), size = 11, font = FontFamily.Monospace) }
-        } else AndroidView(
-            modifier = Modifier.fillMaxWidth().weight(1f).imePadding(),
-            factory = { context ->
-                WebView(context).apply {
-                    settings.javaScriptEnabled = true
-                    settings.domStorageEnabled = true
-                    settings.allowFileAccess = false
-                    webViewClient = object : WebViewClient() {
-                        // Only the local terminal may load in this view.
-                        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
-                            request.url.host !in setOf("localhost", "127.0.0.1") || request.url.port != 7681
-                        override fun onReceivedHttpAuthRequest(view: WebView, handler: HttpAuthHandler, host: String, realm: String) {
-                            auth = handler
-                        }
-                    }
-                    loadUrl("http://localhost:7681")
-                    web = this
-                }
-            },
-            onRelease = { web = null; it.stopLoading(); it.destroy() },
-        )
-    }
-
-    auth?.let { handler ->
-        var password by remember { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { handler.cancel(); auth = null },
-            title = { Mono("ttyd password for user 'pixel'") },
-            text = { OutlinedTextField(password, { password = it }, visualTransformation = PasswordVisualTransformation(), singleLine = true) },
-            confirmButton = { TextButton({ handler.proceed("pixel", password); auth = null }) { Text("Sign in") } },
-        )
+private fun ClaudeTab() {
+    val context = LocalContext.current
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Mono("Claude Code is built in. Open it and press Set up; no Termux needed.")
+        NeonButton("Open Claude Code") { context.startActivity(Intent(context, ClaudeActivity::class.java)) }
     }
 }

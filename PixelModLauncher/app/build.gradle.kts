@@ -9,9 +9,10 @@ android {
     defaultConfig {
         applicationId = "com.pixelmod.launcher"
         minSdk = 34
+        ndk { abiFilters += "arm64-v8a" }
         targetSdk = 35
-        versionCode = 4
-        versionName = "4.0"
+        versionCode = 5
+        versionName = "5.0"
     }
     flavorDimensions += "device"
     productFlavors {
@@ -38,6 +39,8 @@ android {
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
+    // proot must exist as a real file so it can be executed.
+    packaging { jniLibs { useLegacyPackaging = true } }
     testOptions { unitTests { isIncludeAndroidResources = true } }
 }
 dependencies {

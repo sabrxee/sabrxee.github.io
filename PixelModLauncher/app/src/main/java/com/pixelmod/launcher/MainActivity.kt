@@ -255,6 +255,10 @@ class MainActivity : ComponentActivity() {
         LaunchedEffect(screens) { snapshotFlow { screens.currentPage }.drop(1).collect { Haptic.tick(view) } }
         LaunchedEffect(todayRequest) { if (todayRequest > 0) screens.animateScrollToPage(0) }
         // A click when the drawer passes the point where it will stay open, and when it lands.
+        val top = remember { Sheet(scope) }
+        top.speed = config.animationSpeed
+        LaunchedEffect(homeSignal) { if (homeSignal > 0) top.settle(false) }
+        val panelClosed by remember { derivedStateOf { top.progress == 0f } }
         val past by remember { derivedStateOf { sheet.progress > 0.4f } }
         var wasPast by remember { mutableStateOf(false) }
         LaunchedEffect(past) { if (past != wasPast) { wasPast = past; Haptic.edge(view) } }
@@ -262,7 +266,7 @@ class MainActivity : ComponentActivity() {
         // Home is the root screen: Back closes panels and otherwise does nothing.
         BackHandler {
             if (menu != null) menu = null else if (folder != null) folder = null
-            else if (settings) settings = false else if (!drawerClosed) sheet.settle(false)
+            else if (settings) settings = false else if (!panelClosed) top.settle(false) else if (!drawerClosed) sheet.settle(false)
             else scope.launch { screens.animateScrollToPage(homePage) }
         }
         // Home eases in each time you return to it.
@@ -311,8 +315,10 @@ class MainActivity : ComponentActivity() {
                         scaleX = (1f - 0.06f * away) * (0.92f + 0.08f * entry.value)
                         scaleY = scaleX
                     }
-                    .draggable(rememberDraggableState { sheet.drag(it) }, Orientation.Vertical,
-                        onDragStopped = { sheet.release(it) }, startDragImmediately = sheet.moving)
+                    .draggable(rememberDraggableState {
+                        if (sheet.progress == 0f && (top.progress > 0f || it > 0f)) top.drag(-it) else sheet.drag(it)
+                    }, Orientation.Vertical, startDragImmediately = sheet.moving || top.moving,
+                        onDragStopped = { if (top.progress > 0f) top.release(-it) else sheet.release(it) })
                     .safeDrawingPadding()
                     .padding(horizontal = 16.dp, vertical = 12.dp)
                 ) {
@@ -328,6 +334,7 @@ class MainActivity : ComponentActivity() {
                         onTap = tap, modifier = Modifier.fillMaxWidth().weight(1f)) {
                         if (started) Hud(config.hudStyle, config.clock24) else Spacer(Modifier.height(1.dp))
                     }
+                    DefaultHomeButton(started)
                     Row(Modifier.fillMaxWidth().padding(top = 10.dp).graphicsLayer { translationY = (1f - entry.value) * 120.dp.toPx() },
                         horizontalArrangement = Arrangement.SpaceBetween) {
                         NeonButton("Apps") { sheet.settle(true) }
@@ -339,6 +346,7 @@ class MainActivity : ComponentActivity() {
                 Drawer(apps, config.columns, config.listEffect, sheet, ::exit, open) { app, at ->
                     menu = MenuTarget(app.component.flattenToString(), at, drawer = true)
                 }
+                ControlPanel(top, ::exit)
                 val slide = spring<IntOffset>(0.9f, 380f * config.animationSpeed)
                 AnimatedVisibility(settings, enter = slideInVertically(slide) { it / 4 } + fadeIn(), exit = slideOutVertically(slide) { it / 4 } + fadeOut()) {
                     ModSettings(store, state, settingsTab, { state = it }, { settings = false }, ::exit)

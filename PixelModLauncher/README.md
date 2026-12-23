@@ -36,14 +36,20 @@ After an emergency exit or a crash the launcher stays in Safe Mode until you tap
 
 See [CHECKLIST.md](CHECKLIST.md) for what has been tested.
 
-## Claude Code and phone control
-The **Claude Code** app (in the dock) holds the terminal and the phone-control switch.
-Set up Termux with the guide, press **Copy phone setup**, paste it inside Ubuntu, then **Turn on control**.
-Claude Code can then run `phone screen`, `phone tap X Y`, `phone swipe`, `phone type`, `phone open` and so on.
+## Claude Code (built in)
+Open **Claude Code** in the dock and press **Set up Claude Code**. It downloads Ubuntu (from ubuntu.com) and Claude Code
+(from the official npm package), checks both against their checksums, and opens the terminal. No Termux needed.
+Sign in by picking a login method; the sign-in page opens in your browser. Copy the code and press **Paste**, then **Enter**.
 
-While control is on, anything on your screen can be read and operated by whoever holds the token. Passwords fields are
-hidden, it refuses when the phone is locked, each action shows a toast, and Emergency exit switches it off.
-Leave Claude Code's permission prompts on.
+**Turn on phone control** lets Claude use `phone screen`, `phone tap X Y`, `phone swipe`, `phone type`, `phone open`.
+Android makes you enable this yourself under Accessibility (if greyed out: App info > menu > Allow restricted settings).
+While on, anything on screen can be read and operated. Password fields are hidden, it refuses when locked, each action
+shows a toast, and Emergency exit switches it off. Leave Claude Code's permission prompts on.
+
+## Make it your home screen
+Press **Make this my home screen** on the home page, or Android Settings > Apps > Default apps > Home app.
+Swipe down on home for the built-in panel (controls and notifications). Swiping from the very top edge, the lock screen
+and recent apps remain Android's; a launcher cannot replace them.
 
 ## Mods
 Mod Settings > MODS: switch built-in mods on or off, or **ADD MOD** to import a `.json` file.
@@ -68,11 +74,6 @@ A mod only changes settings; it cannot run code.
 | particles, particleTrails | true, false |
 | particleCount | 4 to 60 |
 | video | empty (bundled wallpaper), `none`, `imported`, or a path to an .mp4/.webm |
-
-## Editing from Termux
-Grant **All files access** (Mod Settings > VISUALS). The files then live in
-`/sdcard/Documents/PixelModLauncher/` (`launcher_config.json` and `mods/*.json`) and changes apply within a few seconds.
-The CLAUDE CODE tab has the Termux setup commands. Keep the ttyd password: any app on the phone can reach localhost.
 
 ## Build it yourself
 Open this `PixelModLauncher` folder in Android Studio (JDK 17 or newer), let it sync, then:

@@ -29,6 +29,8 @@ data class LiveItem(val key: String, val title: String, val text: String, val op
 object Live {
     var items by mutableStateOf<List<LiveItem>>(emptyList())
     var timerEnd by mutableLongStateOf(0L)
+    /** Every notification, for the pull-down panel. */
+    var all by mutableStateOf<List<LiveItem>>(emptyList())
 
     private val categories = setOf(Notification.CATEGORY_NAVIGATION, Notification.CATEGORY_TRANSPORT,
         Notification.CATEGORY_PROGRESS, Notification.CATEGORY_CALL, Notification.CATEGORY_STOPWATCH, Notification.CATEGORY_ALARM)
@@ -36,16 +38,20 @@ object Live {
     fun allowed(context: Context) = Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners")
         .orEmpty().contains(ComponentName(context, LiveService::class.java).flattenToString())
 
-    fun update(all: Array<StatusBarNotification>, own: String) {
-        items = all.filter { s ->
+    private fun item(s: StatusBarNotification): LiveItem? {
+        val extras = s.notification.extras
+        val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: return null
+        return LiveItem(s.key, title, extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty(), s.notification.contentIntent)
+    }
+
+    fun update(posted: Array<StatusBarNotification>, own: String) {
+        all = posted.filter { it.packageName != own && it.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
+            .sortedByDescending { it.postTime }.mapNotNull(::item).take(30)
+        items = posted.filter { s ->
             val n = s.notification
             s.packageName != own && n.flags and Notification.FLAG_GROUP_SUMMARY == 0 &&
                 (n.category in categories || (s.isOngoing && n.category != Notification.CATEGORY_SERVICE))
-        }.mapNotNull { s ->
-            val extras = s.notification.extras
-            val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: return@mapNotNull null
-            LiveItem(s.key, title, extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty(), s.notification.contentIntent)
-        }.take(4)
+        }.mapNotNull(::item).take(4)
     }
 
     /** Sets a real timer in the Clock app (so it rings even when we are closed) and counts it down here. */
@@ -59,11 +65,15 @@ object Live {
 }
 
 class LiveService : NotificationListenerService() {
+    companion object {
+        private var instance: LiveService? = null
+        fun dismiss(key: String) { runCatching { instance?.cancelNotification(key) } }
+    }
     private fun refresh() { runCatching { Live.update(activeNotifications, packageName) } }
-    override fun onListenerConnected() = refresh()
+    override fun onListenerConnected() { instance = this; refresh() }
     override fun onNotificationPosted(sbn: StatusBarNotification?) = refresh()
     override fun onNotificationRemoved(sbn: StatusBarNotification?) = refresh()
-    override fun onListenerDisconnected() { Live.items = emptyList() }
+    override fun onListenerDisconnected() { instance = null; Live.items = emptyList(); Live.all = emptyList() }
 }
 
 fun countdown(ms: Long): String {

@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<link rel="stylesheet" href="xterm.css">
+<style>html,body,#t{margin:0;height:100%;background:#0b0b0d;overflow:hidden}</style></head>
+<body><div id="t"></div>
+<script src="xterm.js"></script><script src="addon-fit.js"></script><script src="addon-web-links.js"></script>
+<script>
+const term = new Terminal({fontSize: 12, cursorBlink: true, theme: {background: '#0b0b0d'}, scrollback: 3000});
+const fit = new FitAddon.FitAddon();
+term.loadAddon(fit);
+term.loadAddon(new WebLinksAddon.WebLinksAddon((e, url) => Android.open(url)));
+term.open(document.getElementById('t'));
+term.onData(d => Android.input(d));
+term.onResize(s => Android.resize(s.cols, s.rows));
+function write(b64) { term.write(Uint8Array.from(atob(b64), c => c.charCodeAt(0))); }
+function refit() { fit.fit(); }
+window.addEventListener('resize', refit);
+refit();
+Android.ready(term.cols, term.rows);
+</script></body></html>

@@ -93,7 +93,7 @@ class AppTest {
         compose.onNodeWithText("Look").performClick()
         await("Animation speed: 1.00")
         compose.onNodeWithText("Claude").performClick()
-        await("Connect")
+        await("Open Claude Code")
     }
 
     private fun settle() { compose.mainClock.advanceTimeBy(2000); compose.waitForIdle() }
@@ -143,6 +143,15 @@ class AppTest {
         root().performTouchInput { down(Offset(width / 2f, height * 0.65f)); advanceEventTime(900); up() }; settle()
         compose.onNodeWithText("Wallpaper & look").performClick(); settle()
         compose.onNodeWithText("Animation speed: 1.00").assertExists()
+    }
+
+    @Test fun swipeDownOpensOurPanel() {
+        await("Camera"); settle()
+        root().performTouchInput { swipeDown(height * 0.45f, height * 0.85f, 200) }; settle()
+        compose.onNodeWithText("Notifications").assertIsDisplayed()
+        shot("8-panel")
+        compose.onNodeWithTag("panel").performTouchInput { swipeUp(height * 0.9f, height * 0.2f, 200) }; settle()
+        compose.onNodeWithText("Notifications").assertDoesNotExist()
     }
 
     private fun safe() = Safety.isSafeMode(compose.activity)

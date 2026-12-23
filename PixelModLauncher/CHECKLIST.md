@@ -14,6 +14,8 @@
 - [x] Claude Code is preloaded in the dock
 - [x] Mods, Look and Claude settings tabs open
 - [x] Phone control refuses a wrong token
+- [x] Swipe down on home opens the panel; swipe up closes it
+- [x] Claude setup script, sign-in menu and browser link (ARM Ubuntu under emulation, not Android)
 
 ## Check on your phone
 - [ ] Animations feel smooth; catching the app list mid-flight works
@@ -24,6 +26,8 @@
 - [ ] Wallpaper plays; importing a video (including a 4K one)
 - [ ] Weather: city search, forecast, pull to refresh
 - [ ] Status pill with navigation or music (needs notification access)
-- [ ] Termux setup and the terminal
+- [ ] "Set up Claude Code" button on the phone, sign-in, and the terminal
+- [ ] "Make this my home screen" button
+- [ ] Panel: torch, volume, brightness, notifications
 - [ ] Phone control: screen, tap, swipe, type, open
 - [ ] Emergency exit opens the home app chooser and switches control off
