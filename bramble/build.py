@@ -186,7 +186,7 @@ for i in range(17):
 
 # side support rods (telescoping) and hinges
 for s in (-1,1):
-    for k,(t,r) in enumerate(((1.02,.052),(1.38,.062))):
+    for k,(t,r) in enumerate(((1.25,.06),)):
         a = arc(1.27,1.0,-.12,.27,s*t); b = arc(1.24,1.0,-.14,jz(s*t),s*t); m1 = a.lerp(b,.55)
         rod("RodUp", a, m1, r*.8, BRASS); rod("Sleeve", m1, b, r*1.35, STEEL)
         rod("Collar", m1+Vector((0,0,.03)), m1-Vector((0,0,.05)), r*1.75, BRASS)
@@ -205,14 +205,7 @@ for s in (-1,1):
     tube("FrameSide", [(s*.66,-.55,.25),(s*.70,-.62,-.05),(s*.68,-.64,-1.1),(s*.6,-.55,-1.32)], .075, STEEL)
     for z in (.05,-.55,-1.15):
         rod("Boss", (s*.69,-.76,z), (s*.69,-.55,z), .11, STEEL)
-        ball("BossScrew", (s*.69,-.775,z), (.05,.03,.05), BRASS, 16)
-    spring("SideSpring", (s*.9,-.2,-1.2), (s*.9,-.2,.15), .1, .024, 11, STEEL)
-    spring("InnerSpring", (s*.36,-.25,-1.05), (s*.36,-.25,-.1), .09, .02, 10, BRASS)
-    rod("SpringCore", (s*.36,-.25,-1.2), (s*.36,-.25,.2), .032, STEEL)
 rod("Crossbar", (-.82,-.70,-.55), (.82,-.70,-.55), .075, STEEL)
-rod("CrossbarLow", (-.66,-.56,-.82), (.66,-.56,-.82), .035, BRASS)
-for x in (-.45,0,.45):
-    rod("BarClamp", (x-.05,-.70,-.55), (x+.05,-.70,-.55), .105, BRASS)
 
 # exposed cog
 def cog(c, R, teeth, m):
@@ -220,7 +213,6 @@ def cog(c, R, teeth, m):
     ring = lambda k,y: [Vector((c[0]+R*k*(1 if (i%4)<2 else .82)*math.cos(2*math.pi*i/n), y, c[2]+R*k*(1 if (i%4)<2 else .82)*math.sin(2*math.pi*i/n))) for i in range(n)]
     o = loft("Cog", [ring(.55,c[1]-.04),ring(1,c[1]-.035),ring(1,c[1]+.035),ring(.55,c[1]+.04)], m, 0)
     rod("Axle", (c[0],c[1]-.08,c[2]), (c[0],c[1]+.05,c[2]), R*.22, STEEL)
-cog((0,-.34,-.78), .24, 14, BRASS); cog((.27,-.3,-1.0), .14, 9, COPPER)
 
 # inner jaws with teeth rows
 for name,z,up,half,y0 in (("InnerUp",.02,True,.60,-.58),("InnerLow",-1.17,False,.56,-.60)):
@@ -234,7 +226,7 @@ for s in (-1,1):
     rod("InnerStrut", (s*.55,-.5,.1), (s*.55,-.4,.45), .05, BRASS)
 
 # wires
-for i,(x0,x1,m) in enumerate(((-.5,-.2,WIRE_A),(-.42,-.55,WIRE_B),(.18,.5,WIRE_A),(.48,.24,WIRE_B),(-.1,.12,COPPER),(.62,.8,COPPER),(-.75,-.6,WIRE_A))):
+for i,(x0,x1,m) in enumerate(((-.42,-.3,WIRE_A),(.42,.3,WIRE_A))):
     tube("Wire%d"%i, bez([(x0,.05,.35),(x0*1.7,-.55,-.25),(x1*.3,-.05,-.85),(x1,.1,-1.55)], 40), .017, m, 8)
 
 # neck collar, chest and shoulders
