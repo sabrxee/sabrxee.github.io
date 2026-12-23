@@ -1,0 +1,51 @@
+# PixelMod Launcher
+
+A home screen launcher for Android 14+ (built with the Pixel 8 in mind). No root, no overlays, no system changes.
+
+## Install the debug APK
+1. Open the APK on the phone and allow "Install unknown apps" for the app you opened it from.
+2. Open **PixelMod Launcher** and try it before making it the default.
+3. To make it the default: Android Settings > Apps > Default apps > Home app.
+
+## Getting back to the stock launcher
+- Tap **EMERGENCY EXIT** (home, app drawer, mod settings, safe mode), then pick Pixel Launcher.
+- Or triple-tap the top-right corner, or press volume-down three times quickly.
+- If the launcher itself is broken: Android Settings > Apps > Default apps > Home app, or uninstall it.
+
+After an emergency exit or a crash the launcher stays in Safe Mode until you tap **RESTART FULL LAUNCHER**.
+
+## Mods
+Mod Settings > MODS: switch built-in mods on or off, or **ADD MOD** to import a `.json` file.
+A mod only changes settings; it cannot run code.
+
+```json
+{
+  "name": "Lime Cube",
+  "description": "Green cube scrolling",
+  "settings": { "accent": "#39FF14", "scrollEffect": "cube", "animationSpeed": 1.4 }
+}
+```
+
+| Setting | Values |
+|---|---|
+| animationSpeed | 0.25 to 3 |
+| accent | `#RRGGBB` |
+| scrollEffect | slide, cube, stack, wheel, tilt, zoom, flip |
+| hudStyle | card, compact, hidden |
+| columns | 3 to 6 |
+| particles, particleTrails | true, false |
+| particleCount | 4 to 60 |
+| video | empty, `imported`, or a path to an .mp4/.webm |
+
+## Editing from Termux
+Grant **All files access** (Mod Settings > VISUALS). The files then live in
+`/sdcard/Documents/PixelModLauncher/` (`launcher_config.json` and `mods/*.json`) and changes apply within a few seconds.
+The CLAUDE CODE tab has the Termux setup commands. Keep the ttyd password: any app on the phone can reach localhost.
+
+## Build it yourself
+Open this `PixelModLauncher` folder in Android Studio (JDK 17 or newer), let it sync, then:
+- Debug: **Build > Build APK(s)**, or `./gradlew assembleDebug`. Output: `app/build/outputs/apk/debug/`.
+- Signed release: **Build > Generate Signed App Bundle / APK > APK**, create a new keystore, choose `release`.
+  Keep the keystore private and backed up; updates must be signed with the same key.
+
+A release build is signed with a different key from the debug APK, so uninstall the debug app first.
