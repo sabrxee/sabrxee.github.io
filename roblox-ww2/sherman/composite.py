@@ -142,7 +142,7 @@ def render_frame(path):
     out *= (1 - .16 * (((x - W / 2) / W) ** 2 + ((y - H / 2) / H) ** 2) * 2)[..., None]
     out += (NOISE[(int(J["f"] * 37) % 30):][:H // 4, :W // 4].repeat(4, 0).repeat(4, 1)[..., None] - .5) * .018
     frame = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).convert("RGBA")
-    Image.alpha_composite(frame, TITLE).convert("RGB").save(f"{DST}/f{name}.png", compress_level=1)
+    (frame if os.environ.get("NOTITLE") else Image.alpha_composite(frame, TITLE)).convert("RGB").save(f"{DST}/f{name}.png", compress_level=1)
 
 def stroke(buf, Z, p0, p1, rad, col, z, add):
     (x0, y0), (x1, y1) = p0, p1; pad = int(rad) + 2
