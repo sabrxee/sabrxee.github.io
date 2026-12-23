@@ -30,15 +30,15 @@ def mat(name, col, rough=.5, metal=0.0, noise=0.0, scale=8, bump=0.0, coat=0.0):
             L.new(t.outputs["Fac"], bp.inputs["Height"]); L.new(bp.outputs["Normal"], b.inputs["Normal"])
     return m
 
-FUR   = mat("FurSlate", (.07,.13,.19), .85, noise=.5, scale=2.5, bump=.4)
-FUR2  = mat("FurPale",  (.30,.34,.36), .85, noise=.35, scale=3, bump=.4)
+FUR   = mat("FurBrown", (.13,.055,.018), .85, noise=.5, scale=2.5, bump=.4)
+FUR2  = mat("FurTan",   (.34,.21,.10), .85, noise=.35, scale=3, bump=.4)
 BRASS = mat("Brass", (.66,.43,.14), .28, 1, noise=.25, scale=6, bump=.08)
 STEEL = mat("Gunmetal", (.10,.10,.11), .34, 1, noise=.3, scale=9, bump=.1)
 COPPER= mat("Copper", (.55,.20,.09), .3, 1)
 TOOTH = mat("Ivory", (.72,.67,.54), .3, noise=.1, scale=5, bump=.05, coat=.3)
 NOSE  = mat("Nose", (.012,.01,.01), .22, coat=.6, bump=.15, scale=40)
 EYEW  = mat("Sclera", (.8,.78,.70), .08, coat=1)
-IRIS  = mat("Amber", (.85,.36,.01), .15, noise=.45, scale=30, coat=1)
+IRIS  = mat("Red", (.55,.008,.004), .15, noise=.45, scale=30, coat=1)
 PUPIL = mat("Pupil", (.001,.001,.001), .05, coat=1)
 WIRE_A= mat("WireTeal", (.01,.22,.22), .35, coat=.5)
 WIRE_B= mat("WireOchre", (.55,.28,.01), .35, coat=.5)
@@ -256,7 +256,7 @@ def hairmat(n, col):
     h.inputs["Color"].default_value = (*col,1); h.inputs["Roughness"].default_value = .45
     h.inputs["Random Roughness"].default_value = .3
     L.new(h.outputs[0], N["Material Output"].inputs["Surface"]); return m
-HAIR = {FUR: hairmat("HairSlate", (.17,.30,.40)), FUR2: hairmat("HairPale", (.60,.65,.66))}
+HAIR = {FUR: hairmat("HairBrown", (.34,.16,.055)), FUR2: hairmat("HairTan", (.62,.43,.23))}
 for o,count in fur:
     o.data.materials.append(HAIR[o.data.materials[0]])
     slot = len(o.data.materials)
