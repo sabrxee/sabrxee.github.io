@@ -115,31 +115,32 @@ def ball(name, c, sc, m, seg=40):
 # camera looks along +Y; front of the bear is -Y
 fur = []
 # skull: wide cheeks, narrow domed crown
-head = shell("Head", [(.22,1.22,.80,.12,.7),(.38,1.46,.96,.10,.72),(.75,1.52,1.00,.10,.82),(1.15,1.36,.98,.12,.9),
-    (1.6,1.22,.95,.14,.95),(2.05,1.05,.85,.16,.95),(2.38,.68,.6,.18,1),(2.52,.2,.2,.18,1)], FUR); fur.append((head, 9000))
+head = shell("Head", [(.22,1.50,.82,.12,.6),(.34,1.62,.95,.11,.62),(.75,1.55,1.00,.10,.78),(1.2,1.46,.99,.12,.85),
+    (1.65,1.30,.96,.14,.9),(2.05,1.07,.86,.16,.92),(2.34,.72,.62,.18,.95),(2.48,.25,.22,.18,1)], FUR); fur.append((head, 9000))
 # eye sockets
 cut = []
 for s in (-1,1):
-    c = ball("cut", (s*.56,-.86,1.34), (.37,.45,.37), STEEL); cut.append(c)
+    c = ball("cut", (s*.49,-.86,1.38), (.39,.45,.39), STEEL); cut.append(c)
 for c in cut:
     md = head.modifiers.new("socket", "BOOLEAN"); md.object = c; md.operation = "DIFFERENCE"; md.solver = "EXACT"
     md.material_mode = "TRANSFER"; c.hide_render = c.hide_viewport = True
 
-muz = shell("Muzzle", [(.26,.78,.42,-.78,.65),(.40,.98,.58,-.80,.68),(.66,.94,.62,-.76,.85),(.92,.62,.5,-.70,1),(1.06,.22,.25,-.66,1)], FUR2); fur.append((muz, 2600))
-ball("Nose", (0,-1.33,.93), (.25,.14,.155), NOSE)
-tube("Philtrum", [(0,-1.395,.82),(0,-1.43,.6),(0,-1.42,.42)], .018, NOSE)
+muz = shell("Muzzle", [(.25,1.04,.46,-.78,.45),(.38,1.14,.58,-.80,.48),(.70,1.10,.60,-.77,.55),(.90,.90,.52,-.72,.7),(1.02,.45,.3,-.68,1)], FUR2); fur.append((muz, 2600))
+ball("Nose", (0,-1.38,1.04), (.30,.17,.17), NOSE)
+tube("Philtrum", [(0,-1.43,.9),(0,-1.40,.65),(0,-1.40,.42)], .018, NOSE)
 for s in (-1,1):
     for i,(x,z) in enumerate(((.28,.62),(.46,.68),(.40,.50),(.62,.56))):
-        y = -.76-.62*math.sqrt(max(0,1-(x/.95)**2))
+        y = -.77-.60*max(0,1-(x/1.10)**2)**.28
         ball("Rivet", (s*x,y-.012,z), (.028,.028,.028), BRASS, 12)
     # eyes
-    x = s*.56
-    ball("Eye", (x,-.77,1.34), (.27,.27,.27), EYEW)
-    ball("Iris", (x,-1.017,1.34), (.125,.03,.125), IRIS)
-    ball("Pupil", (x,-1.047,1.34), (.052,.012,.052), PUPIL)
-    brow = tube("Brow", bez([(s*.18,-.93,1.66),(s*.55,-1.06,1.86),(s*.98,-.78,1.62)]), lambda t: .045+.075*math.sin(math.pi*t), FUR); fur.append((brow, 350))
+    x = s*.49
+    tube("EyeRim", [(x+.31*math.cos(t),-.84,1.38+.33*math.sin(t)) for t in [2*math.pi*i/40 for i in range(40)]], .045, NOSE, loop=True)
+    ball("Eye", (x,-.77,1.38), (.27,.27,.27), EYEW)
+    ball("Iris", (x,-1.017,1.38), (.125,.03,.125), IRIS)
+    ball("Pupil", (x,-1.047,1.38), (.052,.012,.052), PUPIL)
+    brow = tube("Brow", bez([(s*.10,-.90,1.70),(s*.52,-1.02,1.92),(s*.96,-.76,1.64)]), lambda t: .035+.05*math.sin(math.pi*t), FUR); fur.append((brow, 350))
     # ears: rounded-hexagon cups with brass rims on short struts
-    cx, cz = s*1.38, 2.45
+    cx, cz = s*1.40, 2.52
     def hexr(rad, y, n=48):
         out = []
         for i in range(n):
