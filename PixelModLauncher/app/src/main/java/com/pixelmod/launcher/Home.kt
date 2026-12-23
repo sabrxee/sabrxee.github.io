@@ -172,7 +172,7 @@ fun HomePages(apps: List<AppEntry>, config: Config, onTap: (androidx.compose.ui.
 }
 
 @Composable
-fun Drawer(apps: List<AppEntry>, columns: Int, onClose: () -> Unit, onExit: () -> Unit,
+fun Drawer(apps: List<AppEntry>, columns: Int, effect: String, onClose: () -> Unit, onExit: () -> Unit,
            onTap: (androidx.compose.ui.geometry.Offset) -> Unit) {
     var query by remember { mutableStateOf("") }
     val accent = LocalAccent.current
@@ -188,7 +188,8 @@ fun Drawer(apps: List<AppEntry>, columns: Int, onClose: () -> Unit, onExit: () -
             Spacer(Modifier.width(8.dp))
             NeonButton("CLOSE", onClick = onClose)
         }
-        LazyVerticalGrid(GridCells.Fixed(columns), Modifier.fillMaxSize()) {
+        if (effect != "grid") AppList(shown, effect, onTap)
+        else LazyVerticalGrid(GridCells.Fixed(columns), Modifier.fillMaxSize()) {
             items(shown, key = { it.component.flattenToString() }) { AppIcon(it, onTap) }
         }
     }

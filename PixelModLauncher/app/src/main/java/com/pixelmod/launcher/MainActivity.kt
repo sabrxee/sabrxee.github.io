@@ -197,7 +197,7 @@ class MainActivity : ComponentActivity() {
                 }
                 val slide = spring<IntOffset>(0.82f, Spring.StiffnessMediumLow * config.animationSpeed)
                 AnimatedVisibility(drawer, enter = slideInVertically(slide) { it }, exit = slideOutVertically(slide) { it }) {
-                    Drawer(apps, config.columns, { drawer = false }, ::exit, tap)
+                    Drawer(apps, config.columns, config.listEffect, { drawer = false }, ::exit, tap)
                 }
                 AnimatedVisibility(settings, enter = slideInVertically(slide) { it }, exit = slideOutVertically(slide) { it }) {
                     ModSettings(store, state, { state = it }, { settings = false }, ::exit)

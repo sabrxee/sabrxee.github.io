@@ -8,6 +8,8 @@ import org.json.JSONObject
 import java.io.File
 
 val SCROLL_EFFECTS = listOf("slide", "cube", "stack", "wheel", "tilt", "zoom", "flip")
+val LIST_EFFECTS = listOf("helix", "none", "fade", "flip", "bounce", "color", "permanent color",
+    "glitch", "rotate", "zoom", "drop", "stretch", "slide", "grid")
 val HUD_STYLES = listOf("card", "compact", "hidden")
 
 data class Config(
@@ -20,6 +22,7 @@ data class Config(
     val scrollEffect: String = "cube",
     val columns: Int = 4,
     val video: String = "",
+    val listEffect: String = "helix",
 )
 
 data class Mod(val id: String, val name: String, val description: String, val settings: JSONObject, val builtIn: Boolean)
@@ -41,6 +44,7 @@ fun merge(base: Config, j: JSONObject): Config {
         scrollEffect = j.optString("scrollEffect", base.scrollEffect).takeIf { it in SCROLL_EFFECTS } ?: base.scrollEffect,
         columns = number("columns", base.columns.toFloat(), 3f, 6f).toInt(),
         video = j.optString("video", base.video),
+        listEffect = j.optString("listEffect", base.listEffect).takeIf { it in LIST_EFFECTS } ?: base.listEffect,
     )
 }
 
@@ -48,12 +52,15 @@ fun Config.toJson(enabled: List<String>): JSONObject = JSONObject()
     .put("animationSpeed", animationSpeed.toDouble()).put("accent", accent)
     .put("particles", particles).put("particleTrails", particleTrails).put("particleCount", particleCount)
     .put("hudStyle", hudStyle).put("scrollEffect", scrollEffect).put("columns", columns)
-    .put("video", video).put("enabledMods", JSONArray(enabled))
+    .put("video", video).put("listEffect", listEffect).put("enabledMods", JSONArray(enabled))
 
 private fun builtIn(id: String, name: String, description: String, vararg values: Pair<String, Any>) =
     Mod(id, name, description, JSONObject(values.toMap()), true)
 
-private val BUILT_IN = listOf(
+private val BUILT_IN = LIST_EFFECTS.filter { it != "none" && it != "grid" }.map { e ->
+    val name = e.replaceFirstChar { it.uppercase() }
+    builtIn("list-$e", "$name List", "App list scrolls with the $e effect", "listEffect" to e)
+} + listOf(
     builtIn("stack", "Card Stack Scroll", "Pages stack like cards", "scrollEffect" to "stack"),
     builtIn("wheel", "Wheel Scroll", "Pages rotate around a wheel", "scrollEffect" to "wheel"),
     builtIn("flip", "Flip Scroll", "Pages flip over", "scrollEffect" to "flip"),

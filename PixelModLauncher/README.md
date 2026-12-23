@@ -30,7 +30,8 @@ A mod only changes settings; it cannot run code.
 |---|---|
 | animationSpeed | 0.25 to 3 |
 | accent | `#RRGGBB` |
-| scrollEffect | slide, cube, stack, wheel, tilt, zoom, flip |
+| listEffect (app drawer) | helix, none, fade, flip, bounce, color, permanent color, glitch, rotate, zoom, drop, stretch, slide, grid |
+| scrollEffect (home pages) | slide, cube, stack, wheel, tilt, zoom, flip |
 | hudStyle | card, compact, hidden |
 | columns | 3 to 6 |
 | particles, particleTrails | true, false |

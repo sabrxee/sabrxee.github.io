@@ -142,7 +142,8 @@ private fun VisualsTab(store: ConfigStore, state: State, update: (State) -> Unit
         if (state.enabled.isNotEmpty()) Mono("Enabled mods override these values.", color = LocalAccent.current, size = 11)
         SliderRow("Animation speed", c.animationSpeed, 0.25f..3f) { set(c.copy(animationSpeed = it)) }
         Choice("Neon accent", ACCENTS, c.accent) { set(c.copy(accent = it)) }
-        Choice("Scroll effect", SCROLL_EFFECTS, c.scrollEffect) { set(c.copy(scrollEffect = it)) }
+        Choice("App drawer scroll", LIST_EFFECTS, c.listEffect) { set(c.copy(listEffect = it)) }
+        Choice("Home page swipe", SCROLL_EFFECTS, c.scrollEffect) { set(c.copy(scrollEffect = it)) }
         Choice("HUD layout", HUD_STYLES, c.hudStyle) { set(c.copy(hudStyle = it)) }
         Choice("Columns", listOf(3, 4, 5, 6), c.columns) { set(c.copy(columns = it)) }
         Toggle("Tap particle bursts", c.particles) { set(c.copy(particles = it)) }
