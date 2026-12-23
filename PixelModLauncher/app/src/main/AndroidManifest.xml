@@ -19,7 +19,7 @@
         android:name=".App"
         android:allowBackup="false"
         android:icon="@drawable/ic_launcher"
-        android:label="PixelMod Launcher"
+        android:label="${appLabel}"
         android:networkSecurityConfig="@xml/network_security"
         android:theme="@style/AppTheme">
         <activity

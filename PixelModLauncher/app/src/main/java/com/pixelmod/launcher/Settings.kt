@@ -114,7 +114,7 @@ private fun VisualsTab(store: ConfigStore, state: State, update: (State) -> Unit
 
     val videoPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri ?: return@rememberLauncherForActivityResult
-        message = "Importing…"
+        message = "Importing… large videos take a while. Keep this screen open."
         scope.launch {
             // Copy into private storage: the picker's read grant does not survive a restart.
             val result = withContext(Dispatchers.IO) {
@@ -123,7 +123,9 @@ private fun VisualsTab(store: ConfigStore, state: State, update: (State) -> Unit
                     require(type == "video/mp4" || type == "video/webm") { "choose an .mp4 or .webm file" }
                     val tmp = File(context.filesDir, "import.tmp")
                     context.contentResolver.openInputStream(uri)!!.use { input -> tmp.outputStream().use { input.copyTo(it) } }
-                    check(tmp.renameTo(File(context.filesDir, "background_video"))) { "could not save" }
+                    val ready = downscaleForScreen(context, tmp, File(context.filesDir, "scaled.tmp"))
+                    check(ready.renameTo(File(context.filesDir, "background_video"))) { "could not save" }
+                    tmp.delete()
                 }
             }
             message = result.exceptionOrNull()?.message ?: "Video imported"

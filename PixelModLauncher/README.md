@@ -2,6 +2,11 @@
 
 A home screen launcher for Android 14+ (built with the Pixel 8 in mind). No root, no overlays, no system changes.
 
+## Two builds
+`pixel8` and `pixel5a` (Pixel 5a 5G) share the same code and differ in app name and ID. Both need Android 14.
+The screen runs at its own highest refresh rate. Imported videos larger than the screen are scaled down.
+Videos referenced by file path in the config are played as they are.
+
 ## Install the debug APK
 1. Open the APK on the phone and allow "Install unknown apps" for the app you opened it from.
 2. Open **PixelMod Launcher** and try it before making it the default.
@@ -45,8 +50,8 @@ The CLAUDE CODE tab has the Termux setup commands. Keep the ttyd password: any a
 
 ## Build it yourself
 Open this `PixelModLauncher` folder in Android Studio (JDK 17 or newer), let it sync, then:
-- Debug: **Build > Build APK(s)**, or `./gradlew assembleDebug`. Output: `app/build/outputs/apk/debug/`.
-- Signed release: **Build > Generate Signed App Bundle / APK > APK**, create a new keystore, choose `release`.
+- Debug: **Build > Build APK(s)**, or `./gradlew assembleDebug`. Output: `app/build/outputs/apk/<pixel8 or pixel5a>/debug/`.
+- Signed release: **Build > Generate Signed App Bundle / APK > APK**, create a new keystore, choose `pixel8Release` or `pixel5aRelease`.
   Keep the keystore private and backed up; updates must be signed with the same key.
 
 A release build is signed with a different key from the debug APK, so uninstall the debug app first.
