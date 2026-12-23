@@ -1,6 +1,13 @@
 package com.pixelmod.launcher
 
 import android.content.Context
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.Orientation
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -87,20 +94,36 @@ fun Folder(item: Item?, origin: TransformOrigin, apps: Map<String, AppEntry>, on
         enter = fadeIn() + scaleIn(spring(0.72f, 420f), 0.2f, origin),
         exit = fadeOut(spring(1f, 600f)) + scaleOut(spring(1f, 500f), 0.2f, origin)) {
         val folder = last ?: return@AnimatedVisibility
+        // The card follows a downward swipe and can be caught while it springs back.
+        val pull = remember { Animatable(0f) }
+        val scope = rememberCoroutineScope()
+        val view = LocalView.current
         Box(Modifier.fillMaxSize().background(Color(0x99000000)).pointerInput(Unit) { detectTapGestures { onClose() } },
             contentAlignment = Alignment.Center) {
-            Column(Modifier.padding(24.dp).fillMaxWidth().background(Panel, Rounded)
+            Column(Modifier.padding(24.dp).fillMaxWidth()
+                .graphicsLayer { translationY = pull.value }
+                .draggable(rememberDraggableState { d -> scope.launch { pull.snapTo((pull.value + d).coerceAtLeast(0f)) } },
+                    Orientation.Vertical, startDragImmediately = pull.isRunning,
+                    onDragStopped = { v ->
+                        if (pull.value > 180f || v > 1000f) { Haptic.edge(view); onClose() }
+                        else scope.launch { pull.animateTo(0f, spring(0.6f, 400f), v) }
+                    })
+                .testTag("folderCard")
+                .background(Panel, Rounded)
                 .pointerInput(Unit) { detectTapGestures { } }.padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.padding(bottom = 10.dp).size(36.dp, 4.dp).background(Soft, Rounded))
                 var name by remember(folder.id) { mutableStateOf(folder.name.orEmpty()) }
                 BasicTextField(name, { name = it.take(24); onRename(name) }, Modifier.fillMaxWidth().padding(bottom = 12.dp),
                     singleLine = true, cursorBrush = SolidColor(LocalAccent.current),
                     textStyle = TextStyle(Color.White, 20.sp, textAlign = TextAlign.Center))
-                Column(Modifier.heightIn(max = 340.dp).verticalScroll(rememberScrollState())) {
-                    folder.apps.mapNotNull { apps[it] }.chunked(3).forEach { row ->
+                Column(Modifier.heightIn(max = 340.dp).verticalScroll(rememberScrollState(), enabled = folder.apps.size > 9)) {
+                    folder.apps.mapNotNull { apps[it] }.chunked(3).forEachIndexed { r, row ->
                         Row(Modifier.fillMaxWidth()) {
-                            row.forEach { app ->
-                                Box(Modifier.weight(1f)) {
+                            row.forEachIndexed { c, app ->
+                                val pop = remember(app.component) { Animatable(0f) }
+                                LaunchedEffect(app.component) { delay((r * 3 + c) * 30L); pop.animateTo(1f, spring(0.55f, 420f)) }
+                                Box(Modifier.weight(1f).graphicsLayer { scaleX = 0.5f + 0.5f * pop.value; scaleY = scaleX; alpha = pop.value.coerceIn(0f, 1f) }) {
                                     AppIcon(app, { onOpen(app, it) }, { onMenu(app.component.flattenToString(), it) })
                                 }
                             }

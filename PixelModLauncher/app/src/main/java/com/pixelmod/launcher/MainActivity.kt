@@ -1,6 +1,10 @@
 package com.pixelmod.launcher
 
 import android.content.Intent
+import androidx.compose.ui.draw.drawBehind
+import kotlinx.coroutines.flow.drop
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.geometry.Offset
@@ -71,6 +75,10 @@ class MainActivity : ComponentActivity() {
     private var folder by mutableStateOf<String?>(null)
     private var folderOrigin by mutableStateOf(TransformOrigin.Center)
     private var appsChanged by mutableIntStateOf(0)
+    private var settingsTab = 0
+    private var todayRequest by mutableIntStateOf(0)
+    private lateinit var todayStore: TodayStore
+    private var today by mutableStateOf(TodayState())
     private var apps by mutableStateOf<List<AppEntry>>(emptyList())
     private var safe by mutableStateOf(false)
     private var started by mutableStateOf(false)
@@ -83,6 +91,8 @@ class MainActivity : ComponentActivity() {
         preferHighRefreshRate()
         store = ConfigStore(applicationContext)
         layoutStore = LayoutStore(applicationContext)
+        todayStore = TodayStore(applicationContext)
+        today = todayStore.load()
         arrangement = layoutStore.load() ?: Layout()
         installDefaultWallpaper()
         setContent {
@@ -190,7 +200,8 @@ class MainActivity : ComponentActivity() {
             Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com")),
             Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA),
         ).mapNotNull { packageManager.resolveActivity(it, 0)?.activityInfo?.packageName }
-        val dock = wanted.mapNotNull { name -> installed.find { it.startsWith("$name/") } }.distinct()
+        val claude = installed.find { it.endsWith(".ClaudeActivity") }
+        val dock = (listOfNotNull(claude) + wanted.mapNotNull { name -> installed.find { it.startsWith("$name/") } }).distinct().take(4)
         return Layout(dock = dock.map { Item.app(it) })
     }
 
@@ -210,7 +221,16 @@ class MainActivity : ComponentActivity() {
                 val installed = apps.map { it.component.flattenToString() }
                 val base = if (arrangement.home.isEmpty() && arrangement.dock.isEmpty() && arrangement.hidden.isEmpty())
                     starterLayout(installed) else arrangement
-                arrange(base.reconcile(installed))
+                var next = base.reconcile(installed)
+                // Put the bundled Claude Code app in the dock once, if there is room.
+                val prefs = getSharedPreferences("config", MODE_PRIVATE)
+                installed.find { it.endsWith(".ClaudeActivity") }?.let { claude ->
+                    if (!prefs.getBoolean("claudeDocked", false)) {
+                        next = next.move(claude, true, 0, config.columns)
+                        prefs.edit().putBoolean("claudeDocked", true).apply()
+                    }
+                }
+                arrange(next)
             }
         }
 
@@ -225,12 +245,26 @@ class MainActivity : ComponentActivity() {
         val scope = rememberCoroutineScope()
         val sheet = remember { Sheet(scope) }
         sheet.speed = config.animationSpeed
+        Haptic.enabled = config.haptics
+        // Page 0 is Today (when enabled); home sits to its right.
+        val homePage = if (config.today) 1 else 0
+        val screens = rememberPagerState(homePage) { if (config.today) 2 else 1 }
+        LaunchedEffect(homeSignal) { if (homeSignal > 0) { sheet.settle(false); screens.animateScrollToPage(homePage) } }
+        // Land on home, also when the Today page is switched on later.
+        LaunchedEffect(config.today) { screens.scrollToPage(homePage) }
+        LaunchedEffect(screens) { snapshotFlow { screens.currentPage }.drop(1).collect { Haptic.tick(view) } }
+        LaunchedEffect(todayRequest) { if (todayRequest > 0) screens.animateScrollToPage(0) }
+        // A click when the drawer passes the point where it will stay open, and when it lands.
+        val past by remember { derivedStateOf { sheet.progress > 0.4f } }
+        var wasPast by remember { mutableStateOf(false) }
+        LaunchedEffect(past) { if (past != wasPast) { wasPast = past; Haptic.edge(view) } }
+        val drawerClosed by remember { derivedStateOf { sheet.progress == 0f } }
         // Home is the root screen: Back closes panels and otherwise does nothing.
         BackHandler {
             if (menu != null) menu = null else if (folder != null) folder = null
-            else if (settings) settings = false else sheet.settle(false)
+            else if (settings) settings = false else if (!drawerClosed) sheet.settle(false)
+            else scope.launch { screens.animateScrollToPage(homePage) }
         }
-        LaunchedEffect(homeSignal) { sheet.settle(false) }
         // Home eases in each time you return to it.
         val entry = remember { Animatable(1f) }
         LaunchedEffect(started) {
@@ -263,9 +297,14 @@ class MainActivity : ComponentActivity() {
                     }
                     Background(video, started)
                     // Dim bright videos so text stays readable.
-                    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.3f)))
+                    Box(Modifier.fillMaxSize().drawBehind {
+                    drawRect(Color.Black, alpha = config.dim + (0.9f - config.dim) * sheet.progress)
+                })
                 }
-                Column(Modifier.fillMaxSize()
+                HorizontalPager(screens, Modifier.fillMaxSize(), userScrollEnabled = drawerClosed, beyondViewportPageCount = 1) { screen ->
+                if (screen < homePage) {
+                    TodayPage(today, started && screens.currentPage == screen, { today = it; todayStore.save(it) }, ::exit)
+                } else Column(Modifier.fillMaxSize()
                     .graphicsLayer {
                         val away = sheet.progress
                         alpha = (1f - away) * (0.3f + 0.7f * entry.value)
@@ -273,11 +312,12 @@ class MainActivity : ComponentActivity() {
                         scaleY = scaleX
                     }
                     .draggable(rememberDraggableState { sheet.drag(it) }, Orientation.Vertical,
-                        onDragStopped = { sheet.release(it) })
+                        onDragStopped = { sheet.release(it) }, startDragImmediately = sheet.moving)
                     .safeDrawingPadding()
                     .padding(horizontal = 16.dp, vertical = 12.dp)
                 ) {
                     if (state.error.isNotEmpty()) Mono(state.error, color = Danger, size = 11, lines = 2)
+                    if (config.pill) StatusPill(started)
                     Board(byKey, arrangement, config, started, ::arrange,
                         onMenu = { id, at -> menu = MenuTarget(id, at) },
                         onFolder = { id, at ->
@@ -286,20 +326,22 @@ class MainActivity : ComponentActivity() {
                             folder = id
                         },
                         onTap = tap, modifier = Modifier.fillMaxWidth().weight(1f)) {
-                        if (started) Hud(config.hudStyle) else Spacer(Modifier.height(1.dp))
+                        if (started) Hud(config.hudStyle, config.clock24) else Spacer(Modifier.height(1.dp))
                     }
-                    Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Row(Modifier.fillMaxWidth().padding(top = 10.dp).graphicsLayer { translationY = (1f - entry.value) * 120.dp.toPx() },
+                        horizontalArrangement = Arrangement.SpaceBetween) {
                         NeonButton("Apps") { sheet.settle(true) }
                         EmergencyButton(::exit)
-                        NeonButton("Mods") { settings = true }
+                        NeonButton("Mods") { settingsTab = 0; settings = true }
                     }
+                }
                 }
                 Drawer(apps, config.columns, config.listEffect, sheet, ::exit, open) { app, at ->
                     menu = MenuTarget(app.component.flattenToString(), at, drawer = true)
                 }
                 val slide = spring<IntOffset>(0.9f, 380f * config.animationSpeed)
                 AnimatedVisibility(settings, enter = slideInVertically(slide) { it / 4 } + fadeIn(), exit = slideOutVertically(slide) { it / 4 } + fadeOut()) {
-                    ModSettings(store, state, { state = it }, { settings = false }, ::exit)
+                    ModSettings(store, state, settingsTab, { state = it }, { settings = false }, ::exit)
                 }
                 Folder(folder?.let { arrangement.find(it) }?.takeIf { it.isFolder }, folderOrigin, byKey,
                     onClose = { folder = null },
@@ -317,6 +359,11 @@ class MainActivity : ComponentActivity() {
         val item = arrangement.find(target.id)
         val app = byKey[target.id]
         val actions = mutableListOf<Pair<String, () -> Unit>>()
+        if (target.id.isEmpty()) {
+            actions += "Wallpaper & look" to { settingsTab = 1; settings = true }
+            if (state.effective.today) actions += "Widgets" to { todayRequest++ }
+            actions += "Mods" to { settingsTab = 0; settings = true }
+        }
         if (target.drawer) actions += "Add to home" to { arrange(arrangement.add(target.id)); sheet.settle(false) }
         if (target.folder != null) actions += "Move out of folder" to { arrange(arrangement.takeOut(target.folder, target.id)) }
         if (app != null) {
@@ -327,7 +374,7 @@ class MainActivity : ComponentActivity() {
             if (item?.isFolder == true) actions += "Ungroup folder" to { arrange(arrangement.dissolve(target.id)) }
             actions += "Remove from home" to { arrange(arrangement.remove(target.id)) }
         }
-        PopupMenu(target.at, item?.name ?: app?.label.orEmpty(), actions) { menu = null }
+        PopupMenu(target.at, item?.name ?: app?.label ?: "Home screen", actions) { menu = null }
     }
 
     /** Deliberately plain: no config, video, animation or icons. */

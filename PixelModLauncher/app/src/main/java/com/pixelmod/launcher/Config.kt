@@ -23,6 +23,13 @@ data class Config(
     val columns: Int = 4,
     val video: String = "",
     val listEffect: String = "smooth",
+    val iconSize: Int = 56,
+    val labels: Boolean = true,
+    val clock24: Boolean = false,
+    val dim: Float = 0.3f,
+    val haptics: Boolean = true,
+    val pill: Boolean = true,
+    val today: Boolean = true,
 )
 
 data class Mod(val id: String, val name: String, val description: String, val settings: JSONObject, val builtIn: Boolean)
@@ -44,6 +51,13 @@ fun merge(base: Config, j: JSONObject): Config {
         scrollEffect = j.optString("scrollEffect", base.scrollEffect).takeIf { it in SCROLL_EFFECTS } ?: base.scrollEffect,
         columns = number("columns", base.columns.toFloat(), 3f, 6f).toInt(),
         video = j.optString("video", base.video),
+        iconSize = number("iconSize", base.iconSize.toFloat(), 40f, 68f).toInt(),
+        labels = j.optBoolean("labels", base.labels),
+        clock24 = j.optBoolean("clock24", base.clock24),
+        dim = number("dim", base.dim, 0f, 0.8f),
+        haptics = j.optBoolean("haptics", base.haptics),
+        pill = j.optBoolean("pill", base.pill),
+        today = j.optBoolean("today", base.today),
         listEffect = j.optString("listEffect", base.listEffect).takeIf { it in LIST_EFFECTS } ?: base.listEffect,
     )
 }
@@ -52,7 +66,8 @@ fun Config.toJson(enabled: List<String>): JSONObject = JSONObject()
     .put("animationSpeed", animationSpeed.toDouble()).put("accent", accent)
     .put("particles", particles).put("particleTrails", particleTrails).put("particleCount", particleCount)
     .put("hudStyle", hudStyle).put("scrollEffect", scrollEffect).put("columns", columns)
-    .put("video", video).put("listEffect", listEffect).put("enabledMods", JSONArray(enabled))
+    .put("video", video).put("iconSize", iconSize).put("labels", labels).put("clock24", clock24)
+    .put("dim", dim.toDouble()).put("haptics", haptics).put("pill", pill).put("today", today).put("listEffect", listEffect).put("enabledMods", JSONArray(enabled))
 
 private fun builtIn(id: String, name: String, description: String, vararg values: Pair<String, Any>) =
     Mod(id, name, description, JSONObject(values.toMap()), true)

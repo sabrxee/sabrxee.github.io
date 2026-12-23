@@ -26,6 +26,25 @@ After an emergency exit or a crash the launcher stays in Safe Mode until you tap
 - Swipe up for all apps; hold an app there to add it back to home.
 - Home screen widgets are not supported.
 
+## Today page and feel
+- Swipe right from home. **Customize** adds, removes, reorders, resizes and recolors widgets.
+- Weather: choose a city, tap the temperature to switch units, pull down to refresh. Data from open-meteo.com
+  (free for non-commercial use); only the city's coordinates are sent. No location permission.
+- The status pill shows timers and, with notification access, ongoing navigation, calls, media and ride ETAs.
+  It lives inside the launcher; it cannot cover other apps or the camera cutout.
+- Open and close animations of other apps are drawn by Android and cannot be changed by a launcher.
+
+See [CHECKLIST.md](CHECKLIST.md) for what has been tested.
+
+## Claude Code and phone control
+The **Claude Code** app (in the dock) holds the terminal and the phone-control switch.
+Set up Termux with the guide, press **Copy phone setup**, paste it inside Ubuntu, then **Turn on control**.
+Claude Code can then run `phone screen`, `phone tap X Y`, `phone swipe`, `phone type`, `phone open` and so on.
+
+While control is on, anything on your screen can be read and operated by whoever holds the token. Passwords fields are
+hidden, it refuses when the phone is locked, each action shows a toast, and Emergency exit switches it off.
+Leave Claude Code's permission prompts on.
+
 ## Mods
 Mod Settings > MODS: switch built-in mods on or off, or **ADD MOD** to import a `.json` file.
 A mod only changes settings; it cannot run code.

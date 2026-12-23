@@ -20,6 +20,7 @@ object Safety {
     /** Kill switch: disable effects and video, then open the Default Home App chooser. */
     fun emergencyExit(c: Context) {
         setSafeMode(c, true, "Emergency exit pressed")
+        ControlService.stop()
         val flags = Intent.FLAG_ACTIVITY_NEW_TASK
         runCatching { c.startActivity(Intent(Settings.ACTION_HOME_SETTINGS).addFlags(flags)) }
             .onFailure { runCatching { c.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(flags)) } }

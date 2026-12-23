@@ -19,6 +19,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CoroutineScope
@@ -53,7 +55,8 @@ fun Modifier.pressable(onLongClick: (() -> Unit)? = null, onClick: () -> Unit): 
 @Composable
 fun Mono(text: String, modifier: Modifier = Modifier, color: Color = Color.White, size: Int = 14, lines: Int = Int.MAX_VALUE,
          weight: FontWeight = FontWeight.Normal, font: FontFamily = FontFamily.SansSerif) =
-    Text(text, modifier, color = color, fontSize = size.sp, fontFamily = font, fontWeight = weight, maxLines = lines)
+    Text(text, modifier, color = color, fontSize = size.sp, fontFamily = font, fontWeight = weight, maxLines = lines,
+        style = TextStyle(shadow = Shadow(Color(0x66000000), Offset(0f, 2f), 6f)))
 
 @Composable
 fun NeonButton(label: String, modifier: Modifier = Modifier, color: Color = LocalAccent.current, onClick: () -> Unit) {
@@ -73,18 +76,24 @@ class Sheet(private val scope: CoroutineScope) {
     var height = 1f
     var speed = 1f
     private var job: Job? = null
+    /** True while springing: a touch then grabs it at once. */
+    var moving by mutableStateOf(false)
+        private set
 
     fun drag(dy: Float) {
         job?.cancel()
+        moving = false
         progress = (progress - dy / height).coerceIn(0f, 1f)
     }
 
     fun settle(open: Boolean, velocity: Float = 0f) {
         job?.cancel()
+        moving = true
         job = scope.launch {
             animate(progress, if (open) 1f else 0f, -velocity / height, spring(0.92f, 380f * speed, 0.0005f)) { v, _ ->
                 progress = v.coerceIn(0f, 1f)
             }
+            moving = false
         }
     }
 

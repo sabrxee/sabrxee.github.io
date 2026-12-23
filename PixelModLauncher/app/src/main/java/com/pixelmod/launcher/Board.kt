@@ -21,6 +21,8 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -35,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.floor
@@ -59,6 +62,7 @@ private class Drag {
     var columns = 4
     var rows = 5
     var page = 0
+    var iconPx = 0f
 
     fun clear() { id = null; preview = null; slot = null; merge = null; removing = false; edge = 0 }
 
@@ -108,6 +112,11 @@ fun Board(
     val menu by rememberUpdatedState(onMenu)
     val shown = drag.preview ?: layout
     drag.columns = config.columns
+    val rootView = LocalView.current
+    // A click each time the drag finds a new slot or folder target.
+    LaunchedEffect(drag.slot, drag.merge, drag.removing) {
+        if (drag.id != null && drag.moved) { if (drag.merge != null || drag.removing) Haptic.edge(rootView) else Haptic.tick(rootView) }
+    }
 
     fun update(p: Offset) {
         drag.finger = p
@@ -133,7 +142,8 @@ fun Board(
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     val start = drag.board.topLeft + down.position
-                    val pressed = drag.hit(current, start)?.second ?: return@awaitEachGesture
+                    val hit = drag.hit(current, start) ?: return@awaitEachGesture
+                    val pressed = hit.second
                     val interrupted = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
                         while (true) {
                             val event = awaitPointerEvent(PointerEventPass.Initial)
@@ -146,6 +156,13 @@ fun Board(
                     }
                     if (interrupted != null) return@awaitEachGesture
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    if (pressed == null) {
+                        // Empty space: offer the home screen menu.
+                        menu("", start)
+                        do { val event = awaitPointerEvent(PointerEventPass.Initial); event.changes.forEach { it.consume() } }
+                        while (event.changes.any { it.pressed })
+                        return@awaitEachGesture
+                    }
                     drag.id = pressed.id
                     drag.preview = current
                     drag.finger = start
@@ -159,6 +176,7 @@ fun Board(
                                 val view = drag.preview ?: break
                                 val merge = drag.merge
                                 val slot = drag.slot
+                                if (drag.moved) Haptic.confirm(rootView)
                                 if (!drag.moved) menu(pressed.id, start)
                                 else save(when {
                                     drag.removing -> view.remove(pressed.id)
@@ -198,6 +216,7 @@ fun Board(
             val count by rememberUpdatedState(pageCount)
             val pager = rememberPagerState { count }
             drag.page = pager.currentPage
+            LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.drop(1).collect { Haptic.tick(rootView) } }
             val cellW = constraints.maxWidth / config.columns
             val cellH = with(LocalDensity.current) { (maxHeight - 20.dp).roundToPx() } / rows
 
@@ -228,8 +247,8 @@ fun Board(
                         key(item.id) {
                             val target = IntOffset(index % config.columns * cellW, index / config.columns * cellH)
                             val offset by animateIntOffsetAsState(target, spring(0.75f, 380f * config.animationSpeed), label = "slot")
-                            Cell(item, apps, drag, active, index, config.animationSpeed, onTap, onFolder,
-                                Modifier.offset { offset }.size(with(LocalDensity.current) { cellW.toDp() }, with(LocalDensity.current) { cellH.toDp() }))
+                            Cell(item, apps, drag, active, index, config, onTap, onFolder,
+                                Modifier.offset { offset }.size(with(LocalDensity.current) { cellW.toDp() }, with(LocalDensity.current) { cellH.toDp() }), label = config.labels)
                         }
                     }
                 }
@@ -255,7 +274,7 @@ fun Board(
             shown.dock.forEachIndexed { index, item ->
                 key(item.id) {
                     val x by animateIntAsState(start + index * cell, spring(0.75f, 380f * config.animationSpeed), label = "dock")
-                    Cell(item, apps, drag, active, index, config.animationSpeed, onTap, onFolder,
+                    Cell(item, apps, drag, active, index, config, onTap, onFolder,
                         Modifier.offset { IntOffset(x, 0) }.width(with(LocalDensity.current) { cell.toDp() }).fillMaxHeight(), label = false)
                 }
             }
@@ -267,8 +286,8 @@ fun Board(
     if (lifted != null) {
         val grow = remember(lifted.id) { Animatable(1f) }
         LaunchedEffect(lifted.id) { grow.animateTo(1.25f, spring(0.55f, 500f)) }
-        ItemImage(lifted, apps, Modifier.graphicsLayer {
-            val half = 28.dp.toPx()
+        ItemImage(lifted, apps, size = config.iconSize, modifier = Modifier.graphicsLayer {
+            val half = (config.iconSize / 2).dp.toPx()
             // Positions are in screen coordinates; draw relative to the board.
             translationX = drag.finger.x - drag.board.left - half
             translationY = drag.finger.y - drag.board.top - half * 2
@@ -281,10 +300,11 @@ fun Board(
 }
 
 @Composable
-private fun Cell(item: Item, apps: Map<String, AppEntry>, drag: Drag, active: Boolean, index: Int, speed: Float,
+private fun Cell(item: Item, apps: Map<String, AppEntry>, drag: Drag, active: Boolean, index: Int, config: Config,
                  onTap: (Offset) -> Unit, onFolder: (String, Offset) -> Unit, modifier: Modifier, label: Boolean = true) {
     val context = LocalContext.current
     val view = LocalView.current
+    val speed = config.animationSpeed
     var center by remember { mutableStateOf(Offset.Zero) }
     // Icons pop in one after another whenever home comes back.
     val appear = remember { Animatable(0f) }
@@ -319,26 +339,29 @@ private fun Cell(item: Item, apps: Map<String, AppEntry>, drag: Drag, active: Bo
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        ItemImage(item, apps, Modifier)
+        ItemImage(item, apps, Modifier, config.iconSize)
         if (label) {
             Spacer(Modifier.height(7.dp))
-            Text(name, color = Color.White, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(name, color = Color.White, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = TextStyle(shadow = Shadow(Color(0xAA000000), Offset(0f, 2f), 8f)))
         }
     }
 }
 
 @Composable
-fun ItemImage(item: Item, apps: Map<String, AppEntry>, modifier: Modifier) {
+fun ItemImage(item: Item, apps: Map<String, AppEntry>, modifier: Modifier, size: Int = 56) {
     if (!item.isFolder) {
-        apps[item.apps[0]]?.icon?.let { Image(it, apps[item.apps[0]]?.label, modifier.size(56.dp)) }
-            ?: Spacer(modifier.size(56.dp))
+        apps[item.apps[0]]?.icon?.let { Image(it, apps[item.apps[0]]?.label, modifier.size(size.dp)) }
+            ?: Spacer(modifier.size(size.dp))
         return
     }
-    Column(modifier.size(56.dp).background(Color(0x55FFFFFF), RoundedCornerShape(18.dp)).padding(7.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    val gap = (size * 0.07f).dp
+    Column(modifier.size(size.dp).background(Color(0x55FFFFFF), RoundedCornerShape((size * 0.32f).dp)).padding((size * 0.125f).dp),
+        verticalArrangement = Arrangement.spacedBy(gap)) {
+        val small = Modifier.size((size * 0.34f).dp)
         item.apps.take(4).chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                row.forEach { key -> apps[key]?.icon?.let { Image(it, null, Modifier.size(19.dp)) } ?: Spacer(Modifier.size(19.dp)) }
+            Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                row.forEach { key -> apps[key]?.icon?.let { Image(it, null, small) } ?: Spacer(small) }
             }
         }
     }

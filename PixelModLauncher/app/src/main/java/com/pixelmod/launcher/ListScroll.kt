@@ -1,6 +1,14 @@
 package com.pixelmod.launcher
 
 import androidx.compose.foundation.Image
+import kotlinx.coroutines.launch
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.background
+import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -30,7 +38,12 @@ private fun LazyListState.place(index: Int): Float {
 fun AppList(apps: List<AppEntry>, effect: String, state: LazyListState, onOpen: (AppEntry, Offset) -> Unit,
             onHold: (AppEntry, Offset) -> Unit, reveal: () -> Float) {
     val accent = LocalAccent.current
-    LazyColumn(Modifier.fillMaxSize(), state) {
+    val view = LocalView.current
+    val scope = rememberCoroutineScope()
+    var letter by remember { mutableStateOf<Char?>(null) }
+    val letters = remember(apps) { apps.map { it.label.first().uppercaseChar() }.distinct() }
+    Box(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize().padding(end = 28.dp), state) {
         itemsIndexed(apps, key = { _, a -> a.component.flattenToString() }) { index, app ->
             var center by remember { mutableStateOf(Offset.Zero) }
             val color by remember(effect, index, accent) {
@@ -80,5 +93,41 @@ fun AppList(apps: List<AppEntry>, effect: String, state: LazyListState, onOpen: 
                 Mono(app.label, color = color, size = 16, lines = 1)
             }
         }
+    }
+
+    // Slide along the rail to jump by letter; each new letter clicks.
+    if (letters.size > 1) Column(
+        Modifier.align(Alignment.CenterEnd).width(26.dp).testTag("rail").pointerInput(letters, apps) {
+            awaitEachGesture {
+                val down = awaitFirstDown()
+                fun jump(y: Float) {
+                    val pick = letters[(y / size.height * letters.size).toInt().coerceIn(0, letters.lastIndex)]
+                    if (pick != letter) {
+                        letter = pick
+                        Haptic.tick(view)
+                        val index = apps.indexOfFirst { it.label.first().uppercaseChar() == pick }
+                        scope.launch { state.scrollToItem(index.coerceAtLeast(0)) }
+                    }
+                }
+                down.consume()
+                jump(down.position.y)
+                while (true) {
+                    val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                    change.consume()
+                    if (!change.pressed) break
+                    jump(change.position.y)
+                }
+                letter = null
+            }
+        },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        letters.forEach { Mono("$it", color = if (it == letter) accent else Color(0x88FFFFFF), size = 11) }
+    }
+    AnimatedVisibility(letter != null, Modifier.align(Alignment.Center), enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
+        var shown by remember { mutableStateOf(' ') }
+        letter?.let { shown = it }
+        Box(Modifier.size(96.dp).background(Panel, Rounded), contentAlignment = Alignment.Center) { Mono("$shown", size = 46) }
+    }
     }
 }

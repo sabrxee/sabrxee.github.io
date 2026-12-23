@@ -4,6 +4,8 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Bitmap
+import android.view.KeyEvent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import org.junit.Rule
@@ -80,7 +82,9 @@ class AppTest {
         await("Hold an app to move it out")
         compose.mainClock.advanceTimeBy(2000)
         shot("5-folder")
-        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.onNodeWithTag("folderCard").performTouchInput { swipeDown(top, top + 900f, 150) }
+        compose.mainClock.advanceTimeBy(2000)
+        compose.onNodeWithText("Hold an app to move it out").assertDoesNotExist()
         compose.mainClock.advanceTimeBy(2000)
         compose.onNodeWithText("Mods").performClick()
         await("Add mod")
@@ -90,5 +94,73 @@ class AppTest {
         await("Animation speed: 1.00")
         compose.onNodeWithText("Claude").performClick()
         await("Connect")
+    }
+
+    private fun settle() { compose.mainClock.advanceTimeBy(2000); compose.waitForIdle() }
+    private fun root() = compose.onRoot()
+    private fun shown(text: String) = compose.onAllNodesWithText(text).fetchSemanticsNodes().any {
+        val b = it.boundsInRoot
+        b.width > 0 && b.height > 0
+    }
+
+    @Test fun swipesAndBack() {
+        await("Camera"); settle()
+        root().performTouchInput { swipeUp(centerY * 1.3f, centerY * 0.3f, 200) }; settle()
+        compose.onNodeWithText("Search apps").assertIsDisplayed()
+        compose.onNodeWithTag("rail").performTouchInput { down(topCenter); moveTo(bottomCenter); up() }; settle()
+        root().performTouchInput { swipeDown(height * 0.3f, height * 0.9f, 200) }; settle()
+        compose.onNodeWithText("Apps").assertIsDisplayed()
+        root().performTouchInput { swipeRight() }; settle()
+        compose.onNodeWithText("Customize").assertIsDisplayed()
+        settle(); shot("7-today")
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }; settle()
+        compose.onNodeWithText("Apps").assertIsDisplayed()
+    }
+
+    @Test fun customizeWidgetsAndTimerPill() {
+        await("Camera"); settle()
+        root().performTouchInput { swipeRight() }; settle()
+        compose.onNodeWithText("Customize").performClick(); settle()
+        compose.onAllNodesWithText("✕")[0].performScrollTo().performClick(); settle()
+        compose.onNodeWithText("+ weather").performScrollTo().assertExists()
+        assert(TodayStore(compose.activity).load().widgets.none { it.type == "weather" })
+        compose.onNodeWithText("Done").performScrollTo().performClick(); settle()
+        compose.onNodeWithText("Start timer").performScrollTo().performClick(); settle()
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }; settle()
+        compose.onNodeWithTag("pill").assertIsDisplayed().performClick(); settle()
+        compose.onNodeWithText("Dismiss").performClick(); settle()
+        compose.onNodeWithTag("pill").assertDoesNotExist()
+    }
+
+    @Test fun claudeAppIsPreloaded() {
+        await("Claude Code"); settle()
+        val layout = LayoutStore(compose.activity).load()!!
+        assert(layout.dock.single().id.endsWith(".ClaudeActivity"))
+    }
+
+    @Test fun holdingEmptySpaceOpensHomeMenu() {
+        await("Camera"); settle()
+        root().performTouchInput { down(Offset(width / 2f, height * 0.65f)); advanceEventTime(900); up() }; settle()
+        compose.onNodeWithText("Wallpaper & look").performClick(); settle()
+        compose.onNodeWithText("Animation speed: 1.00").assertExists()
+    }
+
+    private fun safe() = Safety.isSafeMode(compose.activity)
+
+    @Test fun volumeThreeTimesExits() {
+        await("Camera")
+        compose.runOnUiThread {
+            repeat(3) { compose.activity.onKeyDown(KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_VOLUME_DOWN)) }
+        }
+        settle()
+        assert(safe())
+        compose.onNodeWithText("SAFE MODE").assertExists()
+    }
+
+    @Test fun cornerTripleTapExits() {
+        await("Camera"); settle()
+        repeat(3) { root().performTouchInput { click(Offset(width - 30f, 40f)) } }
+        settle()
+        assert(safe())
     }
 }

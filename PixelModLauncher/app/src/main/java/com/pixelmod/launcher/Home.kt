@@ -1,6 +1,9 @@
 package com.pixelmod.launcher
 
 import android.app.ActivityManager
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.animation.*
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.text.font.FontWeight
@@ -51,6 +54,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.material3.Text
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -65,7 +69,8 @@ fun loadApps(context: Context): List<AppEntry> {
     val pm = context.packageManager
     val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
     return pm.queryIntentActivities(query, PackageManager.ResolveInfoFlags.of(0))
-        .filter { it.activityInfo.packageName != context.packageName }
+        // Our own launcher entry is hidden; the bundled Claude Code app stays.
+        .filter { it.activityInfo.packageName != context.packageName || it.activityInfo.name.endsWith(".ClaudeActivity") }
         .map { info ->
             AppEntry(
                 info.loadLabel(pm).toString(),
@@ -90,7 +95,7 @@ fun launchApp(context: Context, app: AppEntry, options: android.os.Bundle? = nul
 
 /** Composed only while the activity is started, so the receiver and clock stop in the background. */
 @Composable
-fun Hud(style: String) {
+fun Hud(style: String, clock24: Boolean) {
     if (style == "hidden") return
     val context = LocalContext.current
     var battery by remember { mutableStateOf<Intent?>(null) }
@@ -120,7 +125,7 @@ fun Hud(style: String) {
     val time = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(now))
     val accent = LocalAccent.current
 
-    val clock = SimpleDateFormat("h:mm", Locale.getDefault()).format(Date(now))
+    val clock = SimpleDateFormat(if (clock24) "HH:mm" else "h:mm", Locale.getDefault()).format(Date(now))
     val date = SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date(now))
     val info = "$level%  ·  ${power.lowercase()}  ·  ${ram.lowercase().replace("gb", " GB")}"
     Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
@@ -165,6 +170,8 @@ fun Drawer(apps: List<AppEntry>, columns: Int, effect: String, sheet: Sheet, onE
     val grid = rememberLazyGridState()
     val list = rememberLazyListState()
     val shown = remember(apps, query) { apps.filter { it.label.contains(query.trim(), ignoreCase = true) } }
+    val view = LocalView.current
+    LaunchedEffect(list) { snapshotFlow { list.firstVisibleItemIndex }.drop(1).collect { Haptic.tick(view) } }
     val closed by remember { derivedStateOf { sheet.progress == 0f } }
     LaunchedEffect(closed) {
         if (closed) { query = ""; focus.clearFocus(); list.scrollToItem(0); grid.scrollToItem(0) }
@@ -197,7 +204,8 @@ fun Drawer(apps: List<AppEntry>, columns: Int, effect: String, sheet: Sheet, onE
                 alpha = if (sheet.progress == 0f) 0f else 1f
             }
             .background(Panel, Rounded)
-            .draggable(rememberDraggableState { sheet.drag(it) }, Orientation.Vertical, onDragStopped = { sheet.release(it) })
+            .draggable(rememberDraggableState { sheet.drag(it) }, Orientation.Vertical, startDragImmediately = sheet.moving,
+                onDragStopped = { sheet.release(it) })
             .pointerInput(Unit) { detectTapGestures { } }
             .nestedScroll(connection)
             .safeDrawingPadding()
@@ -207,8 +215,10 @@ fun Drawer(apps: List<AppEntry>, columns: Int, effect: String, sheet: Sheet, onE
         Spacer(Modifier.height(12.dp))
         Box(Modifier.fillMaxWidth().background(Soft, Rounded).padding(horizontal = 18.dp, vertical = 13.dp)) {
             if (query.isEmpty()) Mono("Search apps", color = Color.White.copy(alpha = 0.5f), size = 15)
-            BasicTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
-                cursorBrush = SolidColor(LocalAccent.current), textStyle = TextStyle(color = Color.White, fontSize = 15.sp))
+            if (!closed) BasicTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
+                cursorBrush = SolidColor(LocalAccent.current), textStyle = TextStyle(color = Color.White, fontSize = 15.sp),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
+                keyboardActions = KeyboardActions(onGo = { shown.firstOrNull()?.let { onOpen(it, Offset.Zero) } }))
         }
         Spacer(Modifier.height(8.dp))
         Box(Modifier.weight(1f)) {

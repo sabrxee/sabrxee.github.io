@@ -87,6 +87,17 @@ class BoardTest {
         assertEquals(4, layout.home.size)
     }
 
+    @Test fun weatherParses() {
+        val w = parseWeather("""{"current":{"time":"2026-12-23T10:15","temperature_2m":41.6,"apparent_temperature":37.0,
+            "weather_code":61,"is_day":1,"relative_humidity_2m":80,"wind_speed_10m":7.4},
+            "hourly":{"time":["2026-12-23T09:00","2026-12-23T10:00","2026-12-23T11:00"],"temperature_2m":[40,41,42],"weather_code":[3,61,61]},
+            "daily":{"time":["2026-12-23"],"temperature_2m_min":[33.2],"temperature_2m_max":[45.8],"weather_code":[61]}}""")
+        assertEquals(42, w.temp)
+        assertEquals("Rain", describe(w.code))
+        assertEquals(2, w.hours.size)
+        assertEquals(46, w.days[0].high)
+    }
+
     @Test fun folderOperations() {
         val made = Layout().reconcile(apps.keys.toList()).combine("p/a", "p/b", "f")
         assertEquals("Games", made.rename("f", "Games").find("f")?.name)

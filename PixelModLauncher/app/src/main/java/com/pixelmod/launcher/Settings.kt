@@ -44,8 +44,8 @@ import java.io.File
 private val ACCENTS = listOf("#EDEDED", "#00E5FF", "#FF2BD6", "#39FF14", "#FFB000", "#9D7CFF")
 
 @Composable
-fun ModSettings(store: ConfigStore, state: State, update: (State) -> Unit, onClose: () -> Unit, onExit: () -> Unit) {
-    var tab by remember { mutableIntStateOf(0) }
+fun ModSettings(store: ConfigStore, state: State, startTab: Int, update: (State) -> Unit, onClose: () -> Unit, onExit: () -> Unit) {
+    var tab by remember { mutableIntStateOf(startTab) }
     Column(Modifier.fillMaxSize().background(Color(0xFC0B0B0D))
         .pointerInput(Unit) { detectTapGestures { } }.safeDrawingPadding().padding(12.dp)) {
         EmergencyButton(onExit, Modifier.fillMaxWidth())
@@ -105,6 +105,13 @@ private fun ModsTab(store: ConfigStore, state: State, update: (State) -> Unit) {
 }
 
 @Composable
+private fun Section(title: String) {
+    Spacer(Modifier.height(10.dp))
+    Mono(title, color = LocalAccent.current, size = 20, weight = androidx.compose.ui.text.font.FontWeight.Light)
+    Box(Modifier.fillMaxWidth().height(1.dp).background(Soft))
+}
+
+@Composable
 private fun <T> Choice(title: String, options: List<T>, selected: T, pick: (T) -> Unit) {
     Mono(title)
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -115,13 +122,17 @@ private fun <T> Choice(title: String, options: List<T>, selected: T, pick: (T) -
 @Composable
 private fun SliderRow(title: String, value: Float, range: ClosedFloatingPointRange<Float>, done: (Float) -> Unit) {
     var live by remember(value) { mutableFloatStateOf(value) }
+    val view = androidx.compose.ui.platform.LocalView.current
+    val step = (range.endInclusive - range.start) / 20f
     Mono("$title: ${"%.2f".format(live)}")
-    Slider(live, { live = it }, valueRange = range, onValueChangeFinished = { done(live) })
+    Slider(live, { if ((it / step).toInt() != (live / step).toInt()) Haptic.tick(view); live = it }, valueRange = range, onValueChangeFinished = { done(live) })
 }
 
 @Composable
-private fun Toggle(title: String, value: Boolean, set: (Boolean) -> Unit) =
-    Row(verticalAlignment = Alignment.CenterVertically) { Mono(title, Modifier.weight(1f)); Switch(value, set) }
+private fun Toggle(title: String, value: Boolean, set: (Boolean) -> Unit) {
+    val view = androidx.compose.ui.platform.LocalView.current
+    Row(verticalAlignment = Alignment.CenterVertically) { Mono(title, Modifier.weight(1f)); Switch(value, { Haptic.tick(view); set(it) }) }
+}
 
 @Composable
 private fun VisualsTab(store: ConfigStore, state: State, update: (State) -> Unit) {
@@ -162,7 +173,28 @@ private fun VisualsTab(store: ConfigStore, state: State, update: (State) -> Unit
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (state.enabled.isNotEmpty()) Mono("Enabled mods override these values.", color = LocalAccent.current, size = 11)
         SliderRow("Animation speed", c.animationSpeed, 0.25f..3f) { set(c.copy(animationSpeed = it)) }
-        Choice("Neon accent", ACCENTS, c.accent) { set(c.copy(accent = it)) }
+        Section("Colour")
+        Choice("Accent", ACCENTS, c.accent) { set(c.copy(accent = it)) }
+        val hue = remember(c.accent) { FloatArray(3).also { android.graphics.Color.colorToHSV(android.graphics.Color.parseColor(c.accent), it) }[0] }
+        SliderRow("Custom accent hue", hue, 0f..359f) {
+            set(c.copy(accent = "#%06X".format(0xFFFFFF and android.graphics.Color.HSVToColor(floatArrayOf(it, 0.65f, 1f)))))
+        }
+        Section("Home screen")
+        SliderRow("Icon size", c.iconSize.toFloat(), 40f..68f) { set(c.copy(iconSize = it.toInt())) }
+        SliderRow("Wallpaper dimming", c.dim, 0f..0.8f) { set(c.copy(dim = it)) }
+        Toggle("App names", c.labels) { set(c.copy(labels = it)) }
+        Toggle("24-hour clock", c.clock24) { set(c.copy(clock24 = it)) }
+        Section("Motion and feel")
+        Toggle("Haptic clicks", c.haptics) { set(c.copy(haptics = it)) }
+        Toggle("Today page (swipe right)", c.today) { set(c.copy(today = it)) }
+        Toggle("Live status pill", c.pill) { set(c.copy(pill = it)) }
+        if (c.pill) {
+            Mono("The pill shows timers. With notification access it also shows navigation, calls, music and ride ETAs. " +
+                "That access lets the app read your notifications; they are shown here and not stored or sent.", size = 11)
+            NeonButton("Notification access") {
+                runCatching { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+            }
+        }
         Choice("App drawer scroll", LIST_EFFECTS, c.listEffect) { set(c.copy(listEffect = it)) }
         Choice("Home page swipe", SCROLL_EFFECTS, c.scrollEffect) { set(c.copy(scrollEffect = it)) }
         Choice("HUD layout", HUD_STYLES, c.hudStyle) { set(c.copy(hudStyle = it)) }
@@ -170,6 +202,7 @@ private fun VisualsTab(store: ConfigStore, state: State, update: (State) -> Unit
         Toggle("Tap particle bursts", c.particles) { set(c.copy(particles = it)) }
         Toggle("Particle trails", c.particleTrails) { set(c.copy(particleTrails = it)) }
         SliderRow("Particles per burst", c.particleCount.toFloat(), 4f..60f) { set(c.copy(particleCount = it.toInt())) }
+        Section("Wallpaper")
         NeonButton("Import video") { videoPicker.launch("video/*") }
         NeonButton("Default wallpaper") { set(c.copy(video = "")) }
         NeonButton("No video") { set(c.copy(video = "none")) }
@@ -216,7 +249,7 @@ Always keep -c: other apps on this phone can reach localhost.
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-private fun TerminalTab() {
+fun TerminalTab() {
     var connected by remember { mutableStateOf(false) }
     var auth by remember { mutableStateOf<HttpAuthHandler?>(null) }
     var web by remember { mutableStateOf<WebView?>(null) }
