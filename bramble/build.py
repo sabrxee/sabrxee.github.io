@@ -30,9 +30,9 @@ def mat(name, col, rough=.5, metal=0.0, noise=0.0, scale=8, bump=0.0, coat=0.0):
             L.new(t.outputs["Fac"], bp.inputs["Height"]); L.new(bp.outputs["Normal"], b.inputs["Normal"])
     return m
 
-FUR   = mat("FurBrown", (.15,.052,.006), .85, noise=.5, scale=2.5, bump=.4)
-FUR2  = mat("FurMid",   (.17,.062,.008), .85, noise=.4, scale=3, bump=.4)
-FURD  = mat("FurDark",  (.05,.018,.003), .85, noise=.4, scale=3, bump=.4)
+FUR   = mat("FurBrown", (.18,.055,.007), .85, noise=.5, scale=2.5, bump=.4)
+FUR2  = mat("FurMid",   (.20,.064,.008), .85, noise=.4, scale=3, bump=.4)
+FURD  = mat("FurDark",  (.045,.012,.003), .85, noise=.4, scale=3, bump=.4)
 BRASS = mat("Silver", (.45,.46,.48), .28, 1, noise=.25, scale=6, bump=.08)
 STEEL = mat("Gunmetal", (.10,.10,.11), .34, 1, noise=.3, scale=9, bump=.1)
 COPPER= mat("DarkSteel", (.18,.18,.2), .3, 1)
@@ -41,7 +41,7 @@ NOSE  = mat("Nose", (.012,.01,.01), .22, coat=.6, bump=.15, scale=40)
 EYEW  = mat("Sclera", (.8,.78,.70), .08, coat=1)
 IRIS  = mat("Red", (.55,.008,.004), .15, noise=.45, scale=30, coat=1)
 PUPIL = mat("Pupil", (.001,.001,.001), .05, coat=1)
-WIRE_A= mat("WireTeal", (.01,.22,.22), .35, coat=.5)
+WIRE_A= mat("WireTeal", (.35,.008,.006), .35, coat=.5)
 WIRE_B= mat("WireOchre", (.55,.28,.01), .35, coat=.5)
 
 def obj(name, verts, faces, m, sub=0, smooth=True):
@@ -123,7 +123,7 @@ for s in (-1,1):
 # eye sockets
 cut = []
 for s in (-1,1):
-    c = ball("cut", (s*.49,-.86,1.38), (.39,.45,.39), STEEL); cut.append(c)
+    c = ball("cut", (s*.56,-.86,1.38), (.39,.45,.39), STEEL); cut.append(c)
 for c in cut:
     md = head.modifiers.new("socket", "BOOLEAN"); md.object = c; md.operation = "DIFFERENCE"; md.solver = "EXACT"
     md.material_mode = "TRANSFER"; c.hide_render = c.hide_viewport = True
@@ -136,25 +136,25 @@ for s in (-1,1):
         y = -.77-.60*max(0,1-(x/1.10)**2)**.28
         ball("Rivet", (s*x,y-.012,z), (.028,.028,.028), BRASS, 12)
     # eyes
-    x = s*.49
+    x = s*.56
     tube("EyeRim", [(x+.31*math.cos(t),-.84,1.38+.33*math.sin(t)) for t in [2*math.pi*i/40 for i in range(40)]], .045, NOSE, loop=True)
     ball("Eye", (x,-.77,1.38), (.27,.27,.27), EYEW)
     ball("Iris", (x,-1.017,1.38), (.125,.03,.125), IRIS)
     ball("Pupil", (x,-1.047,1.38), (.052,.012,.052), PUPIL)
-    brow = tube("Brow", bez([(s*.08,-.90,1.68),(s*.50,-1.08,1.98),(s*1.08,-.90,1.84),(s*1.08,-.76,1.05)]), lambda t: .04+.055*math.sin(math.pi*t), FUR); fur.append((brow, 350))
+    brow = tube("Brow", bez([(s*.14,-.90,1.68),(s*.57,-1.08,1.98),(s*1.13,-.88,1.84),(s*1.14,-.74,1.05)]), lambda t: .04+.055*math.sin(math.pi*t), FUR); fur.append((brow, 350))
     # ears: rounded-hexagon cups with brass rims on short struts
-    cx, cz = s*1.40, 2.52
+    cx, cz = s*1.28, 2.50
     def hexr(rad, y, n=48):
         out = []
         for i in range(n):
             t = 2*math.pi*i/n
             k = 1 - .07*(1-math.cos(6*t))/2
-            out.append(Vector((cx+rad*k*math.cos(t), y, cz+rad*k*math.sin(t))))
+            out.append(Vector((cx+.9*rad*k*math.cos(t), y, cz+.9*rad*k*math.sin(t))))
         return out
     ear = loft("Ear", [hexr(.34,.36),hexr(.52,.30),hexr(.56,.12),hexr(.52,-.08),hexr(.40,-.12),hexr(.33,.0),hexr(.2,.04)], FUR, 1); fur.append((ear, 1700))
     pad = loft("EarPad", [hexr(.30,.03),hexr(.27,-.03),hexr(.12,-.06)], FURD, 1); fur.append((pad, 500))
-    rod("EarStrut", (s*.92,.22,2.02), (s*1.14,.2,2.24), .09, STEEL)
-    rod("EarCollar", (s*.99,.214,2.09), (s*1.06,.207,2.16), .125, BRASS)
+    rod("EarStrut", (s*.84,.22,2.02), (s*1.04,.2,2.24), .09, STEEL)
+    rod("EarCollar", (s*.90,.214,2.09), (s*.97,.207,2.16), .125, BRASS)
 
 # teeth: bevelled tapered blocks
 def tooth(p, w, h, d, up, yaw=0):
@@ -246,7 +246,7 @@ def hairmat(n, col):
     h.inputs["Color"].default_value = (*col,1); h.inputs["Roughness"].default_value = .45
     h.inputs["Random Roughness"].default_value = .3
     L.new(h.outputs[0], N["Material Output"].inputs["Surface"]); return m
-HAIR = {FURD: hairmat("HairDark", (.14,.05,.008)), FUR: hairmat("HairBrown", (.36,.14,.022)), FUR2: hairmat("HairMid", (.40,.165,.028))}
+HAIR = {FURD: hairmat("HairDark", (.12,.037,.006)), FUR: hairmat("HairBrown", (.36,.112,.017)), FUR2: hairmat("HairMid", (.40,.13,.020))}
 for o,count in fur:
     o.data.materials.append(HAIR[o.data.materials[0]])
     slot = len(o.data.materials)
@@ -271,7 +271,7 @@ def light(p, e, size, col=(1,1,1)):
     l = bpy.data.lights.new("l","AREA"); l.energy = e; l.size = size; l.color = col
     o = bpy.data.objects.new("l", l); S.collection.objects.link(o); o.location = p
     o.rotation_euler = (-Vector(p)).to_track_quat("-Z","Y").to_euler()
-light((-5,-7,5), 800, 4, (1,.95,.9)); light((6,-6,1), 260, 5, (.85,.9,1)); light((3,4,5), 700, 2); light((-5,3,1), 300, 2); light((0,-8,-1), 90, 5)
+light((-5,-7,5), 800, 4, (1,.95,.9)); light((6,-6,1), 260, 5, (.85,.9,1)); light((3,4,5), 450, 2); light((-5,3,1), 200, 2); light((0,-9,3), 130, 6); light((0,-8,-1), 90, 5)
 cam = bpy.data.cameras.new("c"); cam.lens = 130
 c = bpy.data.objects.new("Camera", cam); S.collection.objects.link(c); S.camera = c
 c.location = (0,-25,.15); c.rotation_euler = (math.pi/2,0,0)
