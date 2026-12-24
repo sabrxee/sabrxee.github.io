@@ -5,7 +5,7 @@ description: Turn a video idea into a ready-to-paste image-generator (ChatGPT) p
 
 # Minecraft Thumbnail Prompt Maker
 
-Output a PROMPT, not an image. The user pastes it into ChatGPT and attaches their Minecraft character.
+Output a PROMPT, not an image. The user pastes it into ChatGPT with two attachments: IMAGE 1 = their character (a full-body 3D skin render works best), IMAGE 2 = a reference thumbnail showing the look they want (optional). Always remind them to attach these.
 
 ## Workflow
 1. Take the video idea/title. Ask at most one question, only if the core visual is unclear.
@@ -38,7 +38,10 @@ General guidance: check readability at phone size; 3 words or fewer if text is u
 ```
 Create a Minecraft YouTube thumbnail, 16:9 landscape (1280x720 safe).
 
-CHARACTER: Use the attached image as the exact skin of my Minecraft character. Keep every color, face pixel and clothing detail. Keep blocky Minecraft proportions (cube head, rectangular limbs), crisp pixel texture. Do not turn it into a human, smooth it or redesign it. This is the ONLY featured character.
+IMAGE 1 is my Minecraft character. IMAGE 2 is a reference thumbnail.
+From IMAGE 2 copy only the layout, camera angle, lighting and color mood. Do not copy its character, skin, crown, logos or text.
+
+CHARACTER (most important): Treat IMAGE 1 as a rigid 3D game model. Same skin, same pixels, same colors, same face. Head, hat, body, arms and legs are hard-edged cuboids with flat square pixel textures. Pose it only by rotating whole limbs at the joints, like a Blender Minecraft rig. No added facial features, fingers, muscles, cloth folds, rounded edges, plastic or clay shine, or repainted details. Simple soft shading so each pixel stays sharp. This is the ONLY featured character.
 
 CONCEPT: [one sentence: what the viewer must understand in 1 second]
 
@@ -52,13 +55,15 @@ RULES: No text, no logos, no watermark, no UI, no extra characters, no split scr
 ```
 
 ## Rules
+- If the user gives no reference image, delete the IMAGE 2 lines. If they show you one, choose composition and colors from it.
+- If the character looks AI-made: generate the background with no character (leave a space for it), then place a real render of the skin (Blockbench, or Blender with a Minecraft rig) on top in Photopea or Canva. This is the only way to get the skin exact.
 - One character avatar by default. Add tiny distant anonymous crowds only if the user asks or agrees; then drop "no extra characters".
 - Never copy another creator's skin, crown, mascot or exact thumbnail; borrow technique only.
 - Style C with an icon, or requested text: edit the RULES line to allow exactly that.
 - Pick background colors from the user's skin. If unknown, tell ChatGPT: "choose background colors that contrast with the attached skin".
 
 ## Follow-up fixes (paste into the same ChatGPT chat)
-- Skin wrong: "Redo only the character to match my attached skin exactly. Keep everything else the same."
+- Skin wrong: "Redo only the character. Copy IMAGE 1 exactly: sharp cube edges, flat square pixels, no smoothing or invented detail. Keep everything else the same."
 - Hero lost: "Make the hero 30% larger and darken the area behind them. Change nothing else."
 - Too busy: "Remove small details; keep one landmark and one item."
 - Not blocky: "Rebuild all scenery from Minecraft blocks."
