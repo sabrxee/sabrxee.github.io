@@ -123,7 +123,7 @@ for s in (-1,1):
 # eye sockets
 cut = []
 for s in (-1,1):
-    c = ball("cut", (s*.56,-.86,1.38), (.39,.45,.39), STEEL); cut.append(c)
+    c = ball("cut", (s*.49,-.86,1.38), (.39,.45,.39), STEEL); cut.append(c)
 for c in cut:
     md = head.modifiers.new("socket", "BOOLEAN"); md.object = c; md.operation = "DIFFERENCE"; md.solver = "EXACT"
     md.material_mode = "TRANSFER"; c.hide_render = c.hide_viewport = True
@@ -136,12 +136,12 @@ for s in (-1,1):
         y = -.77-.60*max(0,1-(x/1.10)**2)**.28
         ball("Rivet", (s*x,y-.012,z), (.028,.028,.028), BRASS, 12)
     # eyes
-    x = s*.56
+    x = s*.49
     tube("EyeRim", [(x+.31*math.cos(t),-.84,1.38+.33*math.sin(t)) for t in [2*math.pi*i/40 for i in range(40)]], .045, NOSE, loop=True)
     ball("Eye", (x,-.77,1.38), (.27,.27,.27), EYEW)
     ball("Iris", (x,-1.017,1.38), (.125,.03,.125), IRIS)
     ball("Pupil", (x,-1.047,1.38), (.052,.012,.052), PUPIL)
-    brow = tube("Brow", bez([(s*.14,-.90,1.68),(s*.57,-1.08,1.98),(s*1.13,-.88,1.84),(s*1.14,-.74,1.05)]), lambda t: .04+.055*math.sin(math.pi*t), FUR); fur.append((brow, 350))
+    brow = tube("Brow", bez([(s*.08,-.90,1.68),(s*.50,-1.08,1.98),(s*1.08,-.90,1.84),(s*1.08,-.76,1.05)]), lambda t: .04+.055*math.sin(math.pi*t), FUR); fur.append((brow, 350))
     # ears: rounded-hexagon cups with brass rims on short struts
     cx, cz = s*1.28, 2.50
     def hexr(rad, y, n=48):
