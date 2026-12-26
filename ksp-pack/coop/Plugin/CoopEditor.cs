@@ -236,6 +236,7 @@ namespace OrbitalCoop
                 GUILayout.Space(8);
                 GUILayout.Label(_s.Settled ? "Up to date" : _s.WaitingEdits > 0 && !_ed.Idle ? "New changes will appear when you let go" : "Syncing...", Theme.Small);
             }
+            if (_s.IsHost && _s.Members.Count == 1 && _offers.Count > 0) { GUILayout.Space(8); Theme.Label(_offers.Values.First().Host + " is sharing too. Stop sharing to join them.", Theme.Small, Theme.Warn); }
             GUILayout.Space(10);
             GUILayout.BeginHorizontal();
             if (Theme.Btn("Undo mine", Theme.Button, _s.CanUndo)) _s.Undo();

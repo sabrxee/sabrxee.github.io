@@ -121,6 +121,10 @@ static class NetTest
             foreach (var p in l) p.Quit();
             var proc = Process.GetProcessesByName("Server").Length; host.Stop(); t0 = Now; while (Process.GetProcessesByName("Server").Length >= proc && Now - t0 < 14) Thread.Sleep(50);
             Check(Now - t0 < 10, "server did not stop"); Console.WriteLine("pass  server stopped in " + (Now - t0).ToString("0.0") + " s");
+            // Stop and host again at once, twice: only ever one server on the world.
+            host.Start("Host", pw, "Sandbox", false); while (host.State == ServerHost.Phase.Starting) { host.Poll(); Thread.Sleep(50); }
+            host.Stop(); host.Start("Host", pw, "Sandbox", false); var most = 0; while (host.State == ServerHost.Phase.Starting) { host.Poll(); most = Math.Max(most, Process.GetProcessesByName("Server").Length); Thread.Sleep(20); }
+            Check(host.State == ServerHost.Phase.Running && most <= proc, "restart: " + host.Error + " servers " + most); host.Stop(); Console.WriteLine("pass  stop and host again at once");
             var w2 = host.WorldExists; host.ArchiveWorld(); Check(w2 && !host.WorldExists && Directory.GetDirectories(a[1], Path.GetFileName(world) + " *").Length == 1, "archive"); Console.WriteLine("pass  old world set aside");
             return 0;
         }

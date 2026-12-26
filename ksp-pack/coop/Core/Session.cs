@@ -36,7 +36,7 @@ namespace OrbitalCoop.Core
     public sealed class Session
     {
         public enum Phase { Joining, Live, Ended }
-        const double PingEvery = 2, MemberTimeout = 30, GapTimeout = 3, JoinTimeout = 45, LoadTimeout = 60;
+        const double PingEvery = 2, MemberTimeout = 60, HoldTimeout = 20, GapTimeout = 3, JoinTimeout = 45, LoadTimeout = 60;
 
         public readonly Guid Id;
         public readonly string Me, HostName;
@@ -83,7 +83,7 @@ namespace OrbitalCoop.Core
         Session(Guid id, string me, string host, string pack, IEditor ed, Wire wire, double now, int seed)
         {
             Id = id; Me = me; HostName = host; _pack = pack; _ed = ed; _wire = wire; _rng = new Random(seed);
-            Locks = new Dictionary<uint, string>(); Members = new List<string> { host }; _lastHeard = _began = now; EndReason = "";
+            Locks = new Dictionary<uint, string>(); Members = new List<string> { host }; _lastHeard = _began = _now = now; EndReason = "";
         }
 
         public static Session Share(string me, string pack, IEditor ed, Wire wire, double now, int seed)
@@ -122,6 +122,8 @@ namespace OrbitalCoop.Core
         public void Tick(double now)
         {
             if (State == Phase.Ended) return;
+            // Loading a huge craft can freeze this game for a while. That is my silence, not theirs.
+            var froze = now - _now; if (froze > 1.5) { _lastHeard += froze; foreach (var m in _members.Values) m.Seen += froze; }
             _now = now;
             if (IsHost) TickAuthority(now);
             else if (now - _lastHeard > MemberTimeout) { Finish("Lost contact with " + HostName + ". You keep the craft as it is."); return; }
@@ -152,6 +154,11 @@ namespace OrbitalCoop.Core
             var text = _ed.Capture(known, NewId);
             if (text == null) return;
             var current = Craft.Parse(text);
+            if (_baseline.Order.Count >= 3 && !current.Order.Any(_baseline.Parts.ContainsKey))
+            {
+                // Opened another craft, or pressed New: never let that wipe the friend's rocket.
+                Leave(); Finish("You opened a different craft, so you left the shared build. Your friend keeps theirs."); return;
+            }
             var touched = new HashSet<uint>(_ed.Touched);
             _ed.ClearTouched();
             var op = CraftOp.Diff(_baseline, current);
@@ -378,6 +385,7 @@ namespace OrbitalCoop.Core
         {
             _members[Me].Seen = now;
             foreach (var m in _members.Where(m => now - m.Value.Seen > MemberTimeout).Select(m => m.Key).ToList()) Drop(m, " lost connection");
+            foreach (var m in _members) if (now - m.Value.Seen > HoldTimeout && _auth.Hold(m.Key, new uint[0])) SendLocks();     // do not keep parts blocked for someone who went quiet
             if (now - _lastAnnounce < PingEvery) return;
             _lastAnnounce = now;
             Announce();

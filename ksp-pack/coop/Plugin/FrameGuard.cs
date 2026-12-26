@@ -31,6 +31,7 @@ namespace OrbitalCoop
 
         void Update()
         {
+            if (!Application.runInBackground && Luna.Loaded && Luna.Running) Application.runInBackground = true;     // switching windows must not freeze a friend's game
             if (!HighLogic.LoadedSceneIsFlight || !Application.isFocused) { _frames = 0; _since = Time.realtimeSinceStartup; return; }
             _frames++;
             var t = Time.realtimeSinceStartup - _since;

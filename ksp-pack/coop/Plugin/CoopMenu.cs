@@ -65,6 +65,7 @@ namespace OrbitalCoop
         {
             var l = s.ToLowerInvariant();
             if (l.Contains("password")) return "Wrong password. Ask for a fresh invite and paste all of it.";
+            if (l.Contains("already taken")) return "That name is already in the game. If your game just crashed, wait 30 seconds and connect again. Otherwise pick another name.";
             if (l.Contains("version")) return "Your multiplayer versions differ. Both run the installer again.";
             if (l.Contains("timeout") || l.Contains("timed out") || l.Contains("connecting to")) return "No answer. Check that your friend's game says it is ready, and that the invite is copied in full.";
             if (l.Contains("hostname")) return "That address does not exist. Paste the invite again.";

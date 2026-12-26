@@ -60,7 +60,7 @@ namespace OrbitalCoop.Core
         public string RouterIp { get; private set; }
 
         readonly string _serverExe, _world;
-        Process _proc;
+        Process _proc, _closing; Action _queued;
         DateTime _started, _lastPoll;
         string StatusFile { get { return Path.Combine(_world, "coop-status.txt"); } }
         string StopFile { get { return Path.Combine(_world, "coop-stop.txt"); } }
@@ -73,6 +73,7 @@ namespace OrbitalCoop.Core
         public void ArchiveWorld()
         {
             if (State == Phase.Running || State == Phase.Starting) throw new InvalidOperationException("Stop hosting first");
+            if (_closing != null) _closing.WaitForExit(10000);      // let it finish saving
             if (Directory.Exists(_world)) Directory.Move(_world, _world + " " + DateTime.Now.ToString("yyyy-MM-dd HHmmss"));
         }
 
@@ -80,6 +81,8 @@ namespace OrbitalCoop.Core
         {
             if (State == Phase.Starting || State == Phase.Running) return;
             Error = ""; PublicIp = Upnp = RouterIp = "";
+            // Two servers must never share one world: wait until the last one has saved and gone.
+            if (_closing != null && !_closing.HasExited) { State = Phase.Starting; _started = DateTime.UtcNow; _queued = () => { State = Phase.Stopped; Start(hostName, password, gameMode, listPublicly); }; return; }
             try
             {
                 if (!File.Exists(_serverExe)) throw new FileNotFoundException("The server is missing. Run the installer again.");
@@ -113,6 +116,7 @@ namespace OrbitalCoop.Core
         {
             if ((State != Phase.Starting && State != Phase.Running) || (DateTime.UtcNow - _lastPoll).TotalSeconds < 0.5) return;
             _lastPoll = DateTime.UtcNow;
+            if (_queued != null) { if (_closing.HasExited) { var go = _queued; _queued = null; go(); } return; }
             var s = ReadStatus();
             string v;
             if (s.TryGetValue("state", out v) && v == "failed") { Fail(s["error"]); return; }
@@ -130,9 +134,10 @@ namespace OrbitalCoop.Core
         /// <summary>Asks the server to save and close. Returns at once; the server also closes by itself when the game does.</summary>
         public void Stop()
         {
-            if (_proc == null || State == Phase.Stopped) return;
+            _queued = null;
+            if (_proc == null || State == Phase.Stopped) { State = Phase.Stopped; return; }
             State = Phase.Stopped;
-            var p = _proc; _proc = null;
+            var p = _proc; _proc = null; _closing = p;
             try { File.WriteAllText(StopFile, "stop"); } catch (IOException) { }
             ThreadPool.QueueUserWorkItem(_ => { try { if (!p.WaitForExit(15000)) p.Kill(); } catch (Exception) { /* already gone */ } });
         }
