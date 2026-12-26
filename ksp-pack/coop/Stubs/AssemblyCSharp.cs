@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [AttributeUsage(AttributeTargets.Class)]
-public class KSPAddon : Attribute { public enum Startup { Instantly = -2, MainMenu = 2, EditorAny = 6 } public KSPAddon(Startup startup, bool once) { } }
+public class KSPAddon : Attribute { public enum Startup { Instantly = -2, MainMenu = 2, EditorAny = 6, Flight = 7 } public KSPAddon(Startup startup, bool once) { } }
 public delegate void Callback();
 public class EventData<T> { public delegate void OnEvent(T data); public void Add(OnEvent evt) { } public void Remove(OnEvent evt) { } public void Fire(T data) { } }
 public class EventData<T, U> { public delegate void OnEvent(T data0, U data1); public void Add(OnEvent evt) { } public void Remove(OnEvent evt) { } public void Fire(T a, U b) { } }
@@ -42,9 +42,19 @@ public class AvailablePart { public string name, title; }
 public class Part : MonoBehaviour
 {
     public enum HighlightType { }
-    public uint craftID; public Part parent; public List<Part> children, symmetryCounterparts; public AvailablePart partInfo;
+    public uint craftID; public Part parent; public List<Part> children, symmetryCounterparts; public AvailablePart partInfo; public Vessel vessel; public List<AttachNode> attachNodes; public bool ShieldedFromAirstream { get { return false; } }
     public void SetHighlight(bool active, bool recursive) { } public void SetHighlightColor(Color color) { } public void SetHighlightDefault() { } public void SetHighlightType(HighlightType type) { }
 }
+public class AttachNode { public string id; public Part attachedPart; }
+public class Vessel : MonoBehaviour { public Part rootPart; public List<Part> parts; public float heightFromTerrain; public double altitude; }
+public class FlightGlobals : MonoBehaviour { public static List<Vessel> VesselsLoaded { get { return null; } } }
+public class FlightCamera : MonoBehaviour { public static FlightCamera fetch; public Camera mainCamera; }
+public class CameraManager : MonoBehaviour { public enum CameraMode { } public CameraMode currentCameraMode; public static CameraManager Instance { get { return null; } } }
+public interface IAirstreamShield { bool ClosedAndLocked(); Vessel GetVessel(); Part GetPart(); }
+public class PartModule : MonoBehaviour { }
+public class ModuleAnimateGeneric : PartModule { }
+public class ModuleCargoBay : PartModule, IAirstreamShield { public bool ClosedAndLocked() { return false; } public Vessel GetVessel() { return null; } public Part GetPart() { return null; } }
+public class ModuleProceduralFairing : PartModule, IAirstreamShield { public bool ClosedAndLocked() { return false; } public Vessel GetVessel() { return null; } public Part GetPart() { return null; } }
 public class Mouse : MonoBehaviour { public static Part HoveredPart; }
 public class UIPartActionWindow : MonoBehaviour { public Part part { get { return null; } } }
 public class UIPartActionController : MonoBehaviour { public static UIPartActionController Instance { get { return null; } } public List<UIPartActionWindow> windows; }

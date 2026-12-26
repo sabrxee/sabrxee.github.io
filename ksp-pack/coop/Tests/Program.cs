@@ -120,6 +120,7 @@ static class Program
             ["leave and rejoin"] = () => { var n = new Net(8, 0.3); var l = Start(n, 2, 8); for (var i = 0; i < 4; i++) { l[1].S.Leave(); Run(n, 3); System.Threading.Thread.Sleep(20); l[1].S = Session.Join(l[1].Seen, "Guest1", "v1", l[1].Ed, l[1].Wire, n.Now, i); Run(n, 6); } Settle(n, l); },
             ["idle editors do not reload each other"] = () => { var n = new Net(9, 0.1); var l = Start(n, 3, 9); Settle(n, l); var before = l.Sum(p => p.Ed.Loads); foreach (var p in l) p.Ed.MarkDirty(); Run(n, 30, () => { foreach (var p in l) p.Ed.MarkDirty(); }); Check(l.Sum(p => p.Ed.Loads) == before, "reload storm: " + (l.Sum(p => p.Ed.Loads) - before)); },
         };
+        CullTests.Add(tests);
         var failed = 0;
         foreach (var t in tests) { try { t.Value(); Console.WriteLine("pass  " + t.Key); } catch (Exception e) { failed++; Console.WriteLine("FAIL  " + t.Key + ": " + e.Message + "\n" + (a.Length > 2 ? e.StackTrace : "")); } }
         var runs = int.Parse(a[1]); var total = new long[4]; var bad = new List<string>(); var sw = Stopwatch.StartNew(); var done = 0;

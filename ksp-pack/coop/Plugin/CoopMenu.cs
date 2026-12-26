@@ -108,16 +108,6 @@ namespace OrbitalCoop
             if (Theme.Btn("Host a game", Theme.Primary, ok)) { _page = Page.Host; _problem = ""; }
             GUILayout.Space(8);
             if (Theme.Btn("Join a friend", Theme.Button, ok)) { _page = Page.Join; _problem = ""; }
-            GUILayout.Space(14);
-            var guard = Prefs.Get("fpsGuard", 1) == 1;
-            GUILayout.BeginHorizontal();
-            GUILayout.BeginVertical();
-            GUILayout.Label("Frame rate guard", Theme.Body);
-            GUILayout.Label("Eases shadows and detail when the game slows down.", Theme.Small);
-            GUILayout.EndVertical();
-            GUILayout.Space(10);
-            if (GUILayout.Button(guard ? "On" : "Off", Theme.Button, GUILayout.Width(64))) Prefs.Set("fpsGuard", guard ? 0 : 1);
-            GUILayout.EndHorizontal();
         }
 
         void Host(ServerHost h, bool hosting)

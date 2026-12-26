@@ -5,7 +5,7 @@ namespace OrbitalCoop
 {
     /// <summary>
     /// Holds the frame rate by trimming what costs most and shows least, one step at a time, and gives it back when there is room.
-    /// Complements FPS Throttle (which stops scripts nobody is looking at) by covering shadows, lights and model detail.
+    /// Off unless the player asks for it: SmartDraw is what runs by default, and it costs no quality. Complements FPS Throttle (which stops scripts nobody is looking at) by covering shadows, lights and model detail.
     /// </summary>
     [KSPAddon(KSPAddon.Startup.Instantly, true)]
     public sealed class FrameGuard : MonoBehaviour
@@ -36,7 +36,7 @@ namespace OrbitalCoop
             var t = Time.realtimeSinceStartup - _since;
             if (t < Look) return;
             var fps = _frames / t; _frames = 0; _since = Time.realtimeSinceStartup;
-            if (Prefs.Get("fpsGuard", 1) == 0) { if (_have) Restore(); return; }
+            if (Prefs.Get("fpsGuard", 0) == 0) { if (_have) Restore(); return; }
             if (Time.realtimeSinceStartup - _rested < 10f) return;          // let a new scene settle first
 
             // A frame limit below the target means the cap is the goal, not 60.

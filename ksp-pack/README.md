@@ -21,7 +21,7 @@ The player who shares the craft decides the order of edits. A part someone holds
 |---|---|
 | `modlist.json`, `mirrors.json`, `tools/lock.py` | the chosen mods, resolved with CKAN's data into `installer/pack/lock.json` |
 | `installer/` | the installer; `Tests/` runs it against a fake game, a broken web server and simulated power cuts |
-| `coop/Core` | shared building, no game code; `coop/Tests` fuzzes it, `coop/NetTest` runs it through the real server on a bad line |
+| `coop/Core` | shared building, no game code; `coop/Tests` fuzzes it, `coop/NetTest` runs it through the real server on a bad line, `coop/DrawTest` runs the real `SmartDraw.cs` through random flights |
 | `coop/Plugin` | the KSP plugin; `coop/Stubs` is compile-only |
 | `server/` | patch for the bundled Luna Multiplayer server (MIT) |
 | `tools/ApiCheck` | compares the game functions the plugin calls with those released mods call |
