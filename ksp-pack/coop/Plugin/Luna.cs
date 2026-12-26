@@ -42,11 +42,21 @@ namespace OrbitalCoop
         public static void Hook()
         {
             if (_hooked || ModApiEvent.onModMessageReceived == null) return;
-            ModApiEvent.onModMessageReceived.Add(OnMessage);
+            ModApiEvent.onModMessageReceived.Add(Ear.OnMessage);
             _hooked = true;
         }
 
-        static void OnMessage(string mod, byte[] data) { if (mod == Channel && Received != null) Received(data); }
+        /// <summary>The game's events read the name of the object behind every handler, so a static method crashes them.</summary>
+        sealed class Listener { public void OnMessage(string mod, byte[] data) { if (mod == Channel && Received != null) Received(data); } }
+        static readonly Listener Ear = new Listener();
+
+        /// <summary>Luna Compat starts only when Luna is already on. Otherwise it logs an error a hundred times a second until the next start of the game.</summary>
+        public static void QuietBrokenCompat()
+        {
+            if (!Loaded || Ready) return;
+            foreach (var m in UnityEngine.Object.FindObjectsOfType<UnityEngine.MonoBehaviour>())
+                if (m.GetType().FullName == "LunaCompat.LunaCompat") { m.enabled = false; Game.Log("Luna Compat waits for the next start of the game"); }
+        }
 
         /// <summary>
         /// Luna's own SendModMessage leaves the Reliable flag off, so anything sent through it may silently vanish.

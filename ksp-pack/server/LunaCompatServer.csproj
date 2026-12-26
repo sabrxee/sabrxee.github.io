@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><LangVersion>latest</LangVersion><AssemblyName>LunaCompatServerPlugin</AssemblyName><Version>0.1.2</Version><ImplicitUsings>enable</ImplicitUsings><EnableDefaultCompileItems>false</EnableDefaultCompileItems><DebugType>none</DebugType><Deterministic>true</Deterministic></PropertyGroup>
+  <ItemGroup><Compile Include="$(Compat)/LunaCompatServerPlugin/**/*.cs;$(Compat)/LunaCompatCommon/**/*.cs" /></ItemGroup>
+  <ItemGroup><Reference Include="$(ServerBin)/Server.dll" /><Reference Include="$(ServerBin)/LmpCommon.dll" /><Reference Include="$(ServerBin)/LunaConfigNode.dll" /></ItemGroup>
+</Project>

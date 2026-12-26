@@ -89,6 +89,7 @@ namespace OrbitalCoop.Core
                 var fresh = !WorldExists;
                 Directory.CreateDirectory(Path.Combine(_world, "Config"));
                 File.Delete(StatusFile); File.Delete(StopFile);
+                AddPlugins();
                 Port = FreePort(8800); Password = password; LanIp = FindLanIp();
                 var general = new Dictionary<string, string>
                 {
@@ -127,6 +128,18 @@ namespace OrbitalCoop.Core
                 Upnp = s["upnp"]; RouterIp = s["router_ip"]; PublicIp = s["public_ip"] != "" ? s["public_ip"] : s["router_ip"];
             }
             else if ((DateTime.UtcNow - _started).TotalSeconds > 90) { Fail("The server took too long to start"); Kill(); }
+        }
+
+        /// <summary>The server looks for its add-ons inside the world folder. A missing one only costs a convenience, so it never stops hosting.</summary>
+        void AddPlugins()
+        {
+            try
+            {
+                var from = Path.Combine(Path.GetDirectoryName(_serverExe), "Plugins"); if (!Directory.Exists(from)) return;
+                var to = Path.Combine(_world, "Plugins"); Directory.CreateDirectory(to);
+                foreach (var f in Directory.GetFiles(from, "*.dll")) File.Copy(f, Path.Combine(to, Path.GetFileName(f)), true);
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { }
         }
 
         void Fail(string why) { State = Phase.Failed; Error = why; }

@@ -34,9 +34,11 @@ namespace OrbitalCoop
         static string _lastFailure = "";
         Page _page; Panel _panel; string _name, _code, _problem = ""; int _mode; bool _list, _connecting, _askNew, _hidLuna; float _copied, _connectStart; string _pass;
 
+        static bool _restart;      // Luna was off when the game started, so its helpers are not running
+
         void Start()
         {
-            Luna.Hook();
+            try { Luna.Hook(); if (!Luna.Ready) _restart = true; Luna.QuietBrokenCompat(); } catch (Exception e) { Game.Error("connecting to Luna", e); _problem = "Multiplayer did not start properly. Send KSP.log."; }
             _name = Clean(Prefs.Get("name", Luna.Loaded ? Luna.PlayerName : ""));
             if (_name == "" || _name == "Player") _name = Clean(Environment.UserName);
             _code = Prefs.Get("lastInvite", ""); _mode = Mathf.Clamp(Prefs.Get("mode", 0), 0, 2); _list = Prefs.Get("list", 0) == 1;
@@ -88,7 +90,7 @@ namespace OrbitalCoop
             GUILayout.EndHorizontal();
             GUILayout.Space(10);
             if (!Luna.Loaded) Theme.Label("Luna Multiplayer did not load. Run the installer again and choose Repair.", Theme.Body, Theme.Bad);
-            else if (!Luna.Ready) GUILayout.Label("Read and accept Luna Multiplayer's notice first, then restart the game if this message stays.", Theme.Body);
+            else if (_restart) GUILayout.Label(Luna.Ready ? "Almost done. Quit and start the game once more to play together." : "Accept Luna Multiplayer's notice, then quit and start the game once more.", Theme.Body);
             else if (_page == Page.Choose) Choose();
             else if (_page == Page.Host) Host(h, hosting);
             else Join();

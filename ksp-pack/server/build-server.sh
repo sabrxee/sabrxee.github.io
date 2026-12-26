@@ -9,3 +9,12 @@ cd "$work"
 hidden=false; [ "$rid" = win-x64 ] && hidden=true   # no console window behind the game
 dotnet publish Server/Server.csproj -c Release -r "$rid" --self-contained true -p:CoopHidden=$hidden -p:DebugType=none -p:SatelliteResourceLanguages=en -o "$out"
 cp LICENSE "$out/LunaMultiplayer-LICENSE.txt"
+# Luna Compat's server half (MIT). Without it every player gets a warning and SCANsat maps are not shared.
+# Its released file was made for an older server and crashes on this one, so build it against ours.
+lc="$work-compat"; rev=bc16b78e589c930b1555a273b841c381f899124b
+[ -d "$lc/.git" ] || git clone -q https://github.com/TheXankriegor/LunaCompat.git "$lc"
+git -C "$lc" checkout -q "$rev"
+mkdir -p "$out/Plugins"
+dotnet build "$here/LunaCompatServer.csproj" -c Release -v q "-p:Compat=$lc" "-p:ServerBin=$work/Server/bin/Release/net10.0/$rid" -o "$lc/out"
+cp "$lc/out/LunaCompatServerPlugin.dll" "$out/Plugins/"
+cp "$lc/LICENSE" "$out/LunaCompat-LICENSE.txt"
