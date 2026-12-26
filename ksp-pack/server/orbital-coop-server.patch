@@ -1,3 +1,31 @@
+diff --git a/Lidgren/NetPeer.Internal.cs b/Lidgren/NetPeer.Internal.cs
+index 38eb9e8..9d573c2 100644
+--- a/Lidgren/NetPeer.Internal.cs
++++ b/Lidgren/NetPeer.Internal.cs
+@@ -196,7 +196,7 @@ private void InitializeNetwork()
+ 				m_readHelperMessage = new NetIncomingMessage(NetIncomingMessageType.Error);
+ 				m_readHelperMessage.m_data = m_receiveBuffer;
+ 
+-				byte[] macBytes = NetUtility.GetMacAddressBytes();
++				byte[] macBytes = NetUtility.GetMacAddressBytes() ?? Guid.NewGuid().ToByteArray(); // no adapter: any unique bytes will do
+ 
+ 				var boundEp = m_socket.LocalEndPoint as NetEndPoint;
+ 				byte[] epBytes = BitConverter.GetBytes(boundEp.GetHashCode());
+diff --git a/Lidgren/Platform/PlatformWin32.cs b/Lidgren/Platform/PlatformWin32.cs
+index 3cca3c1..331193f 100644
+--- a/Lidgren/Platform/PlatformWin32.cs
++++ b/Lidgren/Platform/PlatformWin32.cs
+@@ -29,7 +29,9 @@ private static NetworkInterface GetNetworkInterface()
+ 			if (computerProperties == null)
+ 				return null;
+ 
+-			var nics = NetworkInterface.GetAllNetworkInterfaces();
++			NetworkInterface[] nics;
++			// Callers cope with no adapter; an odd driver or VPN must not stop the server from starting.
++			try { nics = NetworkInterface.GetAllNetworkInterfaces(); } catch (NetworkInformationException) { return null; }
+ 			if (nics == null || nics.Length < 1)
+ 				return null;
+ 
 diff --git a/Server/CoopHosting.cs b/Server/CoopHosting.cs
 new file mode 100644
 index 0000000..dbae4ad

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Resolve modlist.json against a CKAN-meta checkout into an exact lockfile.
 usage: lock.py <CKAN-meta dir> <modlist.json> <out.json>"""
-import json, glob, re, sys, functools
+import json, glob, os, re, sys, functools
 meta, listf, out = sys.argv[1:4]
 cfg = json.load(open(listf)); KSP = cfg["ksp"]; OLD = set(cfg.get("allow_older_ksp", []))
 prefer = [m for g in cfg["mods"].values() for m in g]; group = {m: g for g, l in cfg["mods"].items() for m in l}

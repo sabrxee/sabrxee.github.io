@@ -171,7 +171,7 @@
     "repository": "https://github.com/linuxgurugamer/ClickThroughBlocker"
    },
    "group": "Libraries",
-   "required_by": "KerbalAlarmClock"
+   "required_by": "EngineLightRelit"
   },
   {
    "identifier": "CommunityCategoryKit",
@@ -569,6 +569,36 @@
    "required_by": "NearFutureElectrical"
   },
   {
+   "identifier": "EngineLightRelit",
+   "name": "Engine Lighting Relit",
+   "abstract": "A simple mod that adds lighting effects to all engines and decouplers",
+   "version": "1.6.3.4",
+   "download": [
+    "https://github.com/linuxgurugamer/EngineLightRelit/releases/download/1.6.3.4/EngineLightRelit-1.12.0-1.6.3.4.zip",
+    "https://spacedock.info/mod/2111/Engine%20Lighting%20Relit/download/1.6.3.4"
+   ],
+   "download_size": 21103,
+   "download_hash": {
+    "sha1": "A3D0A425F1A8D45830F4C22E0B536D1ABBC2CBAD",
+    "sha256": "1F35DE7AFE0CC6FAB176B20B40838E0C01F5FFB1540381A27094381BE5A60991"
+   },
+   "license": "MIT",
+   "install": [
+    {
+     "find": "EngineLightRelit",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 44799,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/182906-engine-lighting-relit/",
+    "spacedock": "https://spacedock.info/mod/2111/Engine%20Lighting%20Relit",
+    "repository": "https://github.com/linuxgurugamer/EngineLightRelit"
+   },
+   "group": "Visuals",
+   "required_by": "pack"
+  },
+  {
    "identifier": "EnvironmentalVisualEnhancements",
    "name": "Environmental Visual Enhancements Redux",
    "abstract": "Version of EVE plugins which highly improves performance. Use as a replacement for regular EVE: Visual enhancements including clouds, lights, etc. Based on the work of rbray89, WazWaz, R-T-B, BIOZ",
@@ -771,7 +801,7 @@
     "repository": "https://github.com/KSPModdingLibs/HarmonyKSP"
    },
    "group": "Libraries",
-   "required_by": "TweakScaleRescaled"
+   "required_by": "RocketSoundEnhancement"
   },
   {
    "identifier": "HeatControl",
@@ -984,6 +1014,28 @@
    },
    "group": "Parts",
    "required_by": "pack"
+  },
+  {
+   "identifier": "KerbalChangelog",
+   "name": "Kerbal Changelog",
+   "abstract": "Small QOL KSP mod for modders that allows them to provide in-game changelogs for their mods",
+   "version": "v1.4.2",
+   "download": [
+    "https://github.com/HebaruSan/KerbalChangelog/releases/download/v1.4.2/KerbalChangelog.zip"
+   ],
+   "download_size": 18078,
+   "download_hash": {
+    "sha1": "B183B81F8C02F431A71A65E44F6D227AAAF1AEB3",
+    "sha256": "1B657E1618FC732AB607DB03A8AB2769EF9CE63B31F2D75A4234F732E5B48B26"
+   },
+   "license": "MIT",
+   "install_size": 43040,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/200702--kerbal-changelog",
+    "repository": "https://github.com/HebaruSan/KerbalChangelog"
+   },
+   "group": "Libraries",
+   "required_by": "ROUtils"
   },
   {
    "identifier": "KerbalEngineerRedux",
@@ -1841,6 +1893,78 @@
    "required_by": "pack"
   },
   {
+   "identifier": "ProceduralFairings",
+   "name": "Procedural Fairings",
+   "abstract": "Fairings that automatically reshape for any attached payload",
+   "version": "1:v6.8.1.0",
+   "download": [
+    "https://github.com/KSP-RO/ProceduralFairings/releases/download/v6.8.1.0/ProceduralFairings-v6.8.1.0.zip"
+   ],
+   "download_size": 15742679,
+   "download_hash": {
+    "sha1": "F910D885A264EFEE8AC4B4108D8786125B82A025",
+    "sha256": "30D8378086D62153EF7E2DAAD9B5E5F47063E1055117BBB861CADEE7D63457F4"
+   },
+   "license": "CC-BY",
+   "install": [
+    {
+     "find": "ProceduralFairings",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 48855596,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/184187-*",
+    "repository": "https://github.com/KSP-RO/ProceduralFairings"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "ProceduralParts",
+   "name": "Procedural Parts",
+   "abstract": "ProceduralParts allows you to procedurally generate a number of different parts in a range of sizes and shapes.",
+   "version": "v2.8.0.0",
+   "download": [
+    "https://github.com/KSP-RO/ProceduralParts/releases/download/v2.8.0.0/ProceduralParts-v2.8.0.0.zip"
+   ],
+   "download_size": 3815589,
+   "download_hash": {
+    "sha1": "29507E78430D565F747B824578177DD9940B7F7D",
+    "sha256": "2A306673F3094F431F855CE8AD738061B7CFD85183492938B905FF32EE12B45E"
+   },
+   "license": "CC-BY-SA",
+   "install_size": 35696087,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/204080-*",
+    "repository": "https://github.com/KSP-RO/ProceduralParts"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "ROUtils",
+   "name": "ROUtils",
+   "abstract": "Base library for KSP-RO group mods",
+   "version": "v1.2.0.0",
+   "download": [
+    "https://github.com/KSP-RO/ROUtils/releases/download/v1.2.0.0/ROUtils-v1.2.0.0.zip"
+   ],
+   "download_size": 46954,
+   "download_hash": {
+    "sha1": "F2C9654F91E830A92A9B0146412803C20B5E063E",
+    "sha256": "3118ABBE9CBF61CBAA6F395D3BF0786ED402A8EAA54833799869DD57FDC99D39"
+   },
+   "license": "CC-BY-NC-SA-4.0",
+   "install_size": 96700,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/190040-*",
+    "repository": "https://github.com/KSP-RO/ROUtils"
+   },
+   "group": "Libraries",
+   "required_by": "ProceduralParts"
+  },
+  {
    "identifier": "RSS-Adapter",
    "name": "RSS Adapter",
    "abstract": "Adapts your stock KSP for the Real Solar System",
@@ -2101,6 +2225,56 @@
    "required_by": "pack"
   },
   {
+   "identifier": "RocketSoundEnhancement",
+   "name": "Rocket Sound Enhancement",
+   "abstract": "Plugin for modders to add more detailed sound effects to the game, featuring a robust Layering System for use of multiple sounds",
+   "version": "0.9.13",
+   "download": [
+    "https://github.com/KSPModStewards/RocketSoundEnhancement/releases/download/0.9.13/RocketSoundEnhancement-0.9.13.zip"
+   ],
+   "download_size": 225603,
+   "download_hash": {
+    "sha1": "99E010FF68D1A98C3536886D537523C6755A3F4A",
+    "sha256": "D456D009ADEBD887B296E5BDE062904C4A34967598205082F8B52EFB02F45CF0"
+   },
+   "license": "GPL-3.0",
+   "install_size": 293417,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/179579-wip15x-rocket-sound-enhancement-pre-v100/",
+    "repository": "https://github.com/KSPModStewards/RocketSoundEnhancement"
+   },
+   "group": "Visuals",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "RocketSoundEnhancement-Config-Default",
+   "name": "Rocket Sound Enhancement - Default",
+   "abstract": "RSE sounds for stock engines, wheels, decouplers, and more",
+   "version": "1.3.1",
+   "download": [
+    "https://github.com/KSPModStewards/RocketSoundEnhancementDefault/releases/download/1.3.1/RocketSoundEnhancementDefault-1.3.1.zip"
+   ],
+   "download_size": 104361318,
+   "download_hash": {
+    "sha1": "ACA527A2BDA5673BC10F252BBD451F08788759D6",
+    "sha256": "935452C6EAA50A17CB6DC9B08D98587128420594FEAF76BEA375C3E7EDD54015"
+   },
+   "license": "CC-BY-NC-SA-4.0",
+   "install": [
+    {
+     "find": "RocketSoundEnhancementDefault",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 113537617,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/179579-112x-rocket-sound-enhancement-plugin-v096-070922-config-pack-v124-070922/",
+    "repository": "https://github.com/KSPModStewards/RocketSoundEnhancementDefault"
+   },
+   "group": "Visuals",
+   "required_by": "pack"
+  },
+  {
    "identifier": "SCANsat",
    "name": "SCANsat",
    "abstract": "SCANsat: Real Scanning, Real Science, Warp Speed!",
@@ -2222,6 +2396,33 @@
    },
    "group": "Libraries",
    "required_by": "Scatterer"
+  },
+  {
+   "identifier": "SerializationFix",
+   "name": "KSP Serialization Fix",
+   "abstract": "Allow [Serializable] to work for types defined in mods",
+   "version": "1.0.1",
+   "download": [
+    "https://github.com/Phantomical/KSPSerializationFix/releases/download/v1.0.1/KSPSerializationFix.zip"
+   ],
+   "download_size": 14781,
+   "download_hash": {
+    "sha1": "0F05C1F4F237BA39B553FA39C86EE529069ACDB3",
+    "sha256": "8232ADD723A443545C729B5D48E36806ED90D70576030E29B2F7436DAC2C9445"
+   },
+   "license": "MIT",
+   "install": [
+    {
+     "find": "000_SerializationFix",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 34147,
+   "resources": {
+    "repository": "https://github.com/Phantomical/KSPSerializationFix"
+   },
+   "group": "Libraries",
+   "required_by": "ROUtils"
   },
   {
    "identifier": "Shabby",
@@ -2476,7 +2677,7 @@
     "repository": "https://github.com/linuxgurugamer/ToolbarControl"
    },
    "group": "Libraries",
-   "required_by": "KerbalAlarmClock"
+   "required_by": "EngineLightRelit"
   },
   {
    "identifier": "TransferWindowPlanner",
