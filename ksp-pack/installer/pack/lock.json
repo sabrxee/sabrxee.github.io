@@ -1,0 +1,2714 @@
+{
+ "ksp": "1.12.5",
+ "mods": [
+  {
+   "identifier": "AnimatedDecouplers",
+   "name": "Animated Decouplers",
+   "abstract": "Extensions of KSP's decouplers that play animations.",
+   "version": "v1.5.0",
+   "download": [
+    "https://github.com/Starwaster/AnimatedDecouplers/releases/download/v1.5.0/AnimatedDecouplers_v1.5.0.zip"
+   ],
+   "download_size": 6828,
+   "download_hash": {
+    "sha1": "F6D0F4E5EB10972D4B14BC393985450C1E945771",
+    "sha256": "41FEED4AE9628A2170ADF0185383417370D9828F915A3BE34C4FEB4E21805493"
+   },
+   "license": "CC-BY-SA-4.0",
+   "install": [
+    {
+     "file": "GameData/AnimatedDecouplers",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 14593,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/170880-*",
+    "repository": "https://github.com/Starwaster/AnimatedDecouplers"
+   },
+   "group": "Libraries",
+   "required_by": "ArtemisConstructionKit"
+  },
+  {
+   "identifier": "ArtemisConstructionKit",
+   "name": "Artemis Construction Kit",
+   "abstract": "Adds parts inspired by NASA's Artemis missions including Orion & SLS",
+   "version": "1.4.0",
+   "download": [
+    "https://github.com/benjee10/Benjee10_Orion/releases/download/v1.4.0/Benjee10_Orion_v1.4.0.zip",
+    "https://spacedock.info/mod/3098/Artemis%20Construction%20Kit/download/1.4.0"
+   ],
+   "download_size": 116953262,
+   "download_hash": {
+    "sha1": "3A26ACBAB25C89D245A6F40D19E119F4C3D864AF",
+    "sha256": "795C5A2C5B9210D1C355BB6107FD0AC146D8CD5BDEBAB9D1A3D3AB48B34813AA"
+   },
+   "license": "restricted",
+   "install": [
+    {
+     "find": "Benjee10_Orion",
+     "install_to": "GameData"
+    },
+    {
+     "find": "Craft Files",
+     "install_to": "Ships",
+     "as": "VAB"
+    }
+   ],
+   "install_size": 338149191,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/209546-112x-artemis-construction-kit-stockalike-orion-spacecraft-v100/",
+    "spacedock": "https://spacedock.info/mod/3098/Artemis%20Construction%20Kit",
+    "repository": "https://github.com/benjee10/Benjee10_Orion"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "B9PartSwitch",
+   "name": "B9 Part Switch",
+   "abstract": "A Kerbal Space Program plugin designed to implement switching of part meshes, resources, and nodes",
+   "version": "v2.21.0.4",
+   "download": [
+    "https://github.com/KSPModStewards/B9PartSwitch/releases/download/2.21.0.4/B9PartSwitch-1.12.5-2.21.0.4.zip"
+   ],
+   "download_size": 124711,
+   "download_hash": {
+    "sha1": "6BBDDCCF9C53435BC9FEA3258D0CC3A7D5159B75",
+    "sha256": "57D5258B787E85B7FFF56F4B52B7631561FDA41012426B92BBE389E1B83F00E0"
+   },
+   "license": "LGPL-3.0",
+   "install_size": 293600,
+   "resources": {
+    "repository": "https://github.com/KSPModStewards/B9PartSwitch"
+   },
+   "group": "Libraries",
+   "required_by": "RestockWaterfallExpansion"
+  },
+  {
+   "identifier": "Benjee10-SharedAssets",
+   "name": "Benjee10 sharedAssets",
+   "abstract": "Shared assets for Benjee10 KSP mods.",
+   "version": "v0.3.0",
+   "download": [
+    "https://github.com/benjee10/Benjee10_sharedAssets/releases/download/v0.3.0/Benjee10_sharedAssets_0.3.0.zip"
+   ],
+   "download_size": 15044854,
+   "download_hash": {
+    "sha1": "10A13AA983BCE6AEEF3D3E859F6A2C79B1EB379B",
+    "sha256": "AFB940D67D85EE323303E68128D47252ABD31E09632DC8880285DC8F63B7F09E"
+   },
+   "license": "restricted",
+   "install": [
+    {
+     "find": "GameData/Benjee10_sharedAssets",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 15435903,
+   "resources": {
+    "repository": "https://github.com/benjee10/Benjee10_sharedAssets"
+   },
+   "group": "Libraries",
+   "required_by": "PlanetsideExplorationTechnologies"
+  },
+  {
+   "identifier": "BluedogDB",
+   "name": "Bluedog Design Bureau",
+   "abstract": "Stockalike parts pack for Kerbal Space Program",
+   "version": "v1.14.0",
+   "download": [
+    "https://github.com/CobaltWolf/Bluedog-Design-Bureau/releases/download/v1.14.0/Bluedog-Design-Bureau-1.14.0.zip"
+   ],
+   "download_size": 1008711526,
+   "download_hash": {
+    "sha1": "C0BB8D06227333132ED2E28680FC34C61B4BABCA",
+    "sha256": "EF30A528E7CE1B04E226F9B94F72CCD4461FBF6CAC86D2D80294D20034613435"
+   },
+   "license": "CC-BY-NC-SA-4.0",
+   "install": [
+    {
+     "find": "Bluedog_DB",
+     "install_to": "GameData",
+     "filter": [
+      "Realistic Retextures"
+     ]
+    }
+   ],
+   "install_size": 2527653094,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/122020-131mostly-functional-141-bluedog-design-bureau-stockalike-saturn-apollo-and-more-v142-%D0%B0%D1%82%D0%BB%D0%B0%D1%81-1feb2018/",
+    "repository": "https://github.com/CobaltWolf/Bluedog-Design-Bureau"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "ClickThroughBlocker",
+   "name": "ClickThrough Blocker",
+   "abstract": "Helps eliminate the clickthrough problem with mods",
+   "version": "1:2.1.10.23",
+   "download": [
+    "https://github.com/linuxgurugamer/ClickThroughBlocker/releases/download/2.1.10.23/ClickThroughBlocker-1.12.5-2.1.10.23.zip",
+    "https://spacedock.info/mod/1689/Click%20Through%20Blocker/download/2.1.10.23"
+   ],
+   "download_size": 119444,
+   "download_hash": {
+    "sha1": "D8CC14D667241D9E730F02E07902DD30D725FDB2",
+    "sha256": "83BF6C3556A7D2C46634260100A535F1CCDA99F83FC999C846B45A93C6369E3E"
+   },
+   "license": "GPL-3.0",
+   "install": [
+    {
+     "find": "000_ClickThroughBlocker",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 158690,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/170747-131-click-through-blocker/",
+    "spacedock": "https://spacedock.info/mod/1689/Click%20Through%20Blocker",
+    "repository": "https://github.com/linuxgurugamer/ClickThroughBlocker"
+   },
+   "group": "Libraries",
+   "required_by": "KerbalAlarmClock"
+  },
+  {
+   "identifier": "CommunityCategoryKit",
+   "name": "Community Category Kit",
+   "abstract": "Common parts categories for KSP mods",
+   "version": "v112.0.1",
+   "download": [
+    "https://github.com/UmbraSpaceIndustries/CommunityCategoryKit/releases/download/v112.0.1/CommunityCategoryKit_112.0.1.zip"
+   ],
+   "download_size": 124455,
+   "download_hash": {
+    "sha1": "3B8F6FE54DAFA9DFF1A7A4E39D2A5FD51D34CC29",
+    "sha256": "6002517EF5AC58B62C41CD392F3CC9D5BEEAFF630FAB27AB46CD8B7C82065796"
+   },
+   "license": "CC-BY-NC-SA-4.0",
+   "install_size": 227010,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/149840-*",
+    "repository": "https://github.com/UmbraSpaceIndustries/CommunityCategoryKit"
+   },
+   "group": "Libraries",
+   "required_by": "KerbalPlanetaryBaseSystems"
+  },
+  {
+   "identifier": "CommunityResourcePack",
+   "name": "Community Resource Pack",
+   "abstract": "Common resources for KSP mods",
+   "version": "v112.0.1",
+   "download": [
+    "https://github.com/UmbraSpaceIndustries/CommunityResourcePack/releases/download/v112.0.1/CommunityResourcePack_112.0.1.zip"
+   ],
+   "download_size": 36328,
+   "download_hash": {
+    "sha1": "C3CF00B2AC99E5F8072DF5E023C1BCB96AAE7FC9",
+    "sha256": "E6C264137C391BD96B2CDD996B163EC4D7F200ECCEE0B2555EDAF8BAE19DB2ED"
+   },
+   "license": "CC-BY-NC-SA-4.0",
+   "install_size": 152284,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/83007-*",
+    "repository": "https://github.com/UmbraSpaceIndustries/CommunityResourcePack"
+   },
+   "group": "Libraries",
+   "required_by": "NearFuturePropulsion"
+  },
+  {
+   "identifier": "CommunityTechTree",
+   "name": "Community Tech Tree",
+   "abstract": "Community-developed tech tree extension, with support for many mods.",
+   "version": "1:3.4.5",
+   "download": [
+    "https://github.com/post-kerbin-mining-corporation/CommunityTechTree/releases/download/3.4.5/CommunityTechTree_3_4_5.zip",
+    "https://spacedock.info/mod/534/Community%20Tech%20Tree/download/3.4.5"
+   ],
+   "download_size": 631906,
+   "download_hash": {
+    "sha1": "B0FEFC3EC9765BAD3AABCDB09F8485F5B0F86B18",
+    "sha256": "9C14A7075646694EF0C4E5B90E4BB01C84CEE1FCD3FA8B5303E5BC0E83A9E1D5"
+   },
+   "license": "CC-BY-NC-4.0",
+   "install": [
+    {
+     "find": "CommunityTechTree",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 1884225,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/90530-16x-community-tech-tree-january-21/",
+    "spacedock": "https://spacedock.info/mod/534/Community%20Tech%20Tree",
+    "repository": "https://github.com/post-kerbin-mining-corporation/CommunityTechTree"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "CryoEngines",
+   "name": "Cryogenic Engines",
+   "abstract": "Provides new, very high efficiency engines in 1.25m, 2.5m and 3.75m size classes that burn liquid hydrogen.",
+   "version": "1:2.0.8",
+   "download": [
+    "https://spacedock.info/mod/709/Cryogenic%20Engines/download/2.0.8"
+   ],
+   "download_size": 94750771,
+   "download_hash": {
+    "sha1": "3D523336AE743600E3347215CB1BD94E5F0F4314",
+    "sha256": "36E8458C1252C00AA25354E419A6E02A4C1C0989B652693DBA362258F9E7D07D"
+   },
+   "license": "restricted",
+   "install": [
+    {
+     "find": "CryoEngines",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 111308974,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/106089-16x-cryogenic-engines-high-isp-chemical-rockets-january-21/",
+    "spacedock": "https://spacedock.info/mod/709/Cryogenic%20Engines",
+    "repository": "https://github.com/post-kerbin-mining-corporation/CryoEngines"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "CryoTanks",
+   "name": "Cryo Tanks",
+   "abstract": "Liquid Hydrogen fuel tanks and Liquid Hydrogen storage for most stock tanks",
+   "version": "1.6.7",
+   "download": [
+    "https://github.com/post-kerbin-mining-corporation/CryoTanks/releases/download/1.6.7/CryoTanks_1_6_7.zip"
+   ],
+   "download_size": 60345527,
+   "download_hash": {
+    "sha1": "EAA4FCF4908346A3FAD0347102C5564C7A840CB2",
+    "sha256": "3B708E3512A9F5F2A6885D0008DFDE650EECA83B01ECCB6E6829D2CC0D097024"
+   },
+   "license": "restricted",
+   "install": [
+    {
+     "find": "CryoTanks",
+     "install_to": "GameData",
+     "filter": "SimpleBoiloff.dll"
+    }
+   ],
+   "install_size": 113661098,
+   "resources": {
+    "homepage": "https://github.com/post-kerbin-mining-corporation/CryoTanks/wiki",
+    "repository": "https://github.com/post-kerbin-mining-corporation/CryoTanks"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "CryoTanks-Core",
+   "name": "Cryo Tanks Core",
+   "abstract": "Cryo Tanks plugin stand-alone, for adding functionality to other mods. Contains no parts and does nothing by itself.",
+   "version": "1.6.7",
+   "download": [
+    "https://github.com/post-kerbin-mining-corporation/CryoTanks/releases/download/1.6.7/CryoTanks_1_6_7.zip"
+   ],
+   "download_size": 60345527,
+   "download_hash": {
+    "sha1": "EAA4FCF4908346A3FAD0347102C5564C7A840CB2",
+    "sha256": "3B708E3512A9F5F2A6885D0008DFDE650EECA83B01ECCB6E6829D2CC0D097024"
+   },
+   "license": "MIT",
+   "install": [
+    {
+     "file": "GameData/CryoTanks/Plugins/SimpleBoiloff.dll",
+     "install_to": "GameData/CryoTanks/Plugins"
+    }
+   ],
+   "install_size": 20992,
+   "resources": {
+    "homepage": "https://github.com/post-kerbin-mining-corporation/CryoTanks/wiki",
+    "repository": "https://github.com/post-kerbin-mining-corporation/CryoTanks"
+   },
+   "group": "Libraries",
+   "required_by": "CryoTanks"
+  },
+  {
+   "identifier": "CustomBarnKit",
+   "name": "Custom Barn Kit",
+   "abstract": "A small plugin to change a bunch of parameters related to career, science, the buildings upgrade cost and when various features are unlocked.",
+   "version": "1.1.23.1",
+   "download": [
+    "https://github.com/sarbian/CustomBarnKit/releases/download/1.1.23.1/CustomBarnKit-1.1.23.1.zip"
+   ],
+   "download_size": 15266,
+   "download_hash": {
+    "sha1": "0A5E9136A9DE4637977E235E9747A1814D651FC3",
+    "sha256": "50E8C1E785F6AD59976E1C632640E660FF03F1A679FFB764B31012DA74662C0B"
+   },
+   "license": "MIT",
+   "install": [
+    {
+     "find": "CustomBarnKit",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 40453,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/109027-*",
+    "repository": "https://github.com/sarbian/CustomBarnKit"
+   },
+   "group": "Libraries",
+   "required_by": "RSS-Adapter"
+  },
+  {
+   "identifier": "DMagicScienceAnimate",
+   "name": "DMModuleScienceAnimateGeneric",
+   "abstract": "A replacement for ModuleScienceExperiment and ModuleAnimateGeneric",
+   "version": "v0.23",
+   "download": [
+    "https://github.com/DMagic1/DMModuleScienceAnimateGeneric/releases/download/v0.23/DMModuleScienceAnimateGeneric_v0.23.zip"
+   ],
+   "download_size": 17974,
+   "download_hash": {
+    "sha1": "331EFA614FF797F4F3249D2CF7D04E965DC35627",
+    "sha256": "A4821A1D76DDF0757B57A383BD4C76C153851159D533F7BCF31F1B74401D9B60"
+   },
+   "license": "BSD-2-clause",
+   "install": [
+    {
+     "file": "GameData/DMagicScienceAnimate",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 42020,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/65734-*",
+    "repository": "https://github.com/DMagic1/DMModuleScienceAnimateGeneric"
+   },
+   "group": "Libraries",
+   "required_by": "BluedogDB"
+  },
+  {
+   "identifier": "Deferred",
+   "name": "Deferred",
+   "abstract": "Add deferred rendering to KSP",
+   "version": "1.3.5.0",
+   "download": [
+    "https://github.com/LGhassen/Deferred/releases/download/1.3.5.0/Deferred_1.3.5.0.zip"
+   ],
+   "download_size": 1383041,
+   "download_hash": {
+    "sha1": "E89F94547F067FC0F291AF6718ECFE43508AE014",
+    "sha256": "2EDEFF1DB6BEEE70B72D8A616E54F036BD49399867F908D0A575205B4F07365B"
+   },
+   "license": "GPL-3.0",
+   "install": [
+    {
+     "find": "zzz_Deferred",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 1393175,
+   "resources": {
+    "homepage": "https://www.patreon.com/posts/deferred-106557481",
+    "repository": "https://github.com/LGhassen/Deferred"
+   },
+   "group": "Visuals",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "DeployableEngines",
+   "name": "Deployable Engines Plugin",
+   "abstract": "A plugin to manage extending/retracting engine nozzles",
+   "version": "1.3.1",
+   "download": [
+    "https://github.com/post-kerbin-mining-corporation/DeployableEngines/releases/download/1.3.1/DeployableEngines_1_3_1.zip"
+   ],
+   "download_size": 8168,
+   "download_hash": {
+    "sha1": "68C6832D8DEF9BC301C041E86BE3A5BB769B3470",
+    "sha256": "3E47C135062A8F5F4D95F8514B83B4B3CC985C4BAF48177EEC378EA83280F375"
+   },
+   "license": "MIT",
+   "install": [
+    {
+     "find": "DeployableEngines",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 12953,
+   "resources": {
+    "homepage": "https://github.com/post-kerbin-mining-corporation/DeployableEngines/wiki",
+    "repository": "https://github.com/post-kerbin-mining-corporation/DeployableEngines"
+   },
+   "group": "Libraries",
+   "required_by": "NearFutureLaunchVehicles"
+  },
+  {
+   "identifier": "DistantObject",
+   "name": "Distant Object Enhancement /L",
+   "abstract": "Visual enhancement mod that makes objects realistically visible over large distances",
+   "version": "v2.2.1.8",
+   "download": [
+    "https://github.com/net-lisias-ksp/DistantObject/releases/download/RELEASE/2.2.1.8/DistantObject-2.2.1.8.zip",
+    "https://spacedock.info/mod/2274/Distant%20Object%20Enhancement%20/L/download/2.2.1.8"
+   ],
+   "download_size": 154251,
+   "download_hash": {
+    "sha1": "8332A6DD32C4031E40BAB012FB344F4E217D6BD0",
+    "sha256": "EB32C6EA9FC88A7AE14ED1AE582544316AE55A982782347474421DB6D3EA7A2F"
+   },
+   "license": [
+    "GPL-2.0",
+    "restricted"
+   ],
+   "install": [
+    {
+     "find": "DistantObject",
+     "install_to": "GameData",
+     "filter": "PlanetColors.cfg"
+    }
+   ],
+   "install_size": 365344,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/205063-*",
+    "spacedock": "https://spacedock.info/mod/2274/Distant%20Object%20Enhancement%20/L",
+    "repository": "https://github.com/net-lisias-ksp/DistantObject"
+   },
+   "group": "Visuals",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "DistantObject-default",
+   "name": "Distant Object Enhancement /L default config",
+   "abstract": "Default planets colors",
+   "version": "v2.2.1.8",
+   "download": [
+    "https://github.com/net-lisias-ksp/DistantObject/releases/download/RELEASE/2.2.1.8/DistantObject-2.2.1.8.zip",
+    "https://spacedock.info/mod/2274/Distant%20Object%20Enhancement%20/L/download/2.2.1.8"
+   ],
+   "download_size": 154251,
+   "download_hash": {
+    "sha1": "8332A6DD32C4031E40BAB012FB344F4E217D6BD0",
+    "sha256": "EB32C6EA9FC88A7AE14ED1AE582544316AE55A982782347474421DB6D3EA7A2F"
+   },
+   "license": "CC-BY-4.0",
+   "install": [
+    {
+     "find": "PlanetColors.cfg",
+     "install_to": "GameData/DistantObject",
+     "find_matches_files": true
+    }
+   ],
+   "install_size": 1259,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/205063-*",
+    "spacedock": "https://spacedock.info/mod/2274/Distant%20Object%20Enhancement%20/L",
+    "repository": "https://github.com/net-lisias-ksp/DistantObject"
+   },
+   "group": "Libraries",
+   "required_by": "DistantObject"
+  },
+  {
+   "identifier": "DockingPortAlignmentIndicator",
+   "name": "Docking Port Alignment Indicator",
+   "abstract": "The Docking Port Alignment Indicator is designed to help you dock manually, by presenting target alignment and relative position in a clean and intuitive manner.",
+   "version": "6.13.1.0",
+   "download": [
+    "https://github.com/bfishman/Docking-Port-Alignment-Indicator/releases/download/6.13.1.0/DockingPortAlignmentIndicator-6.13.1.0_20260519181027.zip",
+    "https://spacedock.info/mod/543/Docking%20Port%20Alignment%20Indicator/download/6.13.1.0"
+   ],
+   "download_size": 1169578,
+   "download_hash": {
+    "sha1": "4EE66944D2B14637D11EC15BA5ABB64CCAAFFE69",
+    "sha256": "70CFDC2BBDB7E91FCF52D8240125D8D5C901740BBCB9DD559A462FD283F75308"
+   },
+   "license": "MIT",
+   "install": [
+    {
+     "file": "GameData/NavyFish",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 1174118,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?showtopic=40423",
+    "spacedock": "https://spacedock.info/mod/543/Docking%20Port%20Alignment%20Indicator",
+    "repository": "https://github.com/bfishman/Docking-Port-Alignment-Indicator"
+   },
+   "group": "Tools",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "DynamicBatteryStorage",
+   "name": "Dynamic Battery Storage",
+   "abstract": "A mod intended to help with vessel construction by providing electricity planning functions and solve problems related to power flow.",
+   "version": "2:2.3.7.0",
+   "download": [
+    "https://github.com/KSPModStewards/DynamicBatteryStorage/releases/download/2.3.7/DynamicBatteryStorage_2_3_7.zip"
+   ],
+   "download_size": 107715,
+   "download_hash": {
+    "sha1": "06F2F4F8998572E96299515E36856447B2D0F331",
+    "sha256": "5349BED9752E3F095819CB57C0D78AB968567488E02C33FDA80617C7019D6C57"
+   },
+   "license": "MIT",
+   "install": [
+    {
+     "file": "GameData/DynamicBatteryStorage",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 231263,
+   "resources": {
+    "homepage": "https://github.com/post-kerbin-mining-corporation/DynamicBatteryStorage/wiki",
+    "repository": "https://github.com/post-kerbin-mining-corporation/DynamicBatteryStorage"
+   },
+   "group": "Libraries",
+   "required_by": "NearFutureElectrical"
+  },
+  {
+   "identifier": "EnvironmentalVisualEnhancements",
+   "name": "Environmental Visual Enhancements Redux",
+   "abstract": "Version of EVE plugins which highly improves performance. Use as a replacement for regular EVE: Visual enhancements including clouds, lights, etc. Based on the work of rbray89, WazWaz, R-T-B, BIOZ",
+   "version": "3:1.11.7.2",
+   "download": [
+    "https://github.com/LGhassen/EnvironmentalVisualEnhancements/releases/download/1.11.7.2/Environmental_Visual_Enhancements_Redux-1.11.7.2.zip",
+    "https://spacedock.info/mod/2631/Environmental%20Visual%20Enhancements%20Redux/download/1.11.7.2"
+   ],
+   "download_size": 801470,
+   "download_hash": {
+    "sha1": "7C5624FDB73541EA509B3B29EBB12AF7EB52CDF4",
+    "sha256": "FE1AD45337F65976AE27001D629408B653EE75F7A88274A1621F6CEDC3506ECC"
+   },
+   "license": "MIT",
+   "install_size": 902370,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/196411-19-111x-eve-redux-performance-enhanced-eve-build-v11121-31012021/",
+    "spacedock": "https://spacedock.info/mod/2631/Environmental%20Visual%20Enhancements%20Redux",
+    "repository": "https://github.com/LGhassen/EnvironmentalVisualEnhancements"
+   },
+   "group": "Visuals",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "FPSThrottle",
+   "name": "FPS Throttle",
+   "abstract": "Watches the frame time in flight and switches off or slows down things you are not looking at to hold a target frame rate",
+   "version": "0.3.0",
+   "download": [
+    "https://github.com/Rjoande/FPS-Throttle/releases/download/v0.3.0/FPSThrottle_v0.3.0.zip"
+   ],
+   "download_size": 34727,
+   "download_hash": {
+    "sha1": "E9428BDEC01A63E51EACEE3CA0E2FAC8C07E472C",
+    "sha256": "A12B51B7742C5AAA6A58D21F20F5D9A982858F375EB7F931851617703712527C"
+   },
+   "license": "MIT",
+   "install_size": 60183,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/topic/232377-*",
+    "repository": "https://github.com/Rjoande/FPS-Throttle"
+   },
+   "group": "Performance",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "FarFutureTechnologies",
+   "name": "Far Future Technologies",
+   "abstract": "Adds far future but still more or less possible engine, power generation and resource parts.",
+   "version": "1.4.2",
+   "download": [
+    "https://github.com/post-kerbin-mining-corporation/FarFutureTechnologies/releases/download/1.4.2/FarFutureTechnologies_1_4_2.zip"
+   ],
+   "download_size": 241549768,
+   "download_hash": {
+    "sha1": "9A500C1A23E272B6EDAF04CFE231874C5B98AD86",
+    "sha256": "034C88676B776F997C0D3D0C9C6982FE9CAC16E6F2DE15D658E1FA503EC215AC"
+   },
+   "license": "restricted",
+   "install": [
+    {
+     "find": "FarFutureTechnologies",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 476577746,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/199070-1",
+    "repository": "https://github.com/post-kerbin-mining-corporation/FarFutureTechnologies"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "Firefly",
+   "name": "Firefly",
+   "abstract": "A mod for Kerbal Space Program that enhances reentry and aerodynamic effects.",
+   "version": "1.0.6",
+   "download": [
+    "https://github.com/M1rageDev/Firefly/releases/download/1.0.6/Firefly-1.0.6.zip",
+    "https://spacedock.info/mod/3813/Firefly/download/1.0.6"
+   ],
+   "download_size": 1412574,
+   "download_hash": {
+    "sha1": "75CB118AE6BFEDF755FB0C5BB6B751EDCFC0E5D1",
+    "sha256": "27DFAC2DA215F9F2A83571720E71EED6857C5AF445D57A99FE9FD52A8943360B"
+   },
+   "license": "GPL-3.0",
+   "install_size": 1929682,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/topic/226818-firefly-revamped-atmospheric-effects/",
+    "spacedock": "https://spacedock.info/mod/3813/Firefly",
+    "repository": "https://github.com/M1rageDev/Firefly"
+   },
+   "group": "Visuals",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "FireflyAPI",
+   "name": "FireflyAPI",
+   "abstract": "FireflyAPI is used for communication between Firefly and other mods",
+   "version": "1.0.0.0",
+   "download": [
+    "https://github.com/M1rageDev/FireflyAPI/releases/download/1.0.0.0/FireflyAPI-1.0.0.0.zip",
+    "https://spacedock.info/mod/3919/FireflyAPI/download/1.0.0.0"
+   ],
+   "download_size": 17573,
+   "download_hash": {
+    "sha1": "BB6275E3DF54C158E6E776EBFAFFBF56EFB9E806",
+    "sha256": "E58136AD0D22C7C4427B35061151EC367EA429592E798B4B8DFF56A52B5FE2B0"
+   },
+   "license": "GPL-3.0",
+   "install_size": 9296,
+   "resources": {
+    "spacedock": "https://spacedock.info/mod/3919/FireflyAPI",
+    "repository": "https://github.com/M1rageDev/FireflyAPI"
+   },
+   "group": "Libraries",
+   "required_by": "Firefly"
+  },
+  {
+   "identifier": "HabTechProps",
+   "name": "Hab Tech Props",
+   "abstract": "Shared IVA prop assets for KSP",
+   "version": "v0.2.0",
+   "download": [
+    "https://github.com/benjee10/HabTechProps/releases/download/v0.2.0/HabTechProps_v0.2.0.zip"
+   ],
+   "download_size": 8155674,
+   "download_hash": {
+    "sha1": "D25BCF9EAB03825A37A621FBC17DD732BC1E421E",
+    "sha256": "4D49C0B4A4FF9835FAB2A3739EE96B89EBF90EC1E7707EAC89E34DE5618F22AD"
+   },
+   "license": "CC-BY-NC-ND-4.0",
+   "install": [
+    {
+     "find": "GameData/HabTechProps",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 23745739,
+   "resources": {
+    "repository": "https://github.com/benjee10/HabTechProps"
+   },
+   "group": "Libraries",
+   "required_by": "PlanetsideExplorationTechnologies"
+  },
+  {
+   "identifier": "HangerExtenderExtended",
+   "name": "Hangar Extender",
+   "abstract": "Extend your VAB/SPH so you can build really massive rockets",
+   "version": "3.6.1",
+   "download": [
+    "https://github.com/linuxgurugamer/FShangarExtender/releases/download/3.6.1/FShangarExtender-1.12.5-3.6.1.zip",
+    "https://spacedock.info/mod/1428/HangarExtender/download/3.6.1"
+   ],
+   "download_size": 31048,
+   "download_hash": {
+    "sha1": "E696C72CA5CCC03B19744456DB6DB1E3014CE4AC",
+    "sha256": "958598D768984615E8D196626C91AE83F342F8C496C92096DA6C2E2D89F2BBE1"
+   },
+   "license": "CC-BY-SA-4.0",
+   "install": [
+    {
+     "find": "FShangarExtender",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 52737,
+   "resources": {
+    "homepage": "http://forum.kerbalspaceprogram.com/index.php?/topic/162790-13-hanger-extender-release-imminent/",
+    "spacedock": "https://spacedock.info/mod/1428/HangarExtender",
+    "repository": "https://github.com/linuxgurugamer/FShangarExtender"
+   },
+   "group": "Tools",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "Harmony2",
+   "name": "Harmony 2",
+   "abstract": "A library for patching, replacing and decorating .NET and Mono methods during runtime",
+   "version": "2.2.1.0",
+   "download": [
+    "https://github.com/KSPModdingLibs/HarmonyKSP/releases/download/2.2.1.0/HarmonyKSP_2.2.1.0_for_KSP1.8%2B.zip"
+   ],
+   "download_size": 359801,
+   "download_hash": {
+    "sha1": "D3A2287E1CD2AAE956589EFC16F2605452028612",
+    "sha256": "51D63F6739EAF22F12CE9456ADACE54385520C67CC13735D5300D5AA15C79476"
+   },
+   "license": "MIT",
+   "install": [
+    {
+     "find": "000_Harmony",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 942253,
+   "resources": {
+    "repository": "https://github.com/KSPModdingLibs/HarmonyKSP"
+   },
+   "group": "Libraries",
+   "required_by": "TweakScaleRescaled"
+  },
+  {
+   "identifier": "HeatControl",
+   "name": "Heat Control",
+   "abstract": "New categories of heat radiator for your spacecraft",
+   "version": "0.6.2",
+   "download": [
+    "https://github.com/post-kerbin-mining-corporation/HeatControl/releases/download/0.6.2/HeatControl_0_6_2.zip",
+    "https://spacedock.info/mod/537/Heat%20Control/download/0.6.2"
+   ],
+   "download_size": 6358903,
+   "download_hash": {
+    "sha1": "5AA82539FF2DA42E034CEBA2945BA5628F18CD82",
+    "sha256": "DBE13F1492C825A9CC20C7C25C26CA30BFBE98F5ECF0098459281E4B5FCE52B7"
+   },
+   "license": "restricted",
+   "install": [
+    {
+     "find": "HeatControl",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 19096041,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/112027-16x-heat-control-more-radiators-january-21/&page=1",
+    "spacedock": "https://spacedock.info/mod/537/Heat%20Control",
+    "repository": "https://github.com/post-kerbin-mining-corporation/HeatControl"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "KSCSwitcher",
+   "name": "KSC Switcher",
+   "abstract": "Allows you to move KSC to other locations on Kerbin from the Tracking Station.",
+   "version": "v2.2.0.0",
+   "download": [
+    "https://github.com/KSP-RO/KSCSwitcher/releases/download/v2.2.0.0/KSCSwitcher-v2.2.0.0.zip"
+   ],
+   "download_size": 36050,
+   "download_hash": {
+    "sha1": "8D7C4BDAB7B4166BD697154742C2888E25AD9062",
+    "sha256": "8F0D506F6683A08AE590411D0D344C92D81FF0190009680ED38769813683E5C0"
+   },
+   "license": "BSD-2-clause",
+   "install": [
+    {
+     "file": "GameData/KSCSwitcher",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 51185,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/106206-*",
+    "repository": "https://github.com/KSP-RO/KSCSwitcher"
+   },
+   "group": "Planets",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "KSPCommunityFixes",
+   "name": "KSP Community Fixes",
+   "abstract": "Fixes for stock bugs, also provides various QoL/UI improvements",
+   "version": "1:1.41.1",
+   "download": [
+    "https://github.com/KSPModdingLibs/KSPCommunityFixes/releases/download/1.41.1/KSPCommunityFixes_1.41.1.zip"
+   ],
+   "download_size": 535663,
+   "download_hash": {
+    "sha1": "33BC2B7DFE789FF6D3B52ABFC3CAE9425C8FB455",
+    "sha256": "3B63C37D7DA9EC0C93063374DF1C7A365B02FA66AD6B033C7A2B6AE6FF18215E"
+   },
+   "license": "MIT",
+   "install_size": 1797831,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/204002-*",
+    "repository": "https://github.com/KSPModdingLibs/KSPCommunityFixes"
+   },
+   "group": "Performance",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "KSPCommunityPartModules",
+   "name": "KSP Community Part Modules",
+   "abstract": "A collection of part modules that are frequently used, Exists as a dependency for other mods.",
+   "version": "v0.5.1",
+   "download": [
+    "https://github.com/KSPModdingLibs/KSPCommunityPartModules/releases/download/v0.5.1/KSPCommunityPartModules-v0.5.1.zip",
+    "https://spacedock.info/mod/3730/KSP%20Community%20Part%20Modules/download/v0.5.1"
+   ],
+   "download_size": 13434,
+   "download_hash": {
+    "sha1": "6386C23A517C75B5FE5E4FA77934AE76D474238C",
+    "sha256": "609FC54396AF08399A37F9126F3839E898E5CFED688A49E0CDB3C5EE52DBA294"
+   },
+   "license": "GPL-3.0",
+   "install_size": 20092,
+   "resources": {
+    "spacedock": "https://spacedock.info/mod/3730/KSP%20Community%20Part%20Modules",
+    "repository": "https://github.com/KSPModdingLibs/KSPCommunityPartModules"
+   },
+   "group": "Libraries",
+   "required_by": "TundraExploration"
+  },
+  {
+   "identifier": "KSPTextureLoader",
+   "name": "KSP Texture Loader",
+   "abstract": "A library for loading textures in KSP with as little overhead as possible",
+   "version": "1.0.47",
+   "download": [
+    "https://github.com/Phantomical/KSPTextureLoader/releases/download/v1.0.47/KSPTextureLoader.zip"
+   ],
+   "download_size": 911910,
+   "download_hash": {
+    "sha1": "9B70FE73192F91C941AB5CDCF7AB95D96B6EF572",
+    "sha256": "E431912830F8AABF432C9F842FA08297946A50FA135242E65FF880EA1D8D22F9"
+   },
+   "license": "MIT",
+   "install_size": 2741805,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/topic/229418-112x-ksp-texture-loader-a-library-for-loading-textures-quickly-and-asynchronously/",
+    "repository": "https://github.com/Phantomical/KSPTextureLoader"
+   },
+   "group": "Performance",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "KerbalActuators",
+   "name": "Kerbal Actuators",
+   "abstract": "A plugin used to create VTOL engines and robotic parts",
+   "version": "v1.9.0",
+   "download": [
+    "https://github.com/Angel-125/KerbalActuators/releases/download/v1.9.0/KerbalActuators.zip"
+   ],
+   "download_size": 1949841,
+   "download_hash": {
+    "sha1": "9E95250667FBB0A36915673736CEDAAA727E0BAB",
+    "sha256": "FF5AB1D099158440A5259DA56B8E31D778A977C5469BE3F3DEFCA2439A6B7FF7"
+   },
+   "license": "GPL-3.0",
+   "install": [
+    {
+     "find": "WildBlueIndustries",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 5499941,
+   "resources": {
+    "repository": "https://github.com/Angel-125/KerbalActuators"
+   },
+   "group": "Libraries",
+   "required_by": "NearFutureAeronautics"
+  },
+  {
+   "identifier": "KerbalAlarmClock",
+   "name": "Kerbal Alarm Clock Updated",
+   "abstract": "A plugin that allows you to create reminder alarms at future periods to help you manage your flights and not warp past important times",
+   "version": "1:3.14.2.7",
+   "download": [
+    "https://github.com/linuxgurugamer/KerbalAlarmClock/releases/download/3.14.2.7/KerbalAlarmClock-1.12.5-3.14.2.7.zip",
+    "https://spacedock.info/mod/4287/Kerbal%20Alarm%20Clock%20Updated/download/3.14.2.7"
+   ],
+   "download_size": 1484655,
+   "download_hash": {
+    "sha1": "B6E79D4622E757C1508B305E36AD0C82D0D67161",
+    "sha256": "CDC06631CE478DE4656D309ED04DF08A2EBEB19E1D3B7FE79B221E38C1E04410"
+   },
+   "license": "MIT",
+   "install": [
+    {
+     "find": "KerbalAlarmClock",
+     "install_to": "GameData/TriggerTech"
+    }
+   ],
+   "install_size": 2292690,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/topic/230939-112x-kerbal-alarm-clock-updated/",
+    "spacedock": "https://spacedock.info/mod/4287/Kerbal%20Alarm%20Clock%20Updated",
+    "repository": "https://github.com/linuxgurugamer/KerbalAlarmClock"
+   },
+   "group": "Tools",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "KerbalAtomics",
+   "name": "Kerbal Atomics",
+   "abstract": "Provides several new and exciting nuclear engines to use in your game in many size classes and technologies, such as gas-core reactors, nuclear aerospikes and multimode engines.",
+   "version": "1:1.3.4",
+   "download": [
+    "https://github.com/post-kerbin-mining-corporation/KerbalAtomics/releases/download/1.3.4/KerbalAtomics_1_3_4.zip",
+    "https://spacedock.info/mod/710/Kerbal%20Atomics/download/1.3.4"
+   ],
+   "download_size": 81856509,
+   "download_hash": {
+    "sha1": "1770D725C081449AB518D5FEF6C235C8F73E718E",
+    "sha256": "33FDA9A71809FAC42C99E7B621E27D929850BD9CF8C54E9BF801B91D84E29739"
+   },
+   "license": "restricted",
+   "install": [
+    {
+     "find": "KerbalAtomics",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 58212971,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/130503-16x-kerbal-atomics-fancy-nuclear-engines-january-21/",
+    "spacedock": "https://spacedock.info/mod/710/Kerbal%20Atomics",
+    "repository": "https://github.com/post-kerbin-mining-corporation/KerbalAtomics"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "KerbalEngineerRedux",
+   "name": "Kerbal Engineer Redux",
+   "abstract": "Reveals important statistics about your ship and its orbit during building and flight",
+   "version": "1.1.9.5",
+   "download": [
+    "https://github.com/jrbudda/KerbalEngineer/releases/download/1.1.9.5/KerbalEngineer-1.1.9.5.zip"
+   ],
+   "download_size": 931206,
+   "download_hash": {
+    "sha1": "A01BAB77D5454409BD0FA7A8B2D4390B15599E76",
+    "sha256": "821E5B8A4AF1C4AF87B1E6AADD02EE9662BE78AB3343844F9711C324AA3C2A3A"
+   },
+   "license": "GPL-3.0",
+   "install": [
+    {
+     "file": "KerbalEngineer",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 4119799,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/17833-*",
+    "repository": "https://github.com/jrbudda/KerbalEngineer"
+   },
+   "group": "Tools",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "KerbalJointReinforcementContinued",
+   "name": "Kerbal Joint Reinforcement Continued",
+   "abstract": "KJR tightens up the joints between parts and adds some physics-adjusting parameters to make vehicles more stable when loading on the launchpad or coming out of timewarp.",
+   "version": "v3.9.1.0",
+   "download": [
+    "https://github.com/KSP-RO/Kerbal-Joint-Reinforcement-Continued/releases/download/v3.9.1.0/Kerbal-Joint-Reinforcement_v3.9.1.0.zip"
+   ],
+   "download_size": 24985,
+   "download_hash": {
+    "sha1": "477C32A6C7F9FA458A3D1C616B7A61C5BE70EB3C",
+    "sha256": "D05A2EE61FCE597623B18A7216CB57614B0788394C8B58C0ABA9BF167E142C34"
+   },
+   "license": "GPL-3.0",
+   "install": [
+    {
+     "find": "KerbalJointReinforcement",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 53981,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/184019-*",
+    "repository": "https://github.com/KSP-RO/Kerbal-Joint-Reinforcement-Continued"
+   },
+   "group": "Tools",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "KerbalOverEngineering",
+   "name": "KerbalOverengineering (KOE)",
+   "abstract": "Performance Optimization for KSP and Its Mods",
+   "version": "0.18.3",
+   "download": [
+    "https://github.com/rockmeowstar/KSP_koe/releases/download/0.18.3/KerbalOverEngineering-0.18.3.zip",
+    "https://spacedock.info/mod/4787/KerbalOverengineering%20(KOE)/download/0.18.3"
+   ],
+   "download_size": 57540376,
+   "download_hash": {
+    "sha1": "E0D71B34D853B071641FB2AD95E8654D5B5BC5D5",
+    "sha256": "F65AE7472F445BE9790EDEB89377F52057217312C7A0CBD4A3DD761BBB99627D"
+   },
+   "license": "MIT",
+   "install_size": 81537998,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/topic/232077-1125-kerbaloverengineering-koe-performance-optimization-for-ksp-and-its-mods/",
+    "spacedock": "https://spacedock.info/mod/4787/KerbalOverengineering%20(KOE)",
+    "repository": "https://github.com/rockmeowstar/KSP_koe"
+   },
+   "group": "Performance",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "KerbalPlanetaryBaseSystems",
+   "name": "Kerbal Planetary Base Systems",
+   "abstract": "KPBS adds multiple parts for bases on other planets including Habitats, Greenhouses, Laboratories and much more. It also supports the major life support mods.",
+   "version": "v1.6.16",
+   "download": [
+    "https://github.com/Nils277/KerbalPlanetaryBaseSystems/releases/download/1.6.16/Kerbal_Planetary_Base_Systems-1.6.16.zip",
+    "https://spacedock.info/mod/173/Kerbal%20Planetary%20Base%20Systems/download/1.6.16"
+   ],
+   "download_size": 38004420,
+   "download_hash": {
+    "sha1": "431FD7AAF6CF2BA506841E4A2435A41F03CAB20C",
+    "sha256": "0799A3C538A779ABE7505359E577D7CFE94FD63F9F2BE53DE5E4A78AC70CD058"
+   },
+   "license": "CC-BY-NC-4.0",
+   "install": [
+    {
+     "find": "PlanetaryBaseInc",
+     "install_to": "GameData",
+     "filter": "_src.zip"
+    }
+   ],
+   "install_size": 100031848,
+   "resources": {
+    "homepage": "http://forum.kerbalspaceprogram.com/index.php?/topic/133606-1",
+    "spacedock": "https://spacedock.info/mod/173/Kerbal%20Planetary%20Base%20Systems",
+    "repository": "https://github.com/Nils277/KerbalPlanetaryBaseSystems"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "Kopernicus",
+   "name": "Kopernicus Planetary System Modifier",
+   "abstract": "Allows users to replace the planetary system used by the game",
+   "version": "2:release-1.12.1-257",
+   "download": [
+    "https://github.com/Kopernicus/Kopernicus/releases/download/release-257/Kopernicus-1.12.1-257.zip"
+   ],
+   "download_size": 1055059,
+   "download_hash": {
+    "sha1": "D76D298A3FBE6517390778BBBA3CFAC5EFBE595F",
+    "sha256": "D90708B45DF0DC704FAE806EC4117CCEB1DE3E5439776846FD1AC287924ED8FE"
+   },
+   "license": "LGPL-3.0",
+   "install_size": 2921398,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/200143-*",
+    "repository": "https://github.com/Kopernicus/Kopernicus"
+   },
+   "group": "Libraries",
+   "required_by": "RealSolarSystem"
+  },
+  {
+   "identifier": "LunaCompat",
+   "name": "Luna Compat",
+   "abstract": "Compatibility patches to make KSP's Luna Multiplayer support other mods.",
+   "version": "0.1.2-pre",
+   "download": [
+    "https://github.com/TheXankriegor/LunaCompat/releases/download/0.1.2-pre/LunaCompat.zip"
+   ],
+   "download_size": 192053,
+   "download_hash": {
+    "sha256": "D331E1F6672C824CB12BF83EAAD1206538BD66A44585F19594CE2AD8A33C384A"
+   },
+   "license": "MIT",
+   "install": [
+    {
+     "find": "LunaCompat",
+     "install_to": "GameData"
+    },
+    {
+     "find": "LunaMultiplayer",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 289481,
+   "resources": {
+    "repository": "https://github.com/TheXankriegor/LunaCompat"
+   },
+   "group": "Multiplayer",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "LunaMultiplayer",
+   "name": "Luna Multiplayer Client",
+   "abstract": "Multiplayer mod for Kerbal Space Program (KSP)",
+   "version": "0.30.0-Draft",
+   "download": [
+    "https://github.com/LunaMultiplayer/LunaMultiplayer/releases/download/0.30.0-Draft/LunaMultiplayer-Client-Release.zip"
+   ],
+   "download_size": 1133330,
+   "download_hash": {
+    "sha256": "B6969A4D6BCB978C5D52A9173631CFCA868A87BC5B519F74AF5FB462B65884F7"
+   },
+   "license": "MIT",
+   "install": [
+    {
+     "find": "LunaMultiplayer",
+     "install_to": "GameData",
+     "filter": "0Harmony.dll"
+    }
+   ],
+   "install_size": 1662024,
+   "resources": {
+    "homepage": "http://www.lunamultiplayer.com",
+    "repository": "https://github.com/LunaMultiplayer/LunaMultiplayer"
+   },
+   "group": "Multiplayer",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "MarkIVSpaceplaneSystem",
+   "name": "Mark IV Spaceplane System",
+   "abstract": "Large fuselage system for spaceplanes. Based on an iconic 60s TV show ",
+   "version": "3.2.1",
+   "download": [
+    "https://spacedock.info/mod/809/Mark%20IV%20Spaceplane%20System/download/3.2.1"
+   ],
+   "download_size": 53893242,
+   "download_hash": {
+    "sha1": "F6854559A86FA6FB98540C75661DA9B706D25C49",
+    "sha256": "BF6C3A8BEC25F14CD79E39DE69C32DB3B59E1676409F1251EC72F1C059663165"
+   },
+   "license": "restricted",
+   "install": [
+    {
+     "find": "MarkIVSystem",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 70548788,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/91713-16x-mark-iv-spaceplane-system-january-21-2019/",
+    "spacedock": "https://spacedock.info/mod/809/Mark%20IV%20Spaceplane%20System",
+    "repository": "https://github.com/post-kerbin-mining-corporation/MkIVSystem"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "MechJeb2",
+   "name": "MechJeb 2",
+   "abstract": "Anatid Robotics and Multiversal Mechatronics proudly presents the first flight assistant autopilot: MechJeb",
+   "version": "2.15.4.1",
+   "download": [
+    "https://github.com/MuMech/MechJeb2/releases/download/2.15.4.1/MechJeb2-2.15.4.1.zip"
+   ],
+   "download_size": 2342188,
+   "download_hash": {
+    "sha1": "0DFC9B877B1863B27638AC8878EAE89035064411",
+    "sha256": "BBC35CFA28069A9006C31F2D6CF2C4002A454C64B9D9B4062AF8CD8052295A77"
+   },
+   "license": "GPL-3.0",
+   "install_size": 7501920,
+   "resources": {
+    "homepage": "http://forum.kerbalspaceprogram.com/index.php?/topic/154834-*",
+    "repository": "https://github.com/MuMech/MechJeb2"
+   },
+   "group": "Tools",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "Mk2Expansion",
+   "name": "Mk2 Stockalike Expansion",
+   "abstract": "Adds a wide variety of parts for the Mk2 formfactor",
+   "version": "2:1.9.1.4",
+   "download": [
+    "https://github.com/SuicidalInsanity/Mk2Expansion/releases/download/1.9.1.4/Mk2Expansion-1.9.1.4.zip",
+    "https://spacedock.info/mod/473/Mk2%20Stockalike%20Expansion/download/1.9.1.4"
+   ],
+   "download_size": 28196622,
+   "download_hash": {
+    "sha1": "0AF452EFD3811A3A616CC3B1FBB8E2220DA0FE61",
+    "sha256": "0955475E62F7432CE6AA10053BF89B8D21F7346B56F377D689A31089948DB000"
+   },
+   "license": "CC-BY-NC-SA-4.0",
+   "install": [
+    {
+     "find": "GameData/Mk2Expansion",
+     "install_to": "GameData",
+     "filter": "Thumbs.db"
+    },
+    {
+     "find": "VAB",
+     "install_to": "Ships"
+    },
+    {
+     "find": "SPH",
+     "install_to": "Ships"
+    }
+   ],
+   "install_size": 44493760,
+   "resources": {
+    "homepage": "http://forum.kerbalspaceprogram.com/index.php?/topic/109145-105-mk2-expansion-v1611-update-11132015/&page=1",
+    "spacedock": "https://spacedock.info/mod/473/Mk2%20Stockalike%20Expansion",
+    "repository": "https://github.com/SuicidalInsanity/Mk2Expansion"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "Mk3Expansion",
+   "name": "Mk3 Stockalike Expansion",
+   "abstract": "Adds a variety of new Mk3 parts to KSP",
+   "version": "1.6.1.4",
+   "download": [
+    "https://github.com/SuicidalInsanity/Mk3Expansion/releases/download/1.6.1.4/Mk3Expansion-1.6.1.4.zip",
+    "https://spacedock.info/mod/663/Mk3%20Stockalike%20Expansion/download/1.6.1.4"
+   ],
+   "download_size": 22481453,
+   "download_hash": {
+    "sha1": "1F697356395431FBA310F55780B3490DB009D453",
+    "sha256": "B7BF72D2C0E8BA41924E74489AFA16B79CD3336513A3DEF5E292A776470E7A3E"
+   },
+   "license": "CC-BY-NC-SA-4.0",
+   "install": [
+    {
+     "find": "GameData/Mk3Expansion",
+     "install_to": "GameData"
+    },
+    {
+     "find": "VAB",
+     "install_to": "Ships"
+    },
+    {
+     "find": "SPH",
+     "install_to": "Ships"
+    }
+   ],
+   "install_size": 38130327,
+   "resources": {
+    "homepage": "http://forum.kerbalspaceprogram.com/index.php?/topic/109401-mk2mk3-expansion-dev-thread-105-m3x-108-update-11715/&page=1",
+    "spacedock": "https://spacedock.info/mod/663/Mk3%20Stockalike%20Expansion",
+    "repository": "https://github.com/SuicidalInsanity/Mk3Expansion"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "ModularFlightIntegrator",
+   "name": "ModularFlightIntegrator",
+   "abstract": "This is an amazing addon that will Modularly Integrate your Flight Models.",
+   "version": "1.3.0.0",
+   "download": [
+    "https://github.com/sarbian/ModularFlightIntegrator/releases/download/v1.3.0.0/ModularFlightIntegrator-1.3.0.0.zip"
+   ],
+   "download_size": 13551,
+   "download_hash": {
+    "sha1": "56FF1B519729BD91C6927E026C69423DCFAD0913",
+    "sha256": "5C9CB0656B2973936DC3CBF64117296C38420723EBDD4E5F801B13AA7474DFEA"
+   },
+   "license": "MIT",
+   "install": [
+    {
+     "find": "ModularFlightIntegrator",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 34467,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/106369-*",
+    "repository": "https://github.com/sarbian/ModularFlightIntegrator"
+   },
+   "group": "Libraries",
+   "required_by": "Kopernicus"
+  },
+  {
+   "identifier": "ModuleManager",
+   "name": "Module Manager",
+   "abstract": "Modify KSP configs without conflict",
+   "version": "4.4.1",
+   "download": [
+    "https://github.com/sarbian/ModuleManager/releases/download/v4.4.1/ModuleManager-4.4.1.zip"
+   ],
+   "download_size": 73231,
+   "download_hash": {
+    "sha1": "8379EA46F1E346F82FD40C2E57484FCED3E60A6A",
+    "sha256": "B466B1DEE2CCF33EF0A35156F2BE8F159120335E39F7F987D00602DFE32750AA"
+   },
+   "license": "CC-BY-SA",
+   "install": [
+    {
+     "find_regexp": "ModuleManager.*\\.dll$",
+     "find_matches_files": true,
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 160768,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/50533-*",
+    "repository": "https://github.com/sarbian/ModuleManager"
+   },
+   "group": "Libraries",
+   "required_by": "RealSolarSystem"
+  },
+  {
+   "identifier": "NearFutureAeronautics",
+   "name": "Near Future Aeronautics",
+   "abstract": "Advanced aerospace parts including intakes, propellers, jet/multimode/nuclear engines for gigantic spaceplanes. ",
+   "version": "2.1.2",
+   "download": [
+    "https://github.com/post-kerbin-mining-corporation/NearFutureAeronautics/releases/download/2.1.2/NearFutureAeronautics_2_1_2.zip",
+    "https://spacedock.info/mod/1957/Near%20Future%20Aeronautics/download/2.1.2"
+   ],
+   "download_size": 40888324,
+   "download_hash": {
+    "sha1": "DA4D33B9812DB7D6525E5C6902141E1EFB50FE60",
+    "sha256": "AF96CBE643A2039819EB0A650FF55F972869FA20548D34450631114C954FBC24"
+   },
+   "license": "restricted",
+   "install": [
+    {
+     "find": "NearFutureAeronautics",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 73610062,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/155465-16x-near-future-technologies-16x-fixes-jan-21/",
+    "spacedock": "https://spacedock.info/mod/1957/Near%20Future%20Aeronautics",
+    "repository": "https://github.com/post-kerbin-mining-corporation/NearFutureAeronautics"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "NearFutureConstruction",
+   "name": "Near Future Construction",
+   "abstract": "Structural components and truss segments for building deep space vessels and bases. Includes various skeletal adapters and docking ports.",
+   "version": "1.3.3",
+   "download": [
+    "https://github.com/post-kerbin-mining-corporation/NearFutureConstruction/releases/download/1.3.3/NearFutureConstruction_1_3_3.zip",
+    "https://spacedock.info/mod/563/Near%20Future%20Construction/download/1.3.3"
+   ],
+   "download_size": 34890085,
+   "download_hash": {
+    "sha1": "A6289A6BC1CC1037DCF9920086C8AB44EFF701A2",
+    "sha256": "306BBFABE7AAA93BFC35B99C2A997BF9C45F6B268CACC8FDB862F7B224B789C2"
+   },
+   "license": "restricted",
+   "install": [
+    {
+     "find": "NearFutureConstruction",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 89596803,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/155465-16x-near-future-technologies-16x-fixes-jan-21/",
+    "spacedock": "https://spacedock.info/mod/563/Near%20Future%20Construction",
+    "repository": "https://github.com/post-kerbin-mining-corporation/NearFutureConstruction"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "NearFutureElectrical",
+   "name": "Near Future Electrical",
+   "abstract": "Nuclear reactors, capacitors and more batteries that fit right in with stock",
+   "version": "2.0.1",
+   "download": [
+    "https://github.com/post-kerbin-mining-corporation/NearFutureElectrical/releases/download/2.0.1/NearFutureElectrical_2_0_1.zip",
+    "https://spacedock.info/mod/558/Near%20Future%20Electrical/download/2.0.1"
+   ],
+   "download_size": 31239619,
+   "download_hash": {
+    "sha1": "3B0EB4F6F18F037D4882D27E0D7653DE73D4EDA4",
+    "sha256": "F57098DF49448D130B1500A8F0EEAE4117CFC3510796B1D1A44E16A7466A5AA1"
+   },
+   "license": "restricted",
+   "install": [
+    {
+     "find": "NearFutureElectrical",
+     "install_to": "GameData",
+     "filter": "NearFutureElectrical.dll"
+    }
+   ],
+   "install_size": 90923435,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/155465-16x-near-future-technologies-16x-fixes-jan-21/",
+    "spacedock": "https://spacedock.info/mod/558/Near%20Future%20Electrical",
+    "repository": "https://github.com/post-kerbin-mining-corporation/NearFutureElectrical"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "NearFutureElectrical-Core",
+   "name": "Near Future Electrical Core",
+   "abstract": "This is the Near Future Electrical plugin stand-alone, for adding functionality to other mods. It contains no parts and does nothing by itself.",
+   "version": "2.0.1",
+   "download": [
+    "https://github.com/post-kerbin-mining-corporation/NearFutureElectrical/releases/download/2.0.1/NearFutureElectrical_2_0_1.zip",
+    "https://spacedock.info/mod/558/Near%20Future%20Electrical/download/2.0.1"
+   ],
+   "download_size": 31239619,
+   "download_hash": {
+    "sha1": "3B0EB4F6F18F037D4882D27E0D7653DE73D4EDA4",
+    "sha256": "F57098DF49448D130B1500A8F0EEAE4117CFC3510796B1D1A44E16A7466A5AA1"
+   },
+   "license": "MIT",
+   "install": [
+    {
+     "file": "GameData/NearFutureElectrical/Plugins/NearFutureElectrical.dll",
+     "install_to": "GameData/NearFutureElectrical/Plugins"
+    }
+   ],
+   "install_size": 76800,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/155465-16x-near-future-technologies-16x-fixes-jan-21/",
+    "spacedock": "https://spacedock.info/mod/558/Near%20Future%20Electrical",
+    "repository": "https://github.com/post-kerbin-mining-corporation/NearFutureElectrical"
+   },
+   "group": "Libraries",
+   "required_by": "NearFutureElectrical"
+  },
+  {
+   "identifier": "NearFutureExploration",
+   "name": "Near Future Exploration",
+   "abstract": "Expands probe selection with new cores, new probe bus parts, mini satellite parts and a large quantity of antennas.",
+   "version": "1.1.3",
+   "download": [
+    "https://github.com/post-kerbin-mining-corporation/NearFutureExploration/releases/download/1.1.3/NearFutureExploration_1_1_3.zip"
+   ],
+   "download_size": 42382741,
+   "download_hash": {
+    "sha1": "16DA107195516EF405A9E72C34AE5816C5976A55",
+    "sha256": "B4560CBEB7B9E2695BDE45F5E27B193AF066A82F155857E85948D2FFB60A03B1"
+   },
+   "license": "restricted",
+   "install": [
+    {
+     "find": "NearFutureExploration",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 125265015,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/155465-18x-near-future-technologies-18-updates-november-6th/",
+    "repository": "https://github.com/post-kerbin-mining-corporation/NearFutureExploration"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "NearFutureLaunchVehicles",
+   "name": "Near Future Launch Vehicles",
+   "abstract": "Large launch vehicle parts in the 5 and 7.5m size categories",
+   "version": "2.2.2",
+   "download": [
+    "https://spacedock.info/mod/1434/Near%20Future%20Launch%20Vehicles/download/2.2.2"
+   ],
+   "download_size": 131286124,
+   "download_hash": {
+    "sha1": "E060E40D5B95754DAA6B5F947F550FBFAF46FE12",
+    "sha256": "C1787124BA17E9AA04D0A33CD328F4BAB893D29B30C2F2DFF0AD7037CF481894"
+   },
+   "license": "restricted",
+   "install": [
+    {
+     "find": "NearFutureLaunchVehicles",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 436663213,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/155465-16x-near-future-technologies-16x-fixes-jan-21/",
+    "spacedock": "https://spacedock.info/mod/1434/Near%20Future%20Launch%20Vehicles",
+    "repository": "https://github.com/post-kerbin-mining-corporation/NearFutureLaunchVehicles"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "NearFutureProps",
+   "name": "Near Future IVA Props",
+   "abstract": "Prop pack used to accessorize and decorate IVA spaces",
+   "version": "1:0.7.2",
+   "download": [
+    "https://github.com/post-kerbin-mining-corporation/NearFutureProps/releases/download/0.7.2/NearFutureProps_0_7_2.zip"
+   ],
+   "download_size": 21999118,
+   "download_hash": {
+    "sha1": "034E3DA5EE4A6AAA1EA111CF2F98D72DBC828F66",
+    "sha256": "8722CE48435DFF4A7D025D365BD0BAD52BAAD2B3E20760ECC5DB438F67F15C80"
+   },
+   "license": "CC-BY-NC-SA-4.0",
+   "install": [
+    {
+     "find": "NearFutureProps",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 65842438,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/166941-*",
+    "repository": "https://github.com/post-kerbin-mining-corporation/NearFutureProps"
+   },
+   "group": "Libraries",
+   "required_by": "NearFutureSpacecraft"
+  },
+  {
+   "identifier": "NearFuturePropulsion",
+   "name": "Near Future Propulsion",
+   "abstract": "Advanced electric engines and two new fuel types in a fully developed stockalike aesthetic.",
+   "version": "1.3.6",
+   "download": [
+    "https://github.com/post-kerbin-mining-corporation/NearFuturePropulsion/releases/download/1.3.6/NearFuturePropulsion_1_3_6.zip",
+    "https://spacedock.info/mod/557/Near%20Future%20Propulsion/download/1.3.6"
+   ],
+   "download_size": 35979770,
+   "download_hash": {
+    "sha1": "163D9B62CD60CEB6ECC367B654FCA391B3E7A935",
+    "sha256": "FA2248D698032DBCEBCE31A00CDD23833950BA378485369B569BCEBC033763F8"
+   },
+   "license": "restricted",
+   "install": [
+    {
+     "find": "NearFuturePropulsion",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 68313290,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/155465-16x-near-future-technologies-16x-fixes-jan-21/",
+    "spacedock": "https://spacedock.info/mod/557/Near%20Future%20Propulsion",
+    "repository": "https://github.com/post-kerbin-mining-corporation/NearFuturePropulsion"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "NearFutureSolar",
+   "name": "Near Future Solar",
+   "abstract": "New solar panels in a variety of sizes and types",
+   "version": "1.3.3",
+   "download": [
+    "https://github.com/post-kerbin-mining-corporation/NearFutureSolar/releases/download/1.3.3/NearFutureSolar_1_3_3.zip",
+    "https://spacedock.info/mod/559/Near%20Future%20Solar/download/1.3.3"
+   ],
+   "download_size": 25618816,
+   "download_hash": {
+    "sha1": "D25DD004B7161DE34AD55288FB70C39B3869187A",
+    "sha256": "4DAB8ED0B69BAD969A75E89668A95DDC912B7618C7DE5F6E87FE570ADBA6C4DF"
+   },
+   "license": "restricted",
+   "install": [
+    {
+     "find": "NearFutureSolar",
+     "install_to": "GameData",
+     "filter": "NearFutureSolar.dll"
+    }
+   ],
+   "install_size": 144257522,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/155465-*",
+    "spacedock": "https://spacedock.info/mod/559/Near%20Future%20Solar",
+    "repository": "https://github.com/post-kerbin-mining-corporation/NearFutureSolar"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "NearFutureSolar-Core",
+   "name": "Near Future Solar Core",
+   "abstract": "Near Future Solar plugin stand-alone, for adding functionality to other mods. Contains no parts and does nothing by itself.",
+   "version": "1.3.3",
+   "download": [
+    "https://github.com/post-kerbin-mining-corporation/NearFutureSolar/releases/download/1.3.3/NearFutureSolar_1_3_3.zip",
+    "https://spacedock.info/mod/559/Near%20Future%20Solar/download/1.3.3"
+   ],
+   "download_size": 25618816,
+   "download_hash": {
+    "sha1": "D25DD004B7161DE34AD55288FB70C39B3869187A",
+    "sha256": "4DAB8ED0B69BAD969A75E89668A95DDC912B7618C7DE5F6E87FE570ADBA6C4DF"
+   },
+   "license": "MIT",
+   "install": [
+    {
+     "file": "GameData/NearFutureSolar/Plugins/NearFutureSolar.dll",
+     "install_to": "GameData/NearFutureSolar/Plugins"
+    }
+   ],
+   "install_size": 15872,
+   "resources": {
+    "homepage": "http://forum.kerbalspaceprogram.com/index.php?/topic/155465-122-near-future-technologies",
+    "spacedock": "https://spacedock.info/mod/559/Near%20Future%20Solar",
+    "repository": "https://github.com/post-kerbin-mining-corporation/NearFutureSolar"
+   },
+   "group": "Libraries",
+   "required_by": "NearFutureSolar"
+  },
+  {
+   "identifier": "NearFutureSpacecraft",
+   "name": "Near Future Spacecraft",
+   "abstract": "New command pods, control systems and engines for crewed spacecraft",
+   "version": "1.4.6",
+   "download": [
+    "https://spacedock.info/mod/708/Near%20Future%20Spacecraft/download/1.4.6"
+   ],
+   "download_size": 94037073,
+   "download_hash": {
+    "sha1": "08458B15112F41C7324E1D62E822A54D8632E758",
+    "sha256": "D187B4CCA119D7E6A1E8AFA37E1644C4EA529D51C3672241E5B697A487AFAA5C"
+   },
+   "license": "restricted",
+   "install": [
+    {
+     "find": "NearFutureSpacecraft",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 221452612,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/155465-16x-near-future-technologies-16x-fixes-jan-21/",
+    "spacedock": "https://spacedock.info/mod/708/Near%20Future%20Spacecraft",
+    "repository": "https://github.com/post-kerbin-mining-corporation/NearFutureSpacecraft"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "NewTantares",
+   "name": "Tantares - Soviet Spacecraft",
+   "abstract": "Stockalike Soviet Spacecraft",
+   "version": "v28.0",
+   "download": [
+    "https://github.com/Tantares/Tantares/releases/download/v28.0/tantares.zip"
+   ],
+   "download_size": 136380582,
+   "download_hash": {
+    "sha1": "0E896C64E25DCA208140DF1FFC5C90FFAB4D7C50",
+    "sha256": "0640FD75A6125469A86AC33C366B2C6896840CA582622BAD4DACE66297CFD51C"
+   },
+   "license": "CC-BY-NC-SA-4.0",
+   "install": [
+    {
+     "find": "Tantares",
+     "install_to": "GameData"
+    },
+    {
+     "find": "Crafts",
+     "install_to": "Ships",
+     "as": "VAB"
+    }
+   ],
+   "install_size": 308932154,
+   "resources": {
+    "homepage": "http://forum.kerbalspaceprogram.com/index.php?/topic/73686-122-tantareslv-stockalike-n1-and-more-1018122016n1/&page=1",
+    "repository": "https://github.com/Tantares/Tantares"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "NewTantaresLV",
+   "name": "Tantares LV - Soviet Rockets",
+   "abstract": "Stockalike Soviet and European Launch Vehicles",
+   "version": "v16.2",
+   "download": [
+    "https://github.com/Tantares/TantaresLV/releases/download/v16.2/tantareslv.zip"
+   ],
+   "download_size": 80464383,
+   "download_hash": {
+    "sha1": "47F948AA130DD33A08FD56099B0BDBCD34CF59A1",
+    "sha256": "8190FA412A45D73A0051E5B4D2566212A8605A2E1B8E174866C462963809FD54"
+   },
+   "license": "CC-BY-NC-SA-4.0",
+   "install": [
+    {
+     "find": "TantaresLV",
+     "install_to": "GameData"
+    },
+    {
+     "find": "Crafts",
+     "install_to": "Ships",
+     "as": "VAB"
+    }
+   ],
+   "install_size": 247195146,
+   "resources": {
+    "homepage": "http://forum.kerbalspaceprogram.com/index.php?/topic/73686-122-tantareslv-stockalike-n1-and-more-1018122016n1/&page=1",
+    "repository": "https://github.com/Tantares/TantaresLV"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "PlanetShine",
+   "name": "PlanetShine",
+   "abstract": "Planets and moons reflects their light to your vessel + other ambient light improvements",
+   "version": "0.2.6.6",
+   "download": [
+    "https://github.com/PapaJoesSoup/ksp-planetshine/releases/download/0.2.6.6/PlanetShine.0.2.6.6_02222022.zip"
+   ],
+   "download_size": 25923,
+   "download_hash": {
+    "sha1": "F39371AAB511BA2E918E32A1FDD713217B2D8B3A",
+    "sha256": "7A4DB70261100B5509372BF5EFA66343BA113D82918273D50BE8747D0335E42B"
+   },
+   "license": "Apache-2.0",
+   "install": [
+    {
+     "find": "GameData/PlanetShine",
+     "install_to": "GameData",
+     "filter": "Config"
+    }
+   ],
+   "install_size": 53794,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/173138-*",
+    "repository": "https://github.com/PapaJoesSoup/ksp-planetshine"
+   },
+   "group": "Visuals",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "PlanetShine-Config-Default",
+   "name": "PlanetShine - Default configuration",
+   "abstract": "Planets and moons reflects their light to your vessel + other ambient light improvements",
+   "version": "0.2.6.6",
+   "download": [
+    "https://github.com/PapaJoesSoup/ksp-planetshine/releases/download/0.2.6.6/PlanetShine.0.2.6.6_02222022.zip"
+   ],
+   "download_size": 25923,
+   "download_hash": {
+    "sha1": "F39371AAB511BA2E918E32A1FDD713217B2D8B3A",
+    "sha256": "7A4DB70261100B5509372BF5EFA66343BA113D82918273D50BE8747D0335E42B"
+   },
+   "license": "Apache-2.0",
+   "install": [
+    {
+     "find": "GameData/PlanetShine/Config",
+     "install_to": "GameData/PlanetShine"
+    }
+   ],
+   "install_size": 3030,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/173138-*",
+    "repository": "https://github.com/PapaJoesSoup/ksp-planetshine"
+   },
+   "group": "Libraries",
+   "required_by": "PlanetShine"
+  },
+  {
+   "identifier": "PlanetsideExplorationTechnologies",
+   "name": "Planetside Exploration Technologies",
+   "abstract": "Surface base, MMSEV, & wind turbine parts",
+   "version": "1.0.2",
+   "download": [
+    "https://github.com/benjee10/Benjee10_MMSEV/releases/download/v1.0.2/Planetside_v1.0.2.zip",
+    "https://spacedock.info/mod/2681/Planetside%20Exploration%20Technologies/download/1.0.2"
+   ],
+   "download_size": 74742651,
+   "download_hash": {
+    "sha1": "AB50A81F7A6D1A110DF8623BE60CA1E55ACB89CD",
+    "sha256": "8AD873B5FBEA13C614A29249ED5563CF27FDAC7259E70AD295A2E333EC7A3D29"
+   },
+   "license": "restricted",
+   "install": [
+    {
+     "find": "Benjee10_MMSEV",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 180207298,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/201439-111-bg-planetside-exploration-technologies-surface-bases-nasa-mmsev-wind-turbines-more-initial-release-v101/",
+    "spacedock": "https://spacedock.info/mod/2681/Planetside%20Exploration%20Technologies",
+    "repository": "https://github.com/benjee10/Benjee10_MMSEV"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "RSS-Adapter",
+   "name": "RSS Adapter",
+   "abstract": "Adapts your stock KSP for the Real Solar System",
+   "version": "v0.4.6",
+   "download": [
+    "https://github.com/Globul-Art/RSS_Adapter/releases/download/0.4.6/RSS_Adapter_0.4.6.zip"
+   ],
+   "download_size": 59225,
+   "download_hash": {
+    "sha1": "5982084A50EF60FBC448731BFAAE633AEDF42405",
+    "sha256": "C14B77A956AB21040D4FF51377551A9C2208FFE322BA6C8911E65D95C28AC2A5"
+   },
+   "license": "MIT",
+   "install": [
+    {
+     "find": "zzz_RSS_Adapter",
+     "filter": [
+      ".git",
+      ".gitattributes"
+     ],
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 242764,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/topic/224480-181-1122-rss-adapter/",
+    "repository": "https://github.com/Globul-Art/RSS_Adapter"
+   },
+   "group": "Planets",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "RSS-CanaveralHD",
+   "name": "RSS CanaveralHD",
+   "abstract": "Provides a high-detail Cape Canaveral for RSS. Based on Katniss218's and AnticlockwisePropeller's independent mods.",
+   "version": "v1.0.1",
+   "download": [
+    "https://github.com/KSP-RO/RSS-CanaveralHD/releases/download/v1.0.1/RSS-CanaveralHD-v1.0.1.zip"
+   ],
+   "download_size": 44135002,
+   "download_hash": {
+    "sha1": "1402F675E8E6BF25C99FDD988AA533D875C2F65D",
+    "sha256": "54A79AE73D2DEE1A96BBDF3DAF14C3D7FD2562FE6141F443EE77242B7EB05393"
+   },
+   "license": "CC-BY-NC-SA-4.0",
+   "install_size": 142910112,
+   "resources": {
+    "homepage": "https://discordapp.com/invite/ZGbR6nv",
+    "repository": "https://github.com/KSP-RO/RSS-CanaveralHD"
+   },
+   "group": "Planets",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "RSSDateTimeFormatter",
+   "name": "RSS DateTime Formatter",
+   "abstract": "This is a very basic mod with one function, to replace the stock KSP displays of times and dates with an approach better suited for RSS players.  This includes things like showing calendar dates rather than awkward formats like 'Year 5, Day 200'.",
+   "version": "v1.12.1.0",
+   "download": [
+    "https://github.com/KSP-RO/RSSTimeFormatter/releases/download/v1.12.1.0/RSSDateTime-v1.12.1.0.zip"
+   ],
+   "download_size": 8092,
+   "download_hash": {
+    "sha1": "2748A2FD151473D747F5FC91D11A3863A095E975",
+    "sha256": "99F3DF49D04E258E3DFDA04A13E977C4412F0A34B72565F53FB1CAFD73054B3D"
+   },
+   "license": "CC-BY-NC-SA-4.0",
+   "install": [
+    {
+     "file": "GameData/RSSDateTime",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 16876,
+   "resources": {
+    "homepage": "http://forum.kerbalspaceprogram.com/index.php?/topic/139335-*",
+    "repository": "https://github.com/KSP-RO/RSSTimeFormatter"
+   },
+   "group": "Planets",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "RSSTextures4096",
+   "name": "Real Solar System Textures - 4096 x 2048",
+   "abstract": "Textures for Real Solar Systems",
+   "version": "v18.6.1",
+   "download": [
+    "https://github.com/KSP-RO/RSS-Textures/releases/download/v18.6.1/4096.zip"
+   ],
+   "download_size": 425908607,
+   "download_hash": {
+    "sha1": "8B019B593597F7E769D5074242999A8DC5D87C62",
+    "sha256": "6114D48465F3187C47B1E3728227F948752F36CB3E778CFB6217023932B05A7A"
+   },
+   "license": "CC-BY-NC-SA",
+   "install": [
+    {
+     "find": "RSS-Textures",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 790827002,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/177216-*",
+    "repository": "https://github.com/KSP-RO/RSS-Textures"
+   },
+   "group": "Planets",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "RSSVE-LR",
+   "name": "RSS Visual Enhancements - Low Resolution",
+   "abstract": "A visual enhancement pack for the Kerbal Space Program RealSolarSystem mod.",
+   "version": "v3.2.0",
+   "download": [
+    "https://github.com/KSP-RO/RSSVE/releases/download/v3.2.0/RSSVE_LR.zip"
+   ],
+   "download_size": 21900139,
+   "download_hash": {
+    "sha1": "21274F536EF8FD01A8AACDCE494281508EF3A890",
+    "sha256": "7F5113263329E10645CE6FE20E9E60BD07FCC71E0CF4F661CBF85A0A224C7C6F"
+   },
+   "license": "CC-BY-SA-4.0",
+   "install": [
+    {
+     "find": "RSSVE",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 60630838,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/153511-rssve",
+    "repository": "https://github.com/KSP-RO/RSSVE"
+   },
+   "group": "Visuals",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "ReStock",
+   "name": "ReStock",
+   "abstract": "A community-built replacement for KSP's part models and textures. No effects on gameplay",
+   "version": "1.5.1",
+   "download": [
+    "https://github.com/PorktoberRevolution/ReStocked/releases/download/1.5.1/ReStock_1_5_1.zip"
+   ],
+   "download_size": 244556194,
+   "download_hash": {
+    "sha1": "7B3547BCDD12781215FCC5D12EE09E5C63B568E6",
+    "sha256": "F9059CCE43348781D15074A16F31337ADF371781B6BE479C8947B3ECDE6F4F51"
+   },
+   "license": "restricted",
+   "install": [
+    {
+     "find": "ReStock",
+     "install_to": "GameData",
+     "comment": "Restock installation"
+    }
+   ],
+   "install_size": 720865786,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/182679-161-restock-revamping-ksps-art/",
+    "repository": "https://github.com/PorktoberRevolution/ReStocked"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "ReStockPlus",
+   "name": "ReStock+",
+   "abstract": "A carefully curated set of new parts that fill gaping holes in the stock lineup, adding for example missing size classes for important part types",
+   "version": "1.5.1",
+   "download": [
+    "https://github.com/PorktoberRevolution/ReStocked/releases/download/1.5.1/ReStockPlus_1_5_1.zip"
+   ],
+   "download_size": 19120149,
+   "download_hash": {
+    "sha1": "67291DC1ACF22E736EDD946C25D7AEDB83A2E0E8",
+    "sha256": "E85236284C3986D884E6766E668B0A50815609B9124ED56E38B75443089647F4"
+   },
+   "license": "restricted",
+   "install": [
+    {
+     "find": "ReStockPlus",
+     "install_to": "GameData",
+     "comment": "Restock+ installation"
+    }
+   ],
+   "install_size": 67059063,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/182679-161-restock-revamping-ksps-art/",
+    "repository": "https://github.com/PorktoberRevolution/ReStocked"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "RealSolarSystem",
+   "name": "Real Solar System",
+   "abstract": "Resizes and rearranges the Kerbal system to more closely resemble the Solar System",
+   "version": "v20.2.0.0",
+   "download": [
+    "https://github.com/KSP-RO/RealSolarSystem/releases/download/v20.2.0.0/RealSolarSystem_v20.2.0.0.zip"
+   ],
+   "download_size": 77246227,
+   "download_hash": {
+    "sha1": "02D26B1CFEF2478FB0D04973C19E2B3F8819C391",
+    "sha256": "A92BCB4FBD88E0CFB6D295E2927F8A23DF22A69C4E50E7D74B5E8FD4A6B2D5A9"
+   },
+   "license": "CC-BY-NC-SA",
+   "install": [
+    {
+     "find": "RealSolarSystem",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 105888248,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/177216-*",
+    "repository": "https://github.com/KSP-RO/RealSolarSystem"
+   },
+   "group": "Planets",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "RestockWaterfallExpansion",
+   "name": "Restock Waterfall Expansion",
+   "abstract": "A customized version of Stock Waterfall Effects, Waterfall Restock, and Jet Sounds Continued to provide complete coverage of all engines in Restock and Restock Plus.",
+   "version": "3.1.1",
+   "download": [
+    "https://spacedock.info/mod/3149/Restock%20Waterfall%20Expansion/download/3.1.1"
+   ],
+   "download_size": 7071599,
+   "download_hash": {
+    "sha1": "A684B6E3DE91F42C3D210180F4D81C9D5CF0F70B",
+    "sha256": "023F7FB11A9E3EA5764C8A502C9B361BF7AF35E85D2A56AB7B770FE8D5CE44D1"
+   },
+   "license": "CC-BY-NC-SA-4.0",
+   "install": [
+    {
+     "find": "RestockWaterfallExpansion",
+     "install_to": "GameData"
+    },
+    {
+     "find": "WaterfallRestock",
+     "install_to": "GameData"
+    },
+    {
+     "find": "StockWaterfallEffects",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 10798143,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/topic/210905-restock-waterfall-expansion-210-non-ceramic-resonator-prototype-for-kerbal-space-program-1125-july-12th-2023/",
+    "spacedock": "https://spacedock.info/mod/3149/Restock%20Waterfall%20Expansion"
+   },
+   "group": "Visuals",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "SCANsat",
+   "name": "SCANsat",
+   "abstract": "SCANsat: Real Scanning, Real Science, Warp Speed!",
+   "version": "v22.3",
+   "download": [
+    "https://github.com/KSPModStewards/SCANsat/releases/download/v22.3/SCANsat-22.3.zip",
+    "https://spacedock.info/mod/129/SCANsat/download/v22.3"
+   ],
+   "download_size": 20958330,
+   "download_hash": {
+    "sha1": "4D53F9ADF39385E7679211D021355C2FA8606B6A",
+    "sha256": "103B4F4D2A9DC3A4840CF685D366A69440509CAA78AB54A00194EDDE6EFAD1CA"
+   },
+   "license": "restricted",
+   "install_size": 51579623,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/topic/72679-1101-scansat-v204-real-scanning-real-science-at-warp-speed-september-9-2020/",
+    "spacedock": "https://spacedock.info/mod/129/SCANsat",
+    "repository": "https://github.com/KSPModStewards/SCANsat"
+   },
+   "group": "Tools",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "Scatterer",
+   "name": "Scatterer",
+   "abstract": "Atmospheric scattering shaders",
+   "version": "3:v0.0878",
+   "download": [
+    "https://github.com/LGhassen/Scatterer/releases/download/0.0878/Scatterer-0.0878.zip",
+    "https://spacedock.info/mod/141/Scatterer/download/0.0878"
+   ],
+   "download_size": 7321838,
+   "download_hash": {
+    "sha1": "043CBFD402835C572D93EF8167D56668AD3B9BCB",
+    "sha256": "750DED8AC546F852A1FE2ABDB1BE9837531CD149117BFF86B433EB3462BC5AB8"
+   },
+   "license": "GPL-3.0",
+   "install": [
+    {
+     "find": "Scatterer",
+     "install_to": "GameData",
+     "filter": [
+      "StockScattererConfigs",
+      "config"
+     ]
+    }
+   ],
+   "install_size": 5733943,
+   "resources": {
+    "homepage": "http://forum.kerbalspaceprogram.com/index.php?/topic/103963-wip-scatterer-atmospheric-scattering",
+    "spacedock": "https://spacedock.info/mod/141/Scatterer",
+    "repository": "https://github.com/LGhassen/Scatterer"
+   },
+   "group": "Visuals",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "Scatterer-config",
+   "name": "Scatterer Default Config",
+   "abstract": "Scatterer's default configuration. If you're not sure which one to pick, pick this.",
+   "version": "3:v0.0878",
+   "download": [
+    "https://github.com/LGhassen/Scatterer/releases/download/0.0878/Scatterer-0.0878.zip",
+    "https://spacedock.info/mod/141/Scatterer/download/0.0878"
+   ],
+   "download_size": 7321838,
+   "download_hash": {
+    "sha1": "043CBFD402835C572D93EF8167D56668AD3B9BCB",
+    "sha256": "750DED8AC546F852A1FE2ABDB1BE9837531CD149117BFF86B433EB3462BC5AB8"
+   },
+   "license": "GPL-3.0",
+   "install": [
+    {
+     "find": "Scatterer/config",
+     "install_to": "GameData/Scatterer"
+    },
+    {
+     "find": "StockScattererConfigs",
+     "install_to": "GameData",
+     "filter": "Sunflares"
+    }
+   ],
+   "install_size": 132891,
+   "resources": {
+    "homepage": "http://forum.kerbalspaceprogram.com/index.php?/topic/103963-wip-scatterer-atmospheric-scattering",
+    "spacedock": "https://spacedock.info/mod/141/Scatterer",
+    "repository": "https://github.com/LGhassen/Scatterer"
+   },
+   "group": "Libraries",
+   "required_by": "Scatterer"
+  },
+  {
+   "identifier": "Scatterer-sunflare",
+   "name": "Scatterer Sunflare",
+   "abstract": "Scatterer's default sunflare. If you're not sure which one to pick, pick this.",
+   "version": "3:v0.0878",
+   "download": [
+    "https://github.com/LGhassen/Scatterer/releases/download/0.0878/Scatterer-0.0878.zip",
+    "https://spacedock.info/mod/141/Scatterer/download/0.0878"
+   ],
+   "download_size": 7321838,
+   "download_hash": {
+    "sha1": "043CBFD402835C572D93EF8167D56668AD3B9BCB",
+    "sha256": "750DED8AC546F852A1FE2ABDB1BE9837531CD149117BFF86B433EB3462BC5AB8"
+   },
+   "license": "GPL-3.0",
+   "install": [
+    {
+     "find": "Sunflares",
+     "install_to": "GameData/StockScattererConfigs"
+    }
+   ],
+   "install_size": 1755286,
+   "resources": {
+    "homepage": "http://forum.kerbalspaceprogram.com/index.php?/topic/103963-wip-scatterer-atmospheric-scattering",
+    "spacedock": "https://spacedock.info/mod/141/Scatterer",
+    "repository": "https://github.com/LGhassen/Scatterer"
+   },
+   "group": "Libraries",
+   "required_by": "Scatterer"
+  },
+  {
+   "identifier": "Shabby",
+   "name": "Shabby",
+   "abstract": "Shader asset bundle loader for KSP",
+   "version": "0.4.2",
+   "download": [
+    "https://github.com/KSPModdingLibs/Shabby/releases/download/0.4.2/Shabby.zip"
+   ],
+   "download_size": 28874,
+   "download_hash": {
+    "sha1": "54E3AEF2AF24CBDB328298C8D05C5DA694923892",
+    "sha256": "65A1BC1763C973623E6AAD1452DB913FB3EF1FB92D2854A199B95FDC71BA0031"
+   },
+   "license": "GPL-3.0",
+   "install_size": 26061,
+   "resources": {
+    "repository": "https://github.com/KSPModdingLibs/Shabby"
+   },
+   "group": "Libraries",
+   "required_by": "Deferred"
+  },
+  {
+   "identifier": "SimpleAdjustableFairings",
+   "name": "Simple Adjustable Fairings - Plugin",
+   "abstract": "A plugin that allows the creation of good looking, easy to use, single part payload farings.",
+   "version": "v1.12.0",
+   "download": [
+    "https://github.com/blowfishpro/SimpleAdjustableFairings/releases/download/v1.12.0/SimpleAdjustableFairings_v1.12.0.zip"
+   ],
+   "download_size": 23111,
+   "download_hash": {
+    "sha1": "7923C67C18AD0EFF548E016453349E51386E3C00",
+    "sha256": "5CCDBC87785EAFF8926750F74ECC70614EF5DE5F84A6E2928639A02820FF127E"
+   },
+   "license": "LGPL-3.0",
+   "install": [
+    {
+     "find": "SimpleAdjustableFairings",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 39730,
+   "resources": {
+    "homepage": "http://forum.kerbalspaceprogram.com/index.php?showtopic=159101",
+    "repository": "https://github.com/blowfishpro/SimpleAdjustableFairings"
+   },
+   "group": "Libraries",
+   "required_by": "BluedogDB"
+  },
+  {
+   "identifier": "SmokeScreen",
+   "name": "SmokeScreen - Extended FX Plugin",
+   "abstract": "SmokeScreen is a plugin that build on the engine FX added in .23 and adds new features to them. Most of the features ideas comes from Nothke.",
+   "version": "2.9.1.0",
+   "download": [
+    "https://github.com/sarbian/SmokeScreen/releases/download/v2.9.1.0/SmokeScreen-2.9.1.0.zip"
+   ],
+   "download_size": 29439,
+   "download_hash": {
+    "sha1": "75C826A94ECFFDE0EEE799D411E71499A872E735",
+    "sha256": "A10162AD87EC4B58846A6863921A97BF1D4C19AA09BBF016B9D30D890DB61BB1"
+   },
+   "license": "BSD-2-clause",
+   "install": [
+    {
+     "find": "SmokeScreen",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 63477,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/64987-*",
+    "repository": "https://github.com/sarbian/SmokeScreen"
+   },
+   "group": "Libraries",
+   "required_by": "TundraExploration"
+  },
+  {
+   "identifier": "SpaceDust",
+   "name": "Space Dust",
+   "abstract": "A mod supplying a new experience for atmospheric and exospheric resource harvesting. Includes a new harvesting system, displays, resource distributions and parts.",
+   "version": "0.5.5",
+   "download": [
+    "https://github.com/KSPModStewards/SpaceDust/releases/download/0.5.5/SpaceDust_0_5_5.zip"
+   ],
+   "download_size": 10608297,
+   "download_hash": {
+    "sha1": "CAAAC3636AE2C498F2B3BF275E0177C0ADA69C54",
+    "sha256": "A54F83CBB048CF666162FEBF5D330B74EAE8A10154F811E324146C4ABB654ADD"
+   },
+   "license": "CC-BY-NC-SA-4.0",
+   "install": [
+    {
+     "find": "SpaceDust",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 28785546,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/197723-1",
+    "repository": "https://github.com/post-kerbin-mining-corporation/SpaceDust"
+   },
+   "group": "Libraries",
+   "required_by": "FarFutureTechnologies"
+  },
+  {
+   "identifier": "SpaceXLegs",
+   "name": "Kerbal Reusability Expansion",
+   "abstract": "KRE - A collection of parts to make your rockets reusable.",
+   "version": "2.9.3",
+   "download": [
+    "https://github.com/TundraMods/Kerbal-Reusability-Expansion/releases/download/2.9.3/KerbalReusabilityExpansion-2.9.3.zip",
+    "https://spacedock.info/mod/841/Kerbal%20Reusability%20Expansion/download/2.9.3"
+   ],
+   "download_size": 49572913,
+   "download_hash": {
+    "sha1": "5C126811A6F3B7552DE30868E960B3FCBD3B1A0C",
+    "sha256": "8A82DEA6DA0F1B4235CDF3E6ACB10550F224B329389ADE3E8557FF3C7956A0F0"
+   },
+   "license": "MIT",
+   "install": [
+    {
+     "file": "KerbalReusabilityExpansion",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 133806291,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/195546-110-kre-kerbal-reusability-expansion/",
+    "spacedock": "https://spacedock.info/mod/841/Kerbal%20Reusability%20Expansion",
+    "repository": "https://github.com/TundraMods/Kerbal-Reusability-Expansion"
+   },
+   "group": "Libraries",
+   "required_by": "TundraExploration"
+  },
+  {
+   "identifier": "StationPartsExpansionRedux",
+   "name": "Stockalike Station Parts Expansion Redux",
+   "abstract": "A plethora of new station parts in several size classes.",
+   "version": "2.0.11",
+   "download": [
+    "https://github.com/post-kerbin-mining-corporation/StationPartsExpansionRedux/releases/download/2.0.11/StationPartsExpansionRedux_2_0_11.zip",
+    "https://spacedock.info/mod/1682/Stockalike%20Station%20Parts%20Expansion%20Redux/download/2.0.11"
+   ],
+   "download_size": 444626585,
+   "download_hash": {
+    "sha1": "9DFD0AAAAEFDF508D02A061F9931C38430748241",
+    "sha256": "280645B70C3A93DD62EC8874608904E16FC5E2A3309452A096F1A88B103962C3"
+   },
+   "license": "restricted",
+   "install": [
+    {
+     "find": "StationPartsExpansionRedux",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 445047083,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/170211-*",
+    "spacedock": "https://spacedock.info/mod/1682/Stockalike%20Station%20Parts%20Expansion%20Redux",
+    "repository": "https://github.com/post-kerbin-mining-corporation/StationPartsExpansionRedux"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "SystemHeat",
+   "name": "System Heat",
+   "abstract": "System Heat revamps the Core Heat system used in stock KSP to drive drills and harvesters with a new, more powerful system. This core package does not make changes to the base game - install other SystemHeat packs to change drills, converters and the like to use System Heat",
+   "version": "0.9.1",
+   "download": [
+    "https://github.com/KSPModStewards/SystemHeat/releases/download/0.9.1/SystemHeat-0.9.1.zip"
+   ],
+   "download_size": 1230915,
+   "download_hash": {
+    "sha1": "5911559DABD4E72760A06A5A9F52354159577085",
+    "sha256": "0F1698B53664DC77EC4D8F63E34C6AA9249432955A652E987D5031145A7A878D"
+   },
+   "license": "restricted",
+   "install": [
+    {
+     "find": "SystemHeat",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 3070035,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/topic/193909-112x-systemheat-a-replacement-for-the-coreheat-system-july-21/",
+    "repository": "https://github.com/KSPModStewards/SystemHeat"
+   },
+   "group": "Libraries",
+   "required_by": "NearFutureElectrical"
+  },
+  {
+   "identifier": "TantaresSP",
+   "name": "Tantares SP - Soviet Space Probes",
+   "abstract": "Soviet Space Probes and Interplanetary Spacecraft",
+   "version": "6.0",
+   "download": [
+    "https://github.com/Tantares/TantaresSP/releases/download/v6.0/TantaresSP.zip"
+   ],
+   "download_size": 12461824,
+   "download_hash": {
+    "sha1": "37D755AC755E378590B0832FED50128132217279",
+    "sha256": "B885AEC233E115EC853025AC28D51DD1E08F9092457B5F8DAAFE6218C87C7FE2"
+   },
+   "license": "CC-BY-NC-SA-4.0",
+   "install": [
+    {
+     "find": "TantaresSP",
+     "install_to": "GameData"
+    },
+    {
+     "find": "Crafts",
+     "install_to": "Ships",
+     "as": "VAB"
+    }
+   ],
+   "install_size": 49642888,
+   "resources": {
+    "repository": "https://github.com/Tantares/TantaresSP"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "ToolbarController",
+   "name": "Toolbar Controller",
+   "abstract": "Wrapper mod around the Blizzy and stock toolbars",
+   "version": "1:0.1.9.15",
+   "download": [
+    "https://github.com/linuxgurugamer/ToolbarControl/releases/download/0.1.9.15/ToolbarControl-1.12.5-0.1.9.15.zip",
+    "https://spacedock.info/mod/1931/ToolbarController/download/0.1.9.15"
+   ],
+   "download_size": 84136,
+   "download_hash": {
+    "sha1": "D9A85A250DCC2454E7E3823E6BB7BB127D9F019E",
+    "sha256": "55507448CA506A52539D2B3FA543C2FE97373A39D3BCC34554C3D71BAB24D125"
+   },
+   "license": "GPL-3.0",
+   "install": [
+    {
+     "find": "001_ToolbarControl",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 128537,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/169509-141-toolbar-controller-for-modders/",
+    "spacedock": "https://spacedock.info/mod/1931/ToolbarController",
+    "repository": "https://github.com/linuxgurugamer/ToolbarControl"
+   },
+   "group": "Libraries",
+   "required_by": "KerbalAlarmClock"
+  },
+  {
+   "identifier": "TransferWindowPlanner",
+   "name": "Transfer Window Planner",
+   "abstract": "An ingame implementation of Alexmun's Launch Window Planner",
+   "version": "v1.8.0.0",
+   "download": [
+    "https://github.com/TriggerAu/TransferWindowPlanner/releases/download/v1.8.0.0/TransferWindowPlanner_1.8.0.0.zip"
+   ],
+   "download_size": 97344,
+   "download_hash": {
+    "sha1": "ABB352F4BCEA5734039DB1AA8A82AADF97B01E0B",
+    "sha256": "C71E5A25AC6C9BE01C5E038DE141C99BB18986C227A8A6C0B8A5A0E7128B358F"
+   },
+   "license": "MIT",
+   "install": [
+    {
+     "find": "TransferWindowPlanner",
+     "install_to": "GameData/TriggerTech"
+    }
+   ],
+   "install_size": 168693,
+   "resources": {
+    "homepage": "http://forum.kerbalspaceprogram.com/index.php?/topic/84005-*",
+    "repository": "https://github.com/TriggerAu/TransferWindowPlanner"
+   },
+   "group": "Tools",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "TundraExploration",
+   "name": "Tundra Exploration - Stockalike Dragon V2 and Falcon 9",
+   "abstract": "This is a mod that adds SpaceX parts like the Dragon V2, Falcon 9 and more!",
+   "version": "7.2.0",
+   "download": [
+    "https://github.com/TundraMods/TundraExploration/releases/download/7.2.0/TundraExploration-7.2.0.zip",
+    "https://spacedock.info/mod/223/Tundra%20Exploration%20-%20Stockalike%20Dragon%20V2%20and%20Falcon%209/download/7.2.0"
+   ],
+   "download_size": 98282270,
+   "download_hash": {
+    "sha1": "E20FAB71B1BF4FA380769F25FE3C12D5B92D4175",
+    "sha256": "E08FD74E81BBA431A64A204E42A7CE8778A1C1767B227575B69A228F23B1629A"
+   },
+   "license": "restricted",
+   "install": [
+    {
+     "find": "TundraExploration",
+     "install_to": "GameData",
+     "filter": "Thumbs.db"
+    },
+    {
+     "find": "Ships/VAB",
+     "install_to": "Ships",
+     "optional": true,
+     "description": "Tundra Exploration example crafts"
+    }
+   ],
+   "install_size": 268664343,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/166915-131-tundra-exploration-v093-stockalike-falcon-9-and-dragon-v2/",
+    "spacedock": "https://spacedock.info/mod/223/Tundra%20Exploration%20-%20Stockalike%20Dragon%20V2%20and%20Falcon%209",
+    "repository": "https://github.com/TundraMods/TundraExploration"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "TundraTechnologies",
+   "name": "Tundra Techonologies",
+   "abstract": "This is a mod that adds satellite parts like New Horizons, Iridium and station parts like Haven-1!",
+   "version": "7.2.0",
+   "download": [
+    "https://github.com/TundraMods/TundraExploration/releases/download/7.2.0/TundraExploration-7.2.0.zip",
+    "https://spacedock.info/mod/223/Tundra%20Exploration%20-%20Stockalike%20Dragon%20V2%20and%20Falcon%209/download/7.2.0"
+   ],
+   "download_size": 98282270,
+   "download_hash": {
+    "sha1": "E20FAB71B1BF4FA380769F25FE3C12D5B92D4175",
+    "sha256": "E08FD74E81BBA431A64A204E42A7CE8778A1C1767B227575B69A228F23B1629A"
+   },
+   "license": "restricted",
+   "install": [
+    {
+     "find": "TundraTechnologies",
+     "install_to": "GameData",
+     "filter": "Thumbs.db"
+    }
+   ],
+   "install_size": 23483502,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/166915-131-tundra-exploration-v093-stockalike-falcon-9-and-dragon-v2/",
+    "spacedock": "https://spacedock.info/mod/223/Tundra%20Exploration%20-%20Stockalike%20Dragon%20V2%20and%20Falcon%209",
+    "repository": "https://github.com/TundraMods/TundraExploration"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "TweakScaleRescaled",
+   "name": "TweakScale Rescaled",
+   "abstract": "Rescale parts in the vessel editor.  Faster, more features, fewer bugs.",
+   "version": "3.3.2.1",
+   "download": [
+    "https://github.com/JonnyOThan/TweakScale/releases/download/3.3.2.1/TweakScale-3.3.2.1.zip",
+    "https://spacedock.info/mod/3514/TweakScale%20Rescaled/download/3.3.2.1"
+   ],
+   "download_size": 168563,
+   "download_hash": {
+    "sha1": "C3DC1A740C6B0DF9CE031886806B97CEE4D137BE",
+    "sha256": "669199D6EC88EAB5335EE96FC0066C6AC035EDC332E079C627C636078847D38D"
+   },
+   "license": "CC-BY-NC-SA",
+   "install": [
+    {
+     "file": "GameData/TweakScale",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 418692,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/topic/223692-1125-tweakscalerescaled-scale-your-parts-in-the-editor/",
+    "spacedock": "https://spacedock.info/mod/3514/TweakScale%20Rescaled",
+    "repository": "https://github.com/JonnyOThan/TweakScale"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "TweakScaleRescaled-Redist",
+   "name": "TweakScale Rescaled Redistributable",
+   "abstract": "Faster, more features, fewer bugs. Provides a mechanism for other mods to interact with TweakScaleRescaled. This plugin has no overhead when TweakScaleRescaled is not installed.",
+   "version": "3.3.2.1",
+   "download": [
+    "https://github.com/JonnyOThan/TweakScale/releases/download/3.3.2.1/TweakScale-3.3.2.1.zip",
+    "https://spacedock.info/mod/3514/TweakScale%20Rescaled/download/3.3.2.1"
+   ],
+   "download_size": 168563,
+   "download_hash": {
+    "sha1": "C3DC1A740C6B0DF9CE031886806B97CEE4D137BE",
+    "sha256": "669199D6EC88EAB5335EE96FC0066C6AC035EDC332E079C627C636078847D38D"
+   },
+   "license": "CC-BY-NC-SA",
+   "install": [
+    {
+     "file": "GameData/999_Scale_Redist.dll",
+     "install_to": "GameData"
+    },
+    {
+     "file": "GameData/999_Scale_Redist.version",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 7596,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/topic/223692-1125-tweakscalerescaled-scale-your-parts-in-the-editor/",
+    "spacedock": "https://spacedock.info/mod/3514/TweakScale%20Rescaled",
+    "repository": "https://github.com/JonnyOThan/TweakScale"
+   },
+   "group": "Libraries",
+   "required_by": "TweakScaleRescaled"
+  },
+  {
+   "identifier": "UniversalStorage2",
+   "name": "Universal Storage II Finalized",
+   "abstract": "Universal Storage is a modular parts mod, allowing you to build custom service modules. It is highly integrated with 3rd part life support mods, DMagic Orbital Science and Kerbal Inventory System.",
+   "version": "4.0.4",
+   "download": [
+    "https://github.com/linuxgurugamer/universal-storage-2/releases/download/4.0.4/UniversalStorage2-1.12.5-4.0.4.zip",
+    "https://spacedock.info/mod/2960/Universal%20Storage%20II%20Finalized/download/4.0.4"
+   ],
+   "download_size": 110449119,
+   "download_hash": {
+    "sha1": "A2A3C7017E8189458506FD4ECBD21DF5E08282F0",
+    "sha256": "2D738229C7D727305B0A853C0D79F659A1FFEB103186AC9E48680F6F6A34989C"
+   },
+   "license": "restricted",
+   "install_size": 327409616,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/177385-universal-storage-ii-131-and-145-170/",
+    "spacedock": "https://spacedock.info/mod/2960/Universal%20Storage%20II%20Finalized",
+    "repository": "https://github.com/linuxgurugamer/universal-storage-2"
+   },
+   "group": "Parts",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "VABOrganizer",
+   "name": "VAB Organizer",
+   "abstract": "Small UI plugin that shows visual size tags on parts in the VAB as well as dividing the parts drawer into defined subcategories",
+   "version": "1.2.0",
+   "download": [
+    "https://github.com/KSPModStewards/VABOrganizer/releases/download/1.2.0/VABOrganizer_1_2_0.zip"
+   ],
+   "download_size": 505406,
+   "download_hash": {
+    "sha1": "92C5EAF80EEEE20BDF20DB7CC90BB64C14416248",
+    "sha256": "D69CD39C20B741ED0E8E1D8AF135EE4AA08814E110A1BE9F2ACBB8AC5EBF64D3"
+   },
+   "license": "MIT",
+   "install": [
+    {
+     "find": "VABOrganizer",
+     "install_to": "GameData"
+    }
+   ],
+   "install_size": 135822,
+   "resources": {
+    "repository": "https://github.com/post-kerbin-mining-corporation/VABOrganizer"
+   },
+   "group": "Tools",
+   "required_by": "pack"
+  },
+  {
+   "identifier": "Waterfall",
+   "name": "Waterfall Core",
+   "abstract": "Core Waterfall plugin to drive engine effects, plus default effect templates. Does nothing on its own, other mods supply compatibility.",
+   "version": "0.11.1",
+   "download": [
+    "https://github.com/KSPModStewards/Waterfall/releases/download/0.11.1/Waterfall-0.11.1.zip"
+   ],
+   "download_size": 6195873,
+   "download_hash": {
+    "sha256": "EAC8711FCC6A84356F49F6A135D6A8A1B13AD705FCB0D5E88F135CABFC81EA95"
+   },
+   "license": "CC-BY-NC-SA-4.0",
+   "install_size": 11958231,
+   "resources": {
+    "homepage": "https://forum.kerbalspaceprogram.com/index.php?/topic/196309-wip-waterfall-a-framework-for-continuous-mesh-driven-engine-effects-dec-19/",
+    "repository": "https://github.com/KSPModStewards/Waterfall"
+   },
+   "group": "Visuals",
+   "required_by": "pack"
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net472</TargetFramework><AssemblyName>OrbitalCoop</AssemblyName><Version>1.0.0</Version><LangVersion>7.3</LangVersion><DebugType>embedded</DebugType><Deterministic>true</Deterministic><LmpDir Condition="'$(LmpDir)'==''">../../build/lmp-client</LmpDir><CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Core/*.cs" LinkBase="Core" />
+    <ProjectReference Include="../Stubs/Stubs.csproj" Private="false" />
+    <PackageReference Include="UnityEngine.Modules" Version="2021.3.33" IncludeAssets="compile" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="$(LmpDir)/LmpClient.dll" Private="false" /><Reference Include="$(LmpDir)/LmpCommon.dll" Private="false" /><Reference Include="$(LmpDir)/Lidgren.Network.dll" Private="false" Condition="Exists('$(LmpDir)/Lidgren.Network.dll')" />
+  </ItemGroup>
+</Project>

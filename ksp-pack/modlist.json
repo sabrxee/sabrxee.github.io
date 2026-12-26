@@ -1,0 +1,12 @@
+{
+  "ksp": "1.12.5",
+  "allow_older_ksp": ["SimpleAdjustableFairings"],
+  "mods": {
+    "Planets": ["RealSolarSystem","RSSTextures4096","RSS-CanaveralHD","RSS-Adapter","RSSDateTimeFormatter","KSCSwitcher"],
+    "Visuals": ["Deferred","Scatterer","EnvironmentalVisualEnhancements","RSSVE-LR","DistantObject","PlanetShine","Waterfall","RestockWaterfallExpansion","Firefly"],
+    "Parts": ["ReStock","ReStockPlus","NearFuturePropulsion","NearFutureElectrical","NearFutureSolar","NearFutureConstruction","NearFutureSpacecraft","NearFutureLaunchVehicles","NearFutureAeronautics","NearFutureExploration","KerbalAtomics","CryoEngines","CryoTanks","FarFutureTechnologies","StationPartsExpansionRedux","HeatControl","PlanetsideExplorationTechnologies","BluedogDB","NewTantares","NewTantaresLV","TantaresSP","TundraExploration","TundraTechnologies","ArtemisConstructionKit","MarkIVSpaceplaneSystem","Mk2Expansion","Mk3Expansion","UniversalStorage2","KerbalPlanetaryBaseSystems","TweakScaleRescaled","CommunityTechTree"],
+    "Tools": ["MechJeb2","KerbalEngineerRedux","KerbalAlarmClock","TransferWindowPlanner","DockingPortAlignmentIndicator","SCANsat","VABOrganizer","HangerExtenderExtended","KerbalJointReinforcementContinued"],
+    "Performance": ["KSPCommunityFixes","KSPTextureLoader","KerbalOverEngineering","FPSThrottle"],
+    "Multiplayer": ["LunaMultiplayer","LunaCompat"]
+  }
+}

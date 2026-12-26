@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compile-time stand-in for the game's Assembly-CSharp.dll. Never shipped. tools/ApiCheck proves it matches the real one. -->
+  <PropertyGroup><TargetFramework>net472</TargetFramework><AssemblyName>Assembly-CSharp</AssemblyName><RootNamespace /><AssemblyVersion>0.0.0.0</AssemblyVersion><FileVersion>0.0.0.0</FileVersion><NoWarn>CS0649;CS0169;CS0067;CS0108</NoWarn></PropertyGroup>
+  <ItemGroup><PackageReference Include="UnityEngine.Modules" Version="2021.3.33" IncludeAssets="compile" /><PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" /></ItemGroup>
+</Project>

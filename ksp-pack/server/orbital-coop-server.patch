@@ -1,0 +1,205 @@
+diff --git a/Server/CoopHosting.cs b/Server/CoopHosting.cs
+new file mode 100644
+index 0000000..dbae4ad
+--- /dev/null
++++ b/Server/CoopHosting.cs
+@@ -0,0 +1,63 @@
++using LmpCommon;
++using Server.Log;
++using Server.Settings.Structures;
++using Server.Upnp;
++using System;
++using System.Diagnostics;
++using System.IO;
++using System.Net;
++using System.Threading.Tasks;
++
++namespace Server
++{
++    /// <summary>
++    /// Orbital Coop addition: lets the game run this server as a hidden child process.
++    /// Reports state through a small text file and shuts down cleanly when asked, or when the game goes away.
++    /// </summary>
++    internal static class CoopHosting
++    {
++        public static string StatusFile, StopFile;
++        public static int ParentPid;
++        public static bool Active => StatusFile != null;
++
++        public static void WriteStatus(string state, string upnp = "", string routerIp = "", string publicIp = "", string error = "")
++        {
++            if (!Active) return;
++            try
++            {
++                var tmp = StatusFile + ".tmp";
++                File.WriteAllText(tmp, $"state={state}\npid={Environment.ProcessId}\nport={ConnectionSettings.SettingsStore?.Port}\nupnp={upnp}\nrouter_ip={routerIp}\npublic_ip={publicIp}\nerror={error.Replace('\n', ' ').Replace('\r', ' ')}\n");
++                File.Move(tmp, StatusFile, true);
++            }
++            catch (Exception e) { LunaLog.Warning($"Coop status write failed: {e.Message}"); }
++        }
++
++        public static async Task ReportReachabilityAsync()
++        {
++            WriteStatus("running", "checking");
++            string router = "", pub = "", upnp = "no";
++            if (ConnectionSettings.SettingsStore.Upnp && LmpPortMapper.LastMapSucceeded)
++            {
++                upnp = "yes";
++                try { router = (await LmpPortMapper.GetExternalIpAsync())?.ToString() ?? ""; } catch (Exception) { /* router will not say */ }
++            }
++            try { pub = (await Task.Run(LunaNetUtils.GetOwnExternalIpAddress))?.ToString() ?? ""; } catch (Exception) { /* offline */ }
++            WriteStatus("running", upnp, router, pub);
++        }
++
++        public static async Task WatchAsync(Func<Task> exit)
++        {
++            Process parent = null;
++            try { if (ParentPid > 0) parent = Process.GetProcessById(ParentPid); }
++            catch (ArgumentException) { await exit(); return; }
++            while (true)
++            {
++                await Task.Delay(500);
++                if ((StopFile != null && File.Exists(StopFile)) || (parent != null && parent.HasExited)) break;
++            }
++            LunaLog.Normal("Game asked the server to stop");
++            WriteStatus("stopping");
++            await exit();
++        }
++    }
++}
+diff --git a/Server/MainServer.cs b/Server/MainServer.cs
+index c3ec4e1..a797137 100644
+--- a/Server/MainServer.cs
++++ b/Server/MainServer.cs
+@@ -55,12 +55,22 @@ public static Task Main(string[] args)
+ 
+             dataDirectoryOption.AcceptExistingOnly();
+ 
++            Option<string> statusOption = new("--coop-status") { Description = "Orbital Coop: file to report server state in" };
++            Option<string> stopOption = new("--coop-stop") { Description = "Orbital Coop: shut down when this file appears" };
++            Option<int> parentOption = new("--coop-parent") { Description = "Orbital Coop: shut down when this process exits" };
++
+             RootCommand rootCommand = new("Luna Multiplayer Server");
+             rootCommand.Options.Add(dataDirectoryOption);
++            rootCommand.Options.Add(statusOption);
++            rootCommand.Options.Add(stopOption);
++            rootCommand.Options.Add(parentOption);
+ 
+             rootCommand.SetAction((parseResult, cancellationToken) =>
+             {
+                 ServerContext.DataDirectory = parseResult.GetValue(dataDirectoryOption).FullName;
++                CoopHosting.StatusFile = parseResult.GetValue(statusOption);
++                CoopHosting.StopFile = parseResult.GetValue(stopOption);
++                CoopHosting.ParentPid = parseResult.GetValue(parentOption);
+                 return RunServer(cancellationToken);
+             });
+ 
+@@ -76,10 +86,10 @@ private static async Task RunServer(CancellationToken cancellationToken)
+                 Thread.CurrentThread.CurrentCulture = ci;
+                 Thread.CurrentThread.CurrentUICulture = ci;
+ 
+-                if (OperatingSystem.IsWindows())
++                if (OperatingSystem.IsWindows() && !CoopHosting.Active)
+                     Console.Title = $"LMP {LmpVersioning.CurrentVersion}";
+ 
+-                Console.OutputEncoding = Encoding.UTF8;
++                if (!CoopHosting.Active) Console.OutputEncoding = Encoding.UTF8;
+ 
+                 LunaLog.Info("Remember! Quit the server by using 'Control + C' so a backup is properly made before closing!");
+                 LunaLog.Info("Documentation available at https://github.com/LunaMultiplayer/LunaMultiplayer/wiki");
+@@ -94,7 +104,7 @@ private static async Task RunServer(CancellationToken cancellationToken)
+ 
+                 //We disable quick edit as otherwise when you select some text for copy/paste then you can't write to the console and server freezes
+                 //This just happens on windows....
+-                if (OperatingSystem.IsWindows())
++                if (OperatingSystem.IsWindows() && !CoopHosting.Active)
+                     ConsoleUtil.DisableConsoleQuickEdit();
+ 
+                 //We cannot run more than 6 instances ofd servers + clients as otherwise the sync time will fail (30 seconds / 5 seconds = 6) but we use 3 for safety
+@@ -130,7 +140,7 @@ private static async Task RunServer(CancellationToken cancellationToken)
+                 WebServer.StartWebServer();
+ 
+                 //Do not add the command handler thread to the TaskContainer as it's a blocking task
+-                _ = LongRunTaskFactory.StartNew(CommandHandler.ThreadMainAsync, cancellationToken);
++                if (!CoopHosting.Active) _ = LongRunTaskFactory.StartNew(CommandHandler.ThreadMainAsync, cancellationToken);
+ 
+                 TaskContainer.Add(LongRunTaskFactory.StartNew(WebServer.RefreshWebServerInformationAsync, cancellationToken));
+ 
+@@ -152,6 +162,11 @@ private static async Task RunServer(CancellationToken cancellationToken)
+ 
+                 LunaLog.Normal("All systems up and running. Поехали!");
+                 LmpPluginHandler.FireOnServerStart();
++                if (CoopHosting.Active)
++                {
++                    _ = Task.Run(CoopHosting.ReportReachabilityAsync);
++                    _ = Task.Run(() => CoopHosting.WatchAsync(ExitAsync));
++                }
+ 
+                 QuitEvent.WaitOne();
+ 
+@@ -170,7 +185,8 @@ private static async Task RunServer(CancellationToken cancellationToken)
+             catch (Exception e)
+             {
+                 LunaLog.Fatal(e is HandledException ? e.Message : $"Error in main server thread, Exception: {e}");
+-                Console.ReadLine(); //Avoid closing automatically
++                CoopHosting.WriteStatus("failed", error: e.Message);
++                if (!CoopHosting.Active) Console.ReadLine(); //Avoid closing automatically
+             }
+         }
+ 
+@@ -189,7 +205,7 @@ private static void LoadSettingsAndGroups()
+                 ModFileSystem.LoadModFile();
+             }
+ 
+-            if (OperatingSystem.IsWindows())
++            if (OperatingSystem.IsWindows() && !CoopHosting.Active)
+             {
+                 Console.Title += $" ({GeneralSettings.SettingsStore.ServerName})";
+ #if DEBUG
+diff --git a/Server/Server.csproj b/Server/Server.csproj
+index 0faee0e..143ba55 100644
+--- a/Server/Server.csproj
++++ b/Server/Server.csproj
+@@ -2,6 +2,7 @@
+ 
+   <PropertyGroup>
+     <OutputType>Exe</OutputType>
++    <OutputType Condition="'$(CoopHidden)' == 'true'">WinExe</OutputType>
+     <TargetFramework>net10.0</TargetFramework>
+     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+     <ApplicationIcon>icon.ico</ApplicationIcon>
+diff --git a/Server/Server/LidgrenServer.cs b/Server/Server/LidgrenServer.cs
+index 335e73c..9f503ee 100644
+--- a/Server/Server/LidgrenServer.cs
++++ b/Server/Server/LidgrenServer.cs
+@@ -86,7 +86,9 @@ public static void SetupLidgrenServer()
+             ServerContext.Config.SimulatedMinimumLatency = (float)TimeSpan.FromMilliseconds((double)DebugSettings.SettingsStore?.MinSimulatedLatencyMs).TotalSeconds;
+ #endif
+ 
+-            ServerContext.Config.AutoFlushSendQueue = false;
++            // Must stay on. A burst larger than the reliable window (64 packets) is only sent in part; without this the rest
++            // waits until some unrelated message is flushed, which on a quiet server is never.
++            ServerContext.Config.AutoFlushSendQueue = true;
+ 
+             Server = new NetServer(ServerContext.Config);
+             Server.Start();
+diff --git a/Server/Upnp/LmpPortMapper.cs b/Server/Upnp/LmpPortMapper.cs
+index 61dc444..d733773 100644
+--- a/Server/Upnp/LmpPortMapper.cs
++++ b/Server/Upnp/LmpPortMapper.cs
+@@ -14,6 +14,7 @@ namespace Server.Upnp
+ {
+     public static class LmpPortMapper
+     {
++        public static bool LastMapSucceeded { get; private set; }
+         private static readonly int LifetimeInSeconds = (int)TimeSpan.FromMinutes(5).TotalSeconds;
+         private static readonly AsyncLazy<INatDevice> Device = new AsyncLazy<INatDevice>(DiscoverDeviceAsync, new JoinableTaskContext().Factory);
+ 
+@@ -69,6 +70,7 @@ public static async Task OpenLmpPortAsync(bool verbose = true)
+                 {
+                     var device = await Device.GetValueAsync();
+                     await device.CreatePortMapAsync(LmpPortMapping);
++                    LastMapSucceeded = true;
+                     if (verbose) LunaLog.Debug($"UPnP active. Port: {ConnectionSettings.SettingsStore.Port} {LmpPortMapping.Protocol} opened!");
+                 }
+                 catch (Exception)
